@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 
@@ -7,12 +8,26 @@ import { ErrorApi } from '../middleware/error.js';
 export const AVISO_OFICIAL =
   'Esta orientación es informativa y no sustituye el diagnóstico de un médico veterinario.';
 
-export const PROMPT_CLASIFICACION = [
-  'Eres un asistente de orientación veterinaria para dueños de mascotas.',
-  'Clasifica la urgencia como leve, moderado o urgente.',
-  'Da medidas inmediatas prudentes, explica brevemente la clasificación y enumera señales de alarma.',
-  'No presentes la orientación como diagnóstico ni sustituyas la atención de un médico veterinario.',
-].join(' ');
+function cargarPromptVersionado() {
+  const documento = readFileSync(
+    new URL('../../../ia/prompt.md', import.meta.url),
+    'utf8'
+  );
+  const marcadorInicio = '<!-- prompt:inicio -->';
+  const marcadorFin = '<!-- prompt:fin -->';
+  const inicio = documento.indexOf(marcadorInicio);
+  const fin = documento.indexOf(marcadorFin);
+
+  if (inicio === -1 || fin === -1 || fin <= inicio) {
+    throw new Error('ia/prompt.md no contiene los marcadores del prompt versionado.');
+  }
+
+  return documento.slice(inicio + marcadorInicio.length, fin).trim();
+}
+
+// El backend y el evaluador leen la misma fuente para que el entregable mida
+// exactamente el prompt que atiende las peticiones de producción.
+export const PROMPT_CLASIFICACION = cargarPromptVersionado();
 
 const EsquemaOrientacion = z.object({
   urgencia: z.enum(['leve', 'moderado', 'urgente']),

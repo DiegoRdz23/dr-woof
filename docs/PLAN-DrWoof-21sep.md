@@ -564,7 +564,20 @@ try { Invoke-RestMethod -Uri http://localhost:3000/api/mascotas } catch { $_.Exc
 ### T3 · Colecciones y reglas de seguridad — actividades M y R *(Daniel)*
 
 - [ ] Crear las colecciones `usuarios`, `mascotas` y `consultas` con un documento de ejemplo cada una.
-- [ ] Escribir `firebase/firestore.rules`: negar todo acceso directo del cliente y permitir solo lectura del propio documento cuando `request.auth.uid == resource.data.ownerId`.
+- [x] Escribir `firebase/firestore.rules`: **denegar todo acceso del cliente**, a cualquier colección y a cualquier profundidad.
+
+> **Corrección del 21 de septiembre.** La versión anterior de esta tarea pedía dos cosas
+> incompatibles: «negar todo acceso directo del cliente» **y** «permitir leer el propio documento
+> cuando `request.auth.uid == resource.data.ownerId`». No se puede a la vez. Manda la decisión de
+> arquitectura de la sección 4, que está CERRADA: **el navegador no toca Firestore, ni siquiera
+> para leer lo suyo**.
+>
+> Esto no le quita ninguna operación al backend: `firebase-admin` usa credenciales de cuenta de
+> servicio y **se salta las reglas por completo**. Denegar todo solo cierra la puerta que da a la
+> calle.
+>
+> Si alguien necesita lectura directa desde el cliente, eso reabre la sección 4 y se levanta como
+> solicitud de cambio formal, no como un ajuste de una línea.
 - [ ] Publicar las reglas y dejar preparado el emulador para las pruebas de aislamiento.
 
 **Aceptación:** reglas publicadas; un intento de lectura desde el navegador con otro `uid` es rechazado.

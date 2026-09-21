@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Opción C · Cartilla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Work+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================================
+   OPCIÓN C — «Cartilla»
+
+   IDEA: todo dueño de mascota ya tiene un objeto igual en su casa: la cartilla
+   de vacunación. Ese librito de papel con campos impresos, sellos y anotaciones
+   a mano. Dr. Woof es la versión digital de esa cartilla.
+
+   Es la dirección más aterrizada en el tema: no se parece a una app genérica
+   porque no parte de una app, parte de un objeto real. El veredicto se presenta
+   como un SELLO, que es como se marcan las cosas importantes en una cartilla.
+
+   Papel manila, campos con línea impresa, datos en monoespaciada, y el rojo
+   solo para los sellos.
+   ============================================================================ */
+
+:root {
+  --manila: #f0e9da;
+  --hoja: #fdfbf5;
+  --tinta: #262019;
+  --tinta-suave: #6f6555;
+  --linea: #d8cdb6;
+  --linea-fuerte: #b8a988;
+
+  --sello-rojo: #b3392b;
+  --sello-verde: #3c6b3f;
+  --sello-ambar: #916012;
+
+  --leve-fondo: #e9f0e4;
+  --moderado-fondo: #f7edd6;
+  --urgente-fondo: #f8e4e0;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--manila);
+  color: var(--tinta);
+  font-family: 'Work Sans', system-ui, sans-serif;
+  font-size: 16px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* La hoja: el documento sobre el escritorio. */
+.hoja {
+  max-width: 54rem; margin: 0 auto; min-height: 100vh;
+  background: var(--hoja);
+  border-left: 1px solid var(--linea); border-right: 1px solid var(--linea);
+  padding: 0 clamp(20px, 5vw, 46px) 46px;
+}
+
+/* --- Cabecera del documento ---------------------------------------------- */
+.cabecera {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+  padding-block: 26px 16px; border-bottom: 3px double var(--linea-fuerte);
+}
+.titulo-doc {
+  display: flex; align-items: center; gap: 11px;
+  font-family: 'Bitter', Georgia, serif; font-size: 23px; font-weight: 700;
+}
+.folio { font-family: 'Space Mono', monospace; font-size: 13px; color: var(--tinta-suave); }
+.menu { display: flex; gap: 16px; flex-wrap: wrap; }
+.menu a {
+  padding-bottom: 3px; color: var(--tinta-suave);
+  font-size: 15px; text-decoration: none; border-bottom: 2px solid transparent;
+}
+.menu a:hover { color: var(--tinta); border-bottom-color: var(--linea-fuerte); }
+.menu a[aria-current] { color: var(--tinta); font-weight: 600; border-bottom-color: var(--sello-rojo); }
+
+/* --- Ficha del paciente --------------------------------------------------- */
+.ficha { padding-block: 22px; border-bottom: 1px solid var(--linea); }
+.ficha__filas { display: grid; gap: 4px 30px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.dato { display: flex; align-items: baseline; gap: 9px; }
+.dato dt {
+  font-family: 'Space Mono', monospace; font-size: 11px;
+  letter-spacing: 0.04em; color: var(--tinta-suave); white-space: nowrap;
+}
+.dato dd { margin: 0; flex: 1; font-weight: 500; border-bottom: 1px solid var(--linea); }
+
+/* --- Consulta ------------------------------------------------------------- */
+.consulta { padding-block: 30px; }
+.seccion-num {
+  display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px;
+  font-family: 'Space Mono', monospace; font-size: 11px;
+  letter-spacing: 0.05em; color: var(--tinta-suave);
+}
+h1 {
+  margin: 0 0 6px;
+  font-family: 'Bitter', Georgia, serif;
+  font-size: clamp(1.9rem, 4.6vw, 2.8rem); font-weight: 700; line-height: 1.1;
+}
+.consulta > p { margin: 0 0 20px; max-width: 50ch; color: var(--tinta-suave); }
+
+label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 15px; }
+textarea {
+  width: 100%; min-height: 128px; padding: 14px;
+  background: var(--hoja); border: 1px solid var(--linea-fuerte); border-radius: 2px;
+  font: inherit; font-size: 16px; color: var(--tinta); resize: vertical;
+  /* Renglones, como una hoja de cuaderno. */
+  background-image: repeating-linear-gradient(transparent, transparent 31px, var(--linea) 31px, var(--linea) 32px);
+  line-height: 32px; padding-top: 6px;
+}
+textarea::placeholder { color: #a99e8a; }
+textarea:focus { outline: 2px solid var(--sello-rojo); outline-offset: 1px; }
+.pie-form { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 16px; }
+.contador { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--tinta-suave); }
+.boton {
+  min-height: 48px; padding: 0 28px;
+  background: var(--tinta); color: var(--hoja); border: 0; border-radius: 2px;
+  font: inherit; font-weight: 600; font-size: 16px; cursor: pointer;
+}
+.boton:hover { background: #3d342a; }
+
+/* --- El sello: el veredicto ---------------------------------------------- */
+.registro { padding-block: 30px; border-top: 1px solid var(--linea); }
+h2 { margin: 0 0 18px; font-family: 'Bitter', Georgia, serif; font-size: 22px; font-weight: 700; }
+
+.acta { padding: 24px; background: var(--urgente-fondo); border: 1px solid var(--sello-rojo); border-radius: 2px; }
+.sello {
+  display: inline-flex; align-items: center; gap: 11px;
+  padding: 9px 18px; margin-bottom: 16px;
+  border: 3px solid var(--sello-rojo); border-radius: 4px;
+  color: var(--sello-rojo);
+  font-family: 'Space Mono', monospace; font-weight: 700; font-size: 14px;
+  letter-spacing: 0.06em;
+  /* Ligera inclinación, como un sello puesto a mano. */
+  transform: rotate(-1.6deg);
+}
+.acta__indicacion {
+  margin: 0 0 14px; max-width: 54ch;
+  font-family: 'Bitter', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.35;
+}
+.acta__nota {
+  margin: 0; padding-top: 12px; border-top: 1px solid rgba(179,57,43,0.3);
+  font-size: 14px; color: var(--sello-rojo);
+}
+.aviso {
+  display: flex; gap: 11px; margin-top: 16px; padding: 14px;
+  border: 1px dashed var(--linea-fuerte); border-radius: 2px;
+  font-size: 14px; color: var(--tinta-suave);
+}
+.aviso svg { flex: none; width: 18px; height: 18px; margin-top: 2px; }
+.aviso p { margin: 0; }
+
+/* --- Registro de mascotas ------------------------------------------------- */
+.tabla { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tabla th {
+  padding: 8px 10px; text-align: left; border-bottom: 2px solid var(--linea-fuerte);
+  font-family: 'Space Mono', monospace; font-size: 11px;
+  letter-spacing: 0.05em; color: var(--tinta-suave); font-weight: 400;
+}
+.tabla td { padding: 11px 10px; border-bottom: 1px solid var(--linea); }
+.tabla tr:hover td { background: var(--manila); }
+.tabla td:first-child { font-weight: 600; }
+.marca-mini {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 9px; border: 1.5px solid currentColor; border-radius: 3px;
+  font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+}
+.marca-mini--urgente { color: var(--sello-rojo); background: var(--urgente-fondo); }
+.marca-mini--leve { color: var(--sello-verde); background: var(--leve-fondo); }
+
+footer {
+  margin-top: 36px; padding-top: 18px; border-top: 3px double var(--linea-fuerte);
+  font-family: 'Space Mono', monospace; font-size: 12px; color: var(--tinta-suave);
+}
+.nota { margin-top: 32px; padding: 18px; background: var(--manila); border-left: 3px solid var(--tinta); font-size: 15px; }
+</style>
+</head>
+<body>
+
+<div class="hoja">
+
+  <header class="cabecera">
+    <div>
+      <p class="titulo-doc" style="margin:0">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M4.5 3c1 0 1.8.8 2.2 1.9l.3 1A6.9 6.9 0 0 1 12 4.6c1.9 0 3.6.7 4.9 1.8l.4-1.1C17.7 3.8 18.5 3 19.5 3c.8 0 1.5.7 1.5 1.6 0 .5-.2 1-.5 1.5l-1.2 1.6c.5 1 .7 2 .7 3.2v5.6c0 2-1.6 3.5-3.6 3.5H7.6C5.6 20 4 18.5 4 16.5v-5.6c0-1.1.3-2.2.7-3.2L3.5 6.1A2.6 2.6 0 0 1 3 4.6C3 3.7 3.7 3 4.5 3Zm4.7 7.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm5.6 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4ZM12 15.2c-1 0-1.8.4-2.2 1h4.4c-.4-.6-1.2-1-2.2-1Z"/>
+        </svg>
+        Dr. Woof
+      </p>
+      <p class="folio" style="margin:4px 0 0">Cartilla digital · Exp. 0042</p>
+    </div>
+    <nav class="menu" aria-label="Principal">
+      <a href="#" aria-current="page">Consulta</a>
+      <a href="#">Mascotas</a>
+      <a href="#">Historial</a>
+      <a href="#">Salir</a>
+    </nav>
+  </header>
+
+  <section class="ficha">
+    <dl class="ficha__filas">
+      <div class="dato"><dt>PACIENTE</dt><dd>Leia</dd></div>
+      <div class="dato"><dt>ESPECIE</dt><dd>Perro · Mestiza</dd></div>
+      <div class="dato"><dt>EDAD</dt><dd>2 años 6 meses</dd></div>
+      <div class="dato"><dt>FECHA</dt><dd>21 sep 2026</dd></div>
+    </dl>
+  </section>
+
+  <section class="consulta">
+    <p class="seccion-num">SECCIÓN 1 — MOTIVO DE CONSULTA</p>
+    <h1>¿Qué observas en Leia?</h1>
+    <p>Anota lo que notas diferente. Con eso determinamos qué tan urgente es y qué hacer ahora.</p>
+
+    <label for="s">Descripción de los síntomas</label>
+    <textarea id="s" placeholder="Desde ayer no quiere comer, está decaída y vomitó dos veces…"></textarea>
+    <div class="pie-form">
+      <span class="contador">0 / 20 CARACTERES MÍNIMOS</span>
+      <button class="boton" type="button">Registrar consulta</button>
+    </div>
+  </section>
+
+  <section class="registro">
+    <p class="seccion-num">SECCIÓN 2 — RESOLUCIÓN</p>
+    <h2>Así se ve una respuesta</h2>
+
+    <div class="acta">
+      <span class="sello">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="1"/>
+        </svg>
+        ATENCIÓN INMEDIATA
+      </span>
+      <p class="acta__indicacion">
+        Acude a una clínica veterinaria de inmediato. Mantén a Leia abrigada,
+        sin comida ni agua, y evita moverla más de lo necesario.
+      </p>
+      <p class="acta__nota">
+        Nivel elevado por una señal crítica detectada en la descripción.
+      </p>
+    </div>
+
+    <div class="aviso">
+      <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a1.1 1.1 0 1 1 0 2.2A1.1 1.1 0 0 1 10 5Zm1 10H9V9h2v6Z"/>
+      </svg>
+      <p>Esta orientación es informativa y no sustituye el diagnóstico de un médico veterinario.</p>
+    </div>
+  </section>
+
+  <section class="registro">
+    <p class="seccion-num">SECCIÓN 3 — REGISTRO</p>
+    <h2>Consultas anteriores</h2>
+    <table class="tabla">
+      <thead>
+        <tr><th>PACIENTE</th><th>FECHA</th><th>RESOLUCIÓN</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Leia</td><td>21 sep, 00:39</td>
+          <td><span class="marca-mini marca-mini--urgente">■ URGENTE</span></td>
+        </tr>
+        <tr>
+          <td>Michi</td><td>14 sep, 09:05</td>
+          <td><span class="marca-mini marca-mini--leve">● LEVE</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <p class="nota">
+    <strong>La idea:</strong> todo dueño ya tiene este objeto en su casa — la cartilla de
+    vacunación. Papel con campos impresos, sellos y anotaciones. Dr. Woof es su versión
+    digital. No parece una app genérica porque no parte de una app: parte de algo real.
+  </p>
+
+  <footer>DR. WOOF · EQUIPO C · FIME, UANL · 2026</footer>
+
+</div>
+</body>
+</html>

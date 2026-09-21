@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis mascotas — Dr. Woof</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/componentes.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="encabezado">
+    <div class="encabezado__interior">
+      <a class="encabezado__marca" href="../index.html">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M4.5 3c1 0 1.8.8 2.2 1.9l.3 1A6.9 6.9 0 0 1 12 4.6c1.9 0 3.6.7 4.9 1.8l.4-1.1C17.7 3.8 18.5 3 19.5 3c.8 0 1.5.7 1.5 1.6 0 .5-.2 1-.5 1.5l-1.2 1.6c.5 1 .7 2 .7 3.2v5.6c0 2-1.6 3.5-3.6 3.5H7.6C5.6 20 4 18.5 4 16.5v-5.6c0-1.1.3-2.2.7-3.2L3.5 6.1A2.6 2.6 0 0 1 3 4.6C3 3.7 3.7 3 4.5 3Zm4.7 7.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm5.6 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4ZM12 15.2c-1 0-1.8.4-2.2 1h4.4c-.4-.6-1.2-1-2.2-1Z"/>
+        </svg>
+        Dr. Woof
+      </a>
+      <nav class="encabezado__nav" aria-label="Principal">
+        <a class="encabezado__enlace" href="../index.html">Inicio</a>
+        <a class="encabezado__enlace" href="perfil.html" aria-current="page">Mis mascotas</a>
+        <a class="encabezado__enlace" href="historial.html">Historial</a>
+        <a class="encabezado__enlace" href="registro.html" data-enlace-sesion>Entrar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido" class="contenedor contenedor--amplio">
+
+    <h1>Mis mascotas</h1>
+
+    <div class="cinta-error" id="error-servidor" hidden role="alert">
+      <span id="error-servidor-texto"></span>
+    </div>
+
+    <!-- --------------------------------------------------------------
+         LISTADO
+         -------------------------------------------------------------- -->
+    <section aria-labelledby="titulo-listado">
+      <h2 id="titulo-listado" class="solo-lectores">Mascotas registradas</h2>
+      <div id="listado" aria-live="polite">
+        <div class="estado"><p class="estado__titulo">Cargando…</p></div>
+      </div>
+    </section>
+
+    <!-- --------------------------------------------------------------
+         ALTA
+         -------------------------------------------------------------- -->
+    <section style="margin-top: var(--e7)" aria-labelledby="titulo-alta">
+      <h2 id="titulo-alta">Registrar una mascota</h2>
+      <p class="texto-suave">
+        Solo el nombre y la especie son obligatorios. Si es rescatada y no sabes
+        su raza o su edad, déjalo en blanco.
+      </p>
+
+      <form class="pila" id="form-mascota" novalidate style="margin-top: var(--e5); max-width: 32rem">
+
+        <div class="campo" data-campo="nombre">
+          <label class="campo__etiqueta" for="nombre">
+            Nombre<span class="campo__requerido" aria-hidden="true">*</span>
+          </label>
+          <input class="campo__control" type="text" id="nombre" name="nombre" required>
+          <p class="campo__error" id="nombre-error" hidden></p>
+        </div>
+
+        <div class="campo" data-campo="especie">
+          <label class="campo__etiqueta" for="especie">
+            Especie<span class="campo__requerido" aria-hidden="true">*</span>
+          </label>
+          <select class="campo__control" id="especie" name="especie" required>
+            <option value="">Elige una…</option>
+            <option value="perro">Perro</option>
+            <option value="gato">Gato</option>
+            <option value="otro">Otro</option>
+          </select>
+          <p class="campo__error" id="especie-error" hidden></p>
+        </div>
+
+        <div class="campo" data-campo="raza">
+          <label class="campo__etiqueta" for="raza">Raza</label>
+          <input class="campo__control" type="text" id="raza" name="raza"
+                 placeholder="Mestiza, labrador, siamés…">
+          <p class="campo__error" id="raza-error" hidden></p>
+        </div>
+
+        <div class="campo" data-campo="edadMeses">
+          <label class="campo__etiqueta" for="edadMeses">Edad en meses</label>
+          <input class="campo__control" type="number" id="edadMeses" name="edadMeses"
+                 min="0" max="360" inputmode="numeric">
+          <p class="campo__ayuda">Un año son 12 meses. Si no la sabes, déjalo vacío.</p>
+          <p class="campo__error" id="edadMeses-error" hidden></p>
+        </div>
+
+        <div class="campo" data-campo="antecedentes">
+          <label class="campo__etiqueta" for="antecedentes">Antecedentes médicos</label>
+          <textarea class="campo__control" id="antecedentes" name="antecedentes"
+                    placeholder="Cirugías, alergias, enfermedades crónicas, vacunas pendientes…"></textarea>
+          <p class="campo__ayuda">Ayudan a que la orientación sea más precisa.</p>
+          <p class="campo__error" id="antecedentes-error" hidden></p>
+        </div>
+
+        <button class="boton boton--principal" type="submit" id="enviar">
+          Registrar mascota
+        </button>
+
+      </form>
+    </section>
+
+  </main>
+
+  <script type="module" src="../js/perfil.js"></script>
+</body>
+</html>

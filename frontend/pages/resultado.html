@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orientación — Dr. Woof</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/componentes.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="encabezado">
+    <div class="encabezado__interior">
+      <a class="encabezado__marca" href="../index.html">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M4.5 3c1 0 1.8.8 2.2 1.9l.3 1A6.9 6.9 0 0 1 12 4.6c1.9 0 3.6.7 4.9 1.8l.4-1.1C17.7 3.8 18.5 3 19.5 3c.8 0 1.5.7 1.5 1.6 0 .5-.2 1-.5 1.5l-1.2 1.6c.5 1 .7 2 .7 3.2v5.6c0 2-1.6 3.5-3.6 3.5H7.6C5.6 20 4 18.5 4 16.5v-5.6c0-1.1.3-2.2.7-3.2L3.5 6.1A2.6 2.6 0 0 1 3 4.6C3 3.7 3.7 3 4.5 3Zm4.7 7.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm5.6 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4ZM12 15.2c-1 0-1.8.4-2.2 1h4.4c-.4-.6-1.2-1-2.2-1Z"/>
+        </svg>
+        Dr. Woof
+      </a>
+      <nav class="encabezado__nav" aria-label="Principal">
+        <a class="encabezado__enlace" href="../index.html">Inicio</a>
+        <a class="encabezado__enlace" href="perfil.html">Mis mascotas</a>
+        <a class="encabezado__enlace" href="historial.html">Historial</a>
+        <a class="encabezado__enlace" href="registro.html" data-enlace-sesion>Entrar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido" class="contenedor">
+
+    <!-- Estado inicial mientras se lee la consulta -->
+    <div class="estado" id="cargando">
+      <p class="estado__titulo">Cargando la orientación…</p>
+    </div>
+
+    <!-- Si se entra directo a esta pantalla sin haber consultado -->
+    <div class="estado" id="sin-consulta" hidden>
+      <p class="estado__titulo">No hay ninguna consulta que mostrar</p>
+      <p>Describe los síntomas de tu mascota para recibir una orientación.</p>
+      <p>
+        <a class="boton boton--principal" href="sintomas.html">Describir síntomas</a>
+      </p>
+    </div>
+
+    <article id="resultado" hidden>
+
+      <!-- Contexto: de qué mascota y cuándo. Un veredicto sin sujeto no es
+           un expediente, es un mensaje suelto. -->
+      <p class="contexto-consulta" id="contexto" hidden>
+        <span class="contexto-consulta__mascota" id="contexto-mascota"></span>
+        <span class="contexto-consulta__fecha" id="contexto-fecha"></span>
+      </p>
+
+      <!-- ----------------------------------------------------------------
+           VEREDICTO
+           El elemento caracteristico. Comunica por tres canales a la vez:
+           barra de color, palabra e icono.
+           ---------------------------------------------------------------- -->
+      <section class="veredicto" id="veredicto" aria-labelledby="nivel">
+        <svg class="veredicto__icono" id="veredicto-icono" viewBox="0 0 24 24"
+             fill="currentColor" aria-hidden="true"></svg>
+        <h1 class="veredicto__nivel" id="nivel"></h1>
+        <p class="veredicto__accion" id="accion"></p>
+        <p class="veredicto__forzado" id="forzado" hidden></p>
+      </section>
+
+      <!-- AVISO: va inmediatamente despues del veredicto, siempre visible
+           sin necesidad de desplazarse (plan, seccion 6.4). -->
+      <div class="aviso" style="margin-top: var(--e4)">
+        <svg class="aviso__icono" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a1.1 1.1 0 1 1 0 2.2A1.1 1.1 0 0 1 10 5Zm1 10H9V9h2v6Z"/>
+        </svg>
+        <p id="aviso"></p>
+      </div>
+
+      <!-- Las señales de alarma son la información más accionable de la
+           pantalla: lo que hay que vigilar en las próximas horas. Por eso van
+           en bloque propio y no como una lista suelta. -->
+      <section class="bloque-senales" style="margin-top: var(--e6)">
+        <h2 class="bloque-senales__titulo">Vigila estas señales</h2>
+        <p class="bloque-senales__entrada">Si aparece cualquiera, acude al veterinario.</p>
+        <ul class="senales" id="senales"></ul>
+      </section>
+
+      <section style="margin-top: var(--e6)">
+        <h3 class="subtitulo-menor">Por qué se clasificó así</h3>
+        <p id="justificacion"></p>
+      </section>
+
+      <section style="margin-top: var(--e5)">
+        <h3 class="subtitulo-menor">Lo que nos contaste</h3>
+        <blockquote class="cita-sintomas">
+          <p id="sintomas"></p>
+        </blockquote>
+      </section>
+
+      <div class="pila" style="margin-top: var(--e7)">
+        <a class="boton boton--secundario" href="sintomas.html">Hacer otra consulta</a>
+        <p class="texto-sm texto-suave" id="pie-modelo"></p>
+      </div>
+
+    </article>
+
+  </main>
+
+  <script type="module" src="../js/resultado.js"></script>
+</body>
+</html>

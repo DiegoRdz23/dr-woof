@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dr. Woof — Orientación veterinaria</title>
+  <meta name="description" content="Describe los síntomas de tu mascota y recibe orientación sobre qué tan urgente es y qué hacer ahora.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componentes.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="encabezado encabezado--sobre-hero">
+    <div class="encabezado__interior">
+      <a class="encabezado__marca" href="index.html">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M4.5 3c1 0 1.8.8 2.2 1.9l.3 1A6.9 6.9 0 0 1 12 4.6c1.9 0 3.6.7 4.9 1.8l.4-1.1C17.7 3.8 18.5 3 19.5 3c.8 0 1.5.7 1.5 1.6 0 .5-.2 1-.5 1.5l-1.2 1.6c.5 1 .7 2 .7 3.2v5.6c0 2-1.6 3.5-3.6 3.5H7.6C5.6 20 4 18.5 4 16.5v-5.6c0-1.1.3-2.2.7-3.2L3.5 6.1A2.6 2.6 0 0 1 3 4.6C3 3.7 3.7 3 4.5 3Zm4.7 7.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm5.6 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4ZM12 15.2c-1 0-1.8.4-2.2 1h4.4c-.4-.6-1.2-1-2.2-1Z"/>
+        </svg>
+        Dr. Woof
+      </a>
+
+      <nav class="encabezado__nav" aria-label="Principal">
+        <a class="encabezado__enlace" href="index.html" aria-current="page">Inicio</a>
+        <a class="encabezado__enlace" href="pages/perfil.html">Mis mascotas</a>
+        <a class="encabezado__enlace" href="pages/historial.html">Historial</a>
+        <a class="encabezado__enlace" href="pages/registro.html" data-enlace-sesion>Entrar</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ====================================================================
+       HERO — el campo de síntomas es lo primero que se ve.
+       Quien llega con una mascota enferma no quiere navegar.
+       ==================================================================== -->
+  <section class="hero">
+    <div class="hero__interior">
+
+      <div>
+        <!-- Sin &nbsp; entre "tu" y "mascota": en celular creaba una palabra
+             indivisible mas ancha que la pantalla y desbordaba la pagina. -->
+        <h1 class="hero__titulo">¿Qué le pasa a tu mascota?</h1>
+        <p class="hero__entrada">
+          Cuéntanos lo que observas. Te decimos qué tan urgente es y qué
+          puedes hacer ahora mismo.
+        </p>
+        <p class="hero__pie">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm4.3 6.4-5 6a1 1 0 0 1-1.5.1L5.4 11a1 1 0 1 1 1.3-1.5l1.6 1.5 4.3-5.2a1 1 0 0 1 1.6 1.3Z"/>
+          </svg>
+          Respuesta en segundos, a cualquier hora
+        </p>
+      </div>
+
+      <div class="hero__consulta">
+        <div class="cinta-error" id="error-servidor" hidden role="alert" style="margin-bottom: var(--e4)">
+          <span id="error-servidor-texto"></span>
+        </div>
+
+        <form class="pila" id="form-hero" novalidate>
+
+          <div class="campo" data-campo="mascotaId" id="grupo-mascota" hidden>
+            <label class="campo__etiqueta" for="mascotaId">¿De cuál mascota?</label>
+            <select class="campo__control" id="mascotaId" name="mascotaId">
+              <option value="">Elige una…</option>
+            </select>
+            <p class="campo__error" id="mascotaId-error" hidden></p>
+          </div>
+
+          <div class="campo" data-campo="sintomas">
+            <label class="campo__etiqueta" for="sintomas">Describe lo que observas</label>
+            <textarea class="campo__control" id="sintomas" name="sintomas"
+                      placeholder="Desde ayer no quiere comer, está decaída y vomitó dos veces. Toma agua pero poca."></textarea>
+            <p class="campo__contador" id="contador" aria-live="polite">0 de 20 caracteres mínimos</p>
+            <p class="campo__error" id="sintomas-error" hidden></p>
+          </div>
+
+          <button class="boton boton--principal boton--ancho" type="submit" id="enviar">
+            Obtener orientación
+          </button>
+
+        </form>
+      </div>
+
+    </div>
+  </section>
+
+  <main id="contenido" class="contenedor contenedor--amplio">
+
+    <!-- Señales por las que NO hay que esperar una orientación -->
+    <section class="alerta-roja" aria-labelledby="titulo-alerta">
+      <h2 id="titulo-alerta" class="alerta-roja__titulo">No esperes esta orientación si tu mascota…</h2>
+      <ul class="alerta-roja__lista">
+        <li>Convulsiona o perdió el conocimiento</li>
+        <li>Sangra o respira con dificultad</li>
+        <li>Fue atropellada o recibió un golpe fuerte</li>
+        <li>Pudo haber comido algo tóxico</li>
+      </ul>
+      <p class="alerta-roja__pie">En cualquiera de esos casos, acude a una clínica veterinaria de inmediato.</p>
+    </section>
+
+    <section class="pila" style="margin-top: var(--e7)" aria-labelledby="titulo-mascotas">
+      <h2 id="titulo-mascotas">Tus mascotas</h2>
+      <div id="resumen-mascotas" aria-live="polite">
+        <div class="estado"><p class="estado__titulo">Cargando…</p></div>
+      </div>
+    </section>
+
+    <section class="pila" style="margin-top: var(--e7)" aria-labelledby="titulo-ultima" id="seccion-ultima" hidden>
+      <h2 id="titulo-ultima">Última consulta</h2>
+      <div id="resumen-consulta"></div>
+    </section>
+
+    <div class="aviso" style="margin-top: var(--e7)">
+      <svg class="aviso__icono" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a1.1 1.1 0 1 1 0 2.2A1.1 1.1 0 0 1 10 5Zm1 10H9V9h2v6Z"/>
+      </svg>
+      <p>
+        Esta orientación es informativa y no sustituye el diagnóstico de un
+        médico veterinario.
+      </p>
+    </div>
+
+  </main>
+
+  <footer class="pie">
+    <div class="pie__interior">
+      <p class="pie__marca">Dr. Woof</p>
+      <p class="pie__meta">Equipo C · FIME, UANL</p>
+      <!-- Estado de conexión: diagnóstico del equipo, no información para
+           el usuario. Solo se muestra cuando algo falla. -->
+      <p class="conexion" id="conexion" aria-live="polite" hidden>
+        <span class="conexion__punto" aria-hidden="true"></span>
+        <span id="conexion-texto"></span>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/inicio.js"></script>
+</body>
+</html>

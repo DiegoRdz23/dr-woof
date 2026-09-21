@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Opción A · Compañía</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================================
+   OPCIÓN A — «Compañía»
+
+   IDEA: la calidez no viene del color, viene de que la interfaz conoce a tu
+   mascota. En vez de "¿Qué le pasa a tu mascota?" pregunta "¿Cómo está Leia?".
+   Ese detalle hace más por la cercanía que cualquier paleta.
+
+   Paleta cálida de papel con ciruela profundo. El ciruela se eligió porque no
+   se parece a ninguno de los tres colores de urgencia: si la marca fuera verde
+   o ámbar, alguien asustado podría confundirla con un nivel de gravedad.
+   ============================================================================ */
+
+:root {
+  --papel: #faf5f2;
+  --superficie: #ffffff;
+  --tinta: #2c2328;
+  --tinta-suave: #6d5f68;
+  --borde: #e8ddd8;
+
+  --marca: #6b3f63;
+  --marca-viva: #8a5480;
+  --marca-tenue: #f3eaf1;
+
+  --leve: #1b6b3f;   --leve-fondo: #e6f3ec;
+  --moderado: #8a5200; --moderado-fondo: #fdf1dd;
+  --urgente: #b3211a; --urgente-fondo: #fdeae7;
+
+  --r-chico: 10px;
+  --r-grande: 22px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.envoltura { max-width: 62rem; margin-inline: auto; padding-inline: 20px; }
+
+/* --- Encabezado ----------------------------------------------------------- */
+.barra {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+  padding-block: 18px;
+}
+.marca {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: 'Fraunces', Georgia, serif; font-weight: 700; font-size: 21px;
+  color: var(--marca); text-decoration: none;
+}
+.marca__huella {
+  display: grid; place-items: center;
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--marca); color: #fff;
+}
+.menu { display: flex; gap: 4px; flex-wrap: wrap; }
+.menu a {
+  padding: 8px 14px; border-radius: 999px;
+  color: var(--tinta-suave); font-size: 15px; font-weight: 500; text-decoration: none;
+}
+.menu a:hover { background: var(--marca-tenue); color: var(--marca); }
+.menu a[aria-current] { background: var(--marca); color: #fff; }
+
+/* --- Saludo --------------------------------------------------------------- */
+.saludo { padding-block: 26px 10px; }
+.saludo__linea {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px 6px 6px; margin-bottom: 18px;
+  background: var(--superficie); border: 1px solid var(--borde);
+  border-radius: 999px; font-size: 14px; color: var(--tinta-suave);
+}
+.saludo__avatar {
+  display: grid; place-items: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--marca-tenue); color: var(--marca);
+}
+h1 {
+  margin: 0 0 12px;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(2.1rem, 5.5vw, 3.4rem);
+  font-weight: 700; line-height: 1.05; letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.saludo p { margin: 0; max-width: 46ch; color: var(--tinta-suave); font-size: 18px; }
+
+/* --- Consulta ------------------------------------------------------------- */
+.consulta {
+  margin-top: 26px; padding: 26px;
+  background: var(--superficie); border: 1px solid var(--borde);
+  border-radius: var(--r-grande);
+  box-shadow: 0 10px 30px rgba(107, 63, 99, 0.07);
+}
+label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 15px; }
+textarea {
+  width: 100%; min-height: 108px; padding: 14px;
+  background: var(--papel); border: 1.5px solid var(--borde);
+  border-radius: var(--r-chico);
+  font: inherit; font-size: 16px; color: var(--tinta); resize: vertical;
+}
+textarea::placeholder { color: #a89aa3; }
+textarea:focus { outline: 3px solid var(--marca-viva); outline-offset: 2px; border-color: var(--marca-viva); }
+.consulta__pie { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
+.ayuda { font-size: 14px; color: var(--tinta-suave); }
+.boton {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 26px;
+  background: var(--marca); color: #fff; border: 0; border-radius: 999px;
+  font: inherit; font-weight: 600; font-size: 16px; cursor: pointer;
+}
+.boton:hover { background: var(--marca-viva); }
+.boton--claro { background: var(--superficie); color: var(--marca); border: 1.5px solid var(--borde); }
+
+/* --- Resultado ------------------------------------------------------------ */
+.seccion { margin-top: 46px; }
+h2 {
+  margin: 0 0 16px;
+  font-family: 'Fraunces', Georgia, serif; font-size: 25px; font-weight: 700;
+}
+.veredicto {
+  display: grid; grid-template-columns: auto 1fr; gap: 6px 18px;
+  padding: 26px; border-radius: var(--r-grande);
+  background: var(--urgente-fondo); border: 1.5px solid var(--urgente);
+}
+.veredicto__icono { grid-row: 1 / 3; width: 46px; height: 46px; color: var(--urgente); }
+.veredicto__nivel {
+  margin: 0; font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.5rem, 3.6vw, 2.1rem); font-weight: 700; line-height: 1.1;
+  color: var(--urgente);
+}
+.veredicto__texto { margin: 0; max-width: 52ch; }
+.marca-forzada {
+  grid-column: 2; justify-self: start; margin-top: 8px;
+  padding: 5px 14px; background: var(--superficie);
+  border: 1px solid var(--urgente); border-radius: 999px;
+  font-size: 13px; font-weight: 600; color: var(--urgente);
+}
+.aviso {
+  display: flex; gap: 12px; margin-top: 14px; padding: 16px;
+  background: var(--marca-tenue); border-radius: var(--r-chico);
+  color: var(--marca); font-size: 15px;
+}
+.aviso svg { flex: none; width: 20px; height: 20px; margin-top: 2px; }
+.aviso p { margin: 0; }
+
+/* --- Mascotas ------------------------------------------------------------- */
+.mascotas { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.mascota {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px; background: var(--superficie);
+  border: 1px solid var(--borde); border-radius: var(--r-grande);
+  text-decoration: none; color: inherit;
+}
+.mascota:hover { border-color: var(--marca-viva); }
+.mascota__cara {
+  display: grid; place-items: center; flex: none;
+  width: 50px; height: 50px; border-radius: 50%;
+  background: var(--marca-tenue); color: var(--marca);
+  font-family: 'Fraunces', Georgia, serif; font-size: 21px; font-weight: 700;
+}
+.mascota__nombre { display: block; font-weight: 600; }
+.mascota__meta { font-size: 14px; color: var(--tinta-suave); }
+
+footer { margin-top: 56px; padding-block: 26px; border-top: 1px solid var(--borde); color: var(--tinta-suave); font-size: 14px; }
+.nota { margin-top: 44px; padding: 18px; background: var(--marca-tenue); border-radius: var(--r-chico); font-size: 15px; color: var(--marca); }
+</style>
+</head>
+<body>
+
+<div class="envoltura">
+
+  <header class="barra">
+    <a class="marca" href="#">
+      <span class="marca__huella">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M4.5 3c1 0 1.8.8 2.2 1.9l.3 1A6.9 6.9 0 0 1 12 4.6c1.9 0 3.6.7 4.9 1.8l.4-1.1C17.7 3.8 18.5 3 19.5 3c.8 0 1.5.7 1.5 1.6 0 .5-.2 1-.5 1.5l-1.2 1.6c.5 1 .7 2 .7 3.2v5.6c0 2-1.6 3.5-3.6 3.5H7.6C5.6 20 4 18.5 4 16.5v-5.6c0-1.1.3-2.2.7-3.2L3.5 6.1A2.6 2.6 0 0 1 3 4.6C3 3.7 3.7 3 4.5 3Zm4.7 7.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm5.6 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4ZM12 15.2c-1 0-1.8.4-2.2 1h4.4c-.4-.6-1.2-1-2.2-1Z"/>
+        </svg>
+      </span>
+      Dr. Woof
+    </a>
+    <nav class="menu" aria-label="Principal">
+      <a href="#" aria-current="page">Inicio</a>
+      <a href="#">Mis mascotas</a>
+      <a href="#">Historial</a>
+      <a href="#">Salir (Diego)</a>
+    </nav>
+  </header>
+
+  <section class="saludo">
+    <p class="saludo__linea">
+      <span class="saludo__avatar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2a6 6 0 1 0 0 12A6 6 0 0 0 12 2Zm0 14c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z"/>
+        </svg>
+      </span>
+      Consultando por <strong>Leia</strong> · perro, 2 años
+    </p>
+
+    <h1>¿Cómo está Leia hoy?</h1>
+    <p>Cuéntanos qué notas diferente. Te decimos qué tan urgente es y qué puedes hacer ahora.</p>
+
+    <div class="consulta">
+      <label for="s">Describe lo que observas</label>
+      <textarea id="s" placeholder="Desde ayer no quiere comer, está decaída y vomitó dos veces. Toma agua pero poca."></textarea>
+      <div class="consulta__pie">
+        <span class="ayuda">Entre más detalle, mejor la orientación</span>
+        <button class="boton" type="button">Obtener orientación</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <h2>Así se ve una respuesta</h2>
+
+    <div class="veredicto">
+      <svg class="veredicto__icono" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <rect x="4" y="4" width="16" height="16" rx="2"/>
+      </svg>
+      <p class="veredicto__nivel">Atención veterinaria inmediata</p>
+      <p class="veredicto__texto">
+        Acude a una clínica de inmediato. En el trayecto, mantén a Leia abrigada,
+        sin darle comida ni agua, y evita moverla más de lo necesario.
+      </p>
+      <span class="marca-forzada">Elevado por una señal crítica en tu descripción</span>
+    </div>
+
+    <div class="aviso">
+      <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a1.1 1.1 0 1 1 0 2.2A1.1 1.1 0 0 1 10 5Zm1 10H9V9h2v6Z"/>
+      </svg>
+      <p>Esta orientación es informativa y no sustituye el diagnóstico de un médico veterinario.</p>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <h2>Tus mascotas</h2>
+    <div class="mascotas">
+      <a class="mascota" href="#">
+        <span class="mascota__cara">L</span>
+        <span>
+          <strong class="mascota__nombre">Leia</strong>
+          <span class="mascota__meta">Perro · Mestiza</span>
+        </span>
+      </a>
+      <a class="mascota" href="#">
+        <span class="mascota__cara">M</span>
+        <span>
+          <strong class="mascota__nombre">Michi</strong>
+          <span class="mascota__meta">Gato · Rescatado</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <p class="nota">
+    <strong>La idea:</strong> la calidez no viene de la paleta, viene de que la interfaz
+    conoce a tu mascota por su nombre. «¿Cómo está Leia hoy?» hace más por la cercanía
+    que cualquier color.
+  </p>
+
+  <footer>Dr. Woof · Equipo C · FIME, UANL</footer>
+
+</div>
+</body>
+</html>

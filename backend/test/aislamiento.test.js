@@ -44,7 +44,12 @@ async function peticion(ruta, { method = 'GET', token, body } = {}) {
 }
 
 async function registrarUsuario(nombre) {
-  const email = `${nombre.toLowerCase()}-${sufijo}@test.local`;
+  // Se quitan los espacios del nombre antes de armar el correo. Con
+  // "Usuario A" quedaba "usuario a-...@test.local", que el validador del
+  // servidor rechaza con razon: un correo no puede llevar espacios. El
+  // defecto estaba en la prueba, no en la validacion.
+  const usuarioCorreo = nombre.toLowerCase().replace(/\s+/g, '');
+  const email = `${usuarioCorreo}-${sufijo}@test.local`;
   const registro = await peticion('/auth/register', {
     method: 'POST',
     body: { email, password: '12345678', nombre },

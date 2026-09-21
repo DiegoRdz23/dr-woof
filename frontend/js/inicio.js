@@ -7,6 +7,7 @@
  */
 
 import { consultarSalud, listarMascotas, listarConsultas, interpretarError } from './api.js';
+import { prepararSesion } from './sesion.js';
 import { conRespaldo, guardar, leer, MASCOTAS_EJEMPLO } from './simulacion.js';
 import { crearEtiquetaUrgencia, formatearFecha, crearEstadoVacio } from './presentacion.js';
 
@@ -186,5 +187,10 @@ async function cargarResumen() {
   }
 }
 
+// La salud no depende de la sesion, asi que arranca de inmediato.
 comprobarConexion();
-cargarResumen();
+
+// El resumen si: sin esperar a que Firebase restaure la sesion, la peticion
+// sale sin token y se mostrarian mascotas de ejemplo a alguien que ya entro.
+await prepararSesion();
+await cargarResumen();

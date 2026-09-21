@@ -7,6 +7,7 @@
  */
 
 import { listarMascotas, crearMascota, interpretarError } from './api.js';
+import { prepararSesion } from './sesion.js';
 import {
   conectarFormulario,
   validarNombreMascota,
@@ -198,4 +199,8 @@ formulario.addEventListener('submit', async (evento) => {
   }
 });
 
-cargar();
+// El await es indispensable: sin el, la peticion sale antes de que Firebase
+// restaure la sesion, va sin token y el backend responde 401 a alguien que si
+// habia iniciado sesion.
+await prepararSesion();
+await cargar();

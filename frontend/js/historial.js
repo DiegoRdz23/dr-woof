@@ -10,6 +10,7 @@
  */
 
 import { listarMascotas, listarConsultas, interpretarError } from './api.js';
+import { prepararSesion } from './sesion.js';
 import { conRespaldo, guardar, leer, MASCOTAS_EJEMPLO } from './simulacion.js';
 import { crearEtiquetaUrgencia, formatearFecha, crearEstadoVacio } from './presentacion.js';
 
@@ -167,5 +168,8 @@ async function cargarConsultas() {
 
 filtro.addEventListener('change', cargarConsultas);
 
+// El await es indispensable: sin el, las peticiones salen antes de que
+// Firebase restaure la sesion y el backend responde 401.
+await prepararSesion();
 await cargarMascotas();
 await cargarConsultas();

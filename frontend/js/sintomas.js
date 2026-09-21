@@ -7,11 +7,13 @@
  */
 
 import { listarMascotas, crearConsulta, interpretarError } from './api.js';
+import { prepararSesion } from './sesion.js';
 import { conectarFormulario, validarSintomas, validarObligatorio, LIMITES } from './validaciones.js';
 import {
   conRespaldo,
   backendNoListo,
   guardar,
+  leer,
   MASCOTAS_EJEMPLO,
   consultaEjemplo,
 } from './simulacion.js';
@@ -58,9 +60,12 @@ function llenarSelector(opciones) {
 
 async function cargarMascotas() {
   try {
+    // Se lee la lista GUARDADA, no la fija: si el usuario acaba de registrar
+    // una mascota en modo simulado, tiene que poder elegirla aqui. Usar
+    // MASCOTAS_EJEMPLO directo hacia que su mascota no apareciera.
     const { datos } = await conRespaldo(
       async () => (await listarMascotas()).mascotas,
-      MASCOTAS_EJEMPLO
+      leer('mascotas', MASCOTAS_EJEMPLO)
     );
 
     if (datos.length === 0) {
@@ -148,5 +153,9 @@ formulario.addEventListener('submit', async (evento) => {
   }
 });
 
-cargarMascotas();
+// El await es indispensable: sin el, la peticion sale antes de que Firebase
+// restaure la sesion, va sin token y el backend responde 401 a alguien que si
+// habia iniciado sesion.
+await prepararSesion();
+await cargarMascotas();
 actualizarContador();

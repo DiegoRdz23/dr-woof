@@ -1,8 +1,6 @@
 /**
  * Rutas de mascotas:  /api/mascotas
  *
- * ESQUELETO. Responden 501 hasta que se implementen.
- *
  * Todas exigen sesion iniciada y TODAS filtran por req.uid.
  *
  * Regla de aislamiento (seccion 6.2 del plan): pedir la mascota de otro usuario
@@ -11,8 +9,13 @@
  */
 
 import { Router } from 'express';
-import { noImplementado } from '../middleware/error.js';
 import { requiereAuth } from '../middleware/auth.js';
+import { validarMascota } from '../services/validaciones.js';
+import {
+  crearMascota,
+  listarMascotas,
+  obtenerMascota,
+} from '../services/mascotasService.js';
 
 const router = Router();
 
@@ -20,12 +23,32 @@ const router = Router();
 router.use(requiereAuth);
 
 // GET /api/mascotas  ->  { mascotas: [] }  (solo las del usuario del token)
-router.get('/', noImplementado);
+router.get('/', async (req, res, next) => {
+  try {
+    res.json({ mascotas: await listarMascotas(req.uid) });
+  } catch (error) {
+    next(error);
+  }
+});
 
 // POST /api/mascotas  { nombre, especie, raza, edadMeses, antecedentes }  ->  { id }
-router.post('/', noImplementado);
+router.post('/', async (req, res, next) => {
+  try {
+    const datos = validarMascota(req.body);
+    const id = await crearMascota(req.uid, datos);
+    res.status(201).json({ id });
+  } catch (error) {
+    next(error);
+  }
+});
 
 // GET /api/mascotas/:id  ->  mascota, o 404 si no existe o es de otro usuario
-router.get('/:id', noImplementado);
+router.get('/:id', async (req, res, next) => {
+  try {
+    res.json(await obtenerMascota(req.uid, req.params.id));
+  } catch (error) {
+    next(error);
+  }
+});
 
 export default router;

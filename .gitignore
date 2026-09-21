@@ -1,0 +1,36 @@
+# === Secretos: nunca deben entrar al repositorio ===
+# Si algo de esto se sube por error, no basta con borrarlo en un commit nuevo:
+# hay que ROTAR la llave en la consola correspondiente (ver riesgo R6 del plan).
+.env
+.env.*
+!.env.example
+serviceAccountKey.json
+*serviceAccount*.json
+firebase-adminsdk*.json
+
+# === Dependencias ===
+node_modules/
+package-lock.json.bak
+
+# === Registros y temporales ===
+*.log
+npm-debug.log*
+logs/
+.cache/
+tmp/
+
+# === Firebase ===
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+emulator-data/
+
+# === Editor y sistema operativo ===
+.vscode/*
+!.vscode/extensions.json
+.idea/
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+*.swp

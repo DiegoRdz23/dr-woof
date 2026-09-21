@@ -53,18 +53,16 @@
       </p>
     </section>
 
-    <section class="pila" style="margin-top: var(--e7)">
-      <h2>Tus mascotas</h2>
-      <!-- Datos simulados mientras el backend responde 501 (tarea T5) -->
-      <div class="estado" id="resumen-mascotas">
-        <p class="estado__titulo">Todavía no tienes mascotas registradas</p>
-        <p>Registra a tu mascota para llevar el historial de sus consultas.</p>
-        <p>
-          <a class="boton boton--secundario" href="pages/perfil.html">
-            Registrar una mascota
-          </a>
-        </p>
+    <section class="pila" style="margin-top: var(--e7)" aria-labelledby="titulo-mascotas">
+      <h2 id="titulo-mascotas">Tus mascotas</h2>
+      <div id="resumen-mascotas" aria-live="polite">
+        <div class="estado"><p class="estado__titulo">Cargando…</p></div>
       </div>
+    </section>
+
+    <section class="pila" style="margin-top: var(--e7)" aria-labelledby="titulo-ultima" id="seccion-ultima" hidden>
+      <h2 id="titulo-ultima">Última consulta</h2>
+      <div id="resumen-consulta"></div>
     </section>
 
     <section class="pila" style="margin-top: var(--e7)">

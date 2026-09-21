@@ -33,23 +33,32 @@
     </div>
   </header>
 
-  <main id="contenido" class="contenedor contenedor--amplio">
+  <main id="contenido" class="contenedor">
 
-    <h1>Historial</h1>
+    <h1>Historial de consultas</h1>
 
-    <!-- T5b: el listado por mascota se conecta cuando GET /api/consultas
-         deje de responder 501. Ordenado de la mas reciente a la mas antigua. -->
-    <div class="estado">
-      <p class="estado__titulo">Pantalla en construcción</p>
-      <p>
-        Aquí aparecerán las consultas de cada mascota, de la más reciente a la
-        más antigua, cuando <code>GET /api/consultas</code> esté disponible.
-      </p>
-      <p>
-        <a class="boton boton--principal" href="sintomas.html">Describir síntomas</a>
-      </p>
+    <div class="cinta-error" id="error-servidor" hidden role="alert">
+      <span id="error-servidor-texto"></span>
     </div>
 
+    <!-- Filtro por mascota. "Todas" usa GET /api/consultas sin parametro,
+         que el contrato 6.7.2 define como opcional. -->
+    <div class="campo" style="max-width: 20rem; margin-bottom: var(--e5)">
+      <label class="campo__etiqueta" for="filtro">Mostrar</label>
+      <select class="campo__control" id="filtro">
+        <option value="">Todas las mascotas</option>
+      </select>
+    </div>
+
+    <section aria-labelledby="titulo-lista">
+      <h2 id="titulo-lista" class="solo-lectores">Consultas</h2>
+      <div class="pila" id="lista" aria-live="polite">
+        <div class="estado"><p class="estado__titulo">Cargando…</p></div>
+      </div>
+    </section>
+
   </main>
+
+  <script type="module" src="../js/historial.js"></script>
 </body>
 </html>

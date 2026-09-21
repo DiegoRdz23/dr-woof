@@ -37,19 +37,85 @@
 
     <h1>Mis mascotas</h1>
 
-    <!-- T5b: el alta y el listado se maquetan cuando el backend responda.
-         Por ahora la pantalla navega y explica que sigue. -->
-    <div class="estado">
-      <p class="estado__titulo">Pantalla en construcción</p>
-      <p>
-        El alta y el listado de mascotas se conectan cuando
-        <code>POST /api/mascotas</code> deje de responder 501.
-      </p>
-      <p>
-        <a class="boton boton--principal" href="sintomas.html">Describir síntomas</a>
-      </p>
+    <div class="cinta-error" id="error-servidor" hidden role="alert">
+      <span id="error-servidor-texto"></span>
     </div>
 
+    <!-- --------------------------------------------------------------
+         LISTADO
+         -------------------------------------------------------------- -->
+    <section aria-labelledby="titulo-listado">
+      <h2 id="titulo-listado" class="solo-lectores">Mascotas registradas</h2>
+      <div id="listado" aria-live="polite">
+        <div class="estado"><p class="estado__titulo">Cargando…</p></div>
+      </div>
+    </section>
+
+    <!-- --------------------------------------------------------------
+         ALTA
+         -------------------------------------------------------------- -->
+    <section style="margin-top: var(--e7)" aria-labelledby="titulo-alta">
+      <h2 id="titulo-alta">Registrar una mascota</h2>
+      <p class="texto-suave">
+        Solo el nombre y la especie son obligatorios. Si es rescatada y no sabes
+        su raza o su edad, déjalo en blanco.
+      </p>
+
+      <form class="pila" id="form-mascota" novalidate style="margin-top: var(--e5); max-width: 32rem">
+
+        <div class="campo" data-campo="nombre">
+          <label class="campo__etiqueta" for="nombre">
+            Nombre<span class="campo__requerido" aria-hidden="true">*</span>
+          </label>
+          <input class="campo__control" type="text" id="nombre" name="nombre" required>
+          <p class="campo__error" id="nombre-error" hidden></p>
+        </div>
+
+        <div class="campo" data-campo="especie">
+          <label class="campo__etiqueta" for="especie">
+            Especie<span class="campo__requerido" aria-hidden="true">*</span>
+          </label>
+          <select class="campo__control" id="especie" name="especie" required>
+            <option value="">Elige una…</option>
+            <option value="perro">Perro</option>
+            <option value="gato">Gato</option>
+            <option value="otro">Otro</option>
+          </select>
+          <p class="campo__error" id="especie-error" hidden></p>
+        </div>
+
+        <div class="campo" data-campo="raza">
+          <label class="campo__etiqueta" for="raza">Raza</label>
+          <input class="campo__control" type="text" id="raza" name="raza"
+                 placeholder="Mestiza, labrador, siamés…">
+          <p class="campo__error" id="raza-error" hidden></p>
+        </div>
+
+        <div class="campo" data-campo="edadMeses">
+          <label class="campo__etiqueta" for="edadMeses">Edad en meses</label>
+          <input class="campo__control" type="number" id="edadMeses" name="edadMeses"
+                 min="0" max="360" inputmode="numeric">
+          <p class="campo__ayuda">Un año son 12 meses. Si no la sabes, déjalo vacío.</p>
+          <p class="campo__error" id="edadMeses-error" hidden></p>
+        </div>
+
+        <div class="campo" data-campo="antecedentes">
+          <label class="campo__etiqueta" for="antecedentes">Antecedentes médicos</label>
+          <textarea class="campo__control" id="antecedentes" name="antecedentes"
+                    placeholder="Cirugías, alergias, enfermedades crónicas, vacunas pendientes…"></textarea>
+          <p class="campo__ayuda">Ayudan a que la orientación sea más precisa.</p>
+          <p class="campo__error" id="antecedentes-error" hidden></p>
+        </div>
+
+        <button class="boton boton--principal" type="submit" id="enviar">
+          Registrar mascota
+        </button>
+
+      </form>
+    </section>
+
   </main>
+
+  <script type="module" src="../js/perfil.js"></script>
 </body>
 </html>

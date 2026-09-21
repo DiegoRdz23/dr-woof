@@ -423,6 +423,143 @@ textarea.campo__control {
 }
 
 /* ==========================================================================
+   ETIQUETA DE URGENCIA
+   --------------------------------------------------------------------------
+   Version compacta del veredicto, para listas. Mismas tres senales: color,
+   palabra e icono. El historial se lee de un vistazo y ahi es donde mas
+   tienta reducirlo a un puntito de color; no se hace.
+   ========================================================================== */
+
+.etiqueta-urgencia {
+  --tono: var(--tinta-suave);
+  --tono-fondo: var(--superficie-hundida);
+  --tono-borde: var(--borde);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  padding: var(--e1) var(--e3);
+  background: var(--tono-fondo);
+  border: 1px solid var(--tono-borde);
+  border-radius: var(--radio-pastilla);
+  color: var(--tono);
+  font-size: var(--txt-xs);
+  font-weight: var(--peso-fuerte);
+  white-space: nowrap;
+}
+
+.etiqueta-urgencia--leve {
+  --tono: var(--leve);
+  --tono-fondo: var(--leve-tenue);
+  --tono-borde: var(--leve-borde);
+}
+
+.etiqueta-urgencia--moderado {
+  --tono: var(--moderado);
+  --tono-fondo: var(--moderado-tenue);
+  --tono-borde: var(--moderado-borde);
+}
+
+.etiqueta-urgencia--urgente {
+  --tono: var(--urgente);
+  --tono-fondo: var(--urgente-tenue);
+  --tono-borde: var(--urgente-borde);
+}
+
+.etiqueta-urgencia__icono {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+/* ==========================================================================
+   REJILLA DE TARJETAS
+   ========================================================================== */
+
+.rejilla {
+  display: grid;
+  gap: var(--e4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+}
+
+/* Ficha de mascota */
+.ficha__encabezado {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e3);
+  margin-bottom: var(--e2);
+}
+
+.ficha__especie {
+  flex: none;
+  padding: var(--e1) var(--e3);
+  background: var(--marca-tenue);
+  border-radius: var(--radio-pastilla);
+  color: var(--marca);
+  font-size: var(--txt-xs);
+  font-weight: var(--peso-medio);
+}
+
+.ficha__dato {
+  display: flex;
+  gap: var(--e2);
+  font-size: var(--txt-sm);
+}
+
+.ficha__dato dt {
+  color: var(--tinta-suave);
+}
+
+.ficha__dato dd {
+  margin: 0;
+}
+
+/* Entrada del historial */
+.entrada {
+  display: block;
+  width: 100%;
+  padding: var(--e4);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transicion), box-shadow var(--transicion);
+}
+
+.entrada:hover {
+  border-color: var(--marca-borde);
+  box-shadow: var(--sombra-sutil);
+}
+
+.entrada__encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e3);
+  flex-wrap: wrap;
+  margin-bottom: var(--e2);
+}
+
+.entrada__fecha {
+  font-size: var(--txt-sm);
+  color: var(--tinta-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.entrada__sintomas {
+  margin: 0;
+  color: var(--tinta);
+  /* Dos lineas y corta: el historial es para reconocer, no para releer. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ==========================================================================
    SENALES DE ALARMA
    ========================================================================== */
 

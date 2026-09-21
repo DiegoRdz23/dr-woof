@@ -26,7 +26,13 @@ import {
   MASCOTAS_EJEMPLO,
   consultaEjemplo,
 } from './simulacion.js';
-import { crearEtiquetaUrgencia, formatearFecha, crearEstadoVacio } from './presentacion.js';
+import {
+  crearAvatarMascota,
+  crearEtiquetaUrgencia,
+  formatearFecha,
+  crearEstadoVacio,
+  obtenerPersonalizacionHero,
+} from './presentacion.js';
 
 /* ==========================================================================
    Estado de conexion
@@ -63,6 +69,11 @@ const contador = document.getElementById('contador');
 const boton = document.getElementById('enviar');
 const cintaError = document.getElementById('error-servidor');
 const cintaErrorTexto = document.getElementById('error-servidor-texto');
+const tituloHero = document.getElementById('titulo-hero');
+const lineaContexto = document.getElementById('linea-contexto');
+const contextoAvatar = document.getElementById('contexto-avatar');
+const contextoNombre = document.getElementById('contexto-nombre');
+const contextoDetalle = document.getElementById('contexto-detalle');
 
 const validarTodo = conectarFormulario(formulario, { sintomas: validarSintomas });
 
@@ -98,6 +109,29 @@ function crearOpcion(valor, texto) {
   opcion.value = valor;
   opcion.textContent = texto;
   return opcion;
+}
+
+/**
+ * Personaliza la portada solo cuando la identidad de la mascota es inequivoca.
+ * Sin sesion no se usan los datos de ejemplo para fingir que conocemos al
+ * usuario; con varias mascotas el selector ya hace la pregunta necesaria.
+ */
+function personalizarHero(mascotas, usuario) {
+  const personalizacion = obtenerPersonalizacionHero(mascotas, Boolean(usuario));
+
+  if (!personalizacion) {
+    tituloHero.textContent = '¿Qué le pasa a tu mascota?';
+    lineaContexto.hidden = true;
+    return;
+  }
+
+  tituloHero.textContent = `¿Cómo está ${personalizacion.nombre} hoy?`;
+  contextoAvatar.textContent = personalizacion.inicial;
+  contextoNombre.textContent = personalizacion.nombre;
+  contextoDetalle.textContent = personalizacion.detalle
+    ? ` · ${personalizacion.detalle}`
+    : '';
+  lineaContexto.hidden = false;
 }
 
 /**
@@ -187,6 +221,11 @@ function pintarResumenMascotas(mascotas) {
     tarjeta.className = 'tarjeta tarjeta--enlace';
     tarjeta.href = 'pages/perfil.html';
 
+    const identidad = document.createElement('div');
+    identidad.className = 'entrada__izquierda';
+
+    const datos = document.createElement('div');
+
     const nombre = document.createElement('p');
     nombre.className = 'tarjeta__titulo';
     // Nombre escrito por el usuario: textContent, nunca innerHTML.
@@ -197,7 +236,9 @@ function pintarResumenMascotas(mascotas) {
     meta.style.margin = '0';
     meta.textContent = [mascota.especie, mascota.raza].filter(Boolean).join(' · ');
 
-    tarjeta.append(nombre, meta);
+    datos.append(nombre, meta);
+    identidad.append(crearAvatarMascota(mascota.nombre), datos);
+    tarjeta.appendChild(identidad);
     rejilla.appendChild(tarjeta);
   }
 
@@ -223,10 +264,14 @@ function pintarUltimaConsulta(consulta, nombresPorId) {
 
   const izquierda = document.createElement('div');
   izquierda.className = 'entrada__izquierda';
-  izquierda.appendChild(crearEtiquetaUrgencia(consulta.urgencia));
+  const nombreMascota = nombresPorId.get(consulta.mascotaId) ?? 'Mascota';
+  izquierda.append(
+    crearAvatarMascota(nombreMascota, { chico: true }),
+    crearEtiquetaUrgencia(consulta.urgencia)
+  );
 
   const nombre = document.createElement('strong');
-  nombre.textContent = nombresPorId.get(consulta.mascotaId) ?? 'Mascota';
+  nombre.textContent = nombreMascota;
   izquierda.appendChild(nombre);
 
   const fecha = document.createElement('span');
@@ -254,7 +299,7 @@ function pintarUltimaConsulta(consulta, nombresPorId) {
    Arranque
    ========================================================================== */
 
-async function cargarResumen() {
+async function cargarResumen(usuario) {
   let mascotas = [];
 
   try {
@@ -263,6 +308,7 @@ async function cargarResumen() {
       leer('mascotas', MASCOTAS_EJEMPLO)
     );
     mascotas = resultado.datos;
+    personalizarHero(mascotas, usuario);
     pintarResumenMascotas(mascotas);
     prepararSelector(mascotas);
   } catch (error) {
@@ -299,5 +345,5 @@ actualizarContador();
 
 // El await es indispensable: sin el, la peticion sale antes de que Firebase
 // restaure la sesion y se mostrarian mascotas de ejemplo a alguien que entro.
-await prepararSesion();
-await cargarResumen();
+const usuario = await prepararSesion();
+await cargarResumen(usuario);

@@ -12,7 +12,12 @@
 import { listarMascotas, listarConsultas, interpretarError } from './api.js';
 import { prepararSesion } from './sesion.js';
 import { conRespaldo, guardar, leer, MASCOTAS_EJEMPLO } from './simulacion.js';
-import { crearEtiquetaUrgencia, formatearFecha, crearEstadoVacio } from './presentacion.js';
+import {
+  crearAvatarMascota,
+  crearEtiquetaUrgencia,
+  formatearFecha,
+  crearEstadoVacio,
+} from './presentacion.js';
 
 const filtro = document.getElementById('filtro');
 const lista = document.getElementById('lista');
@@ -52,15 +57,16 @@ function crearEntrada(consulta) {
   encabezado.className = 'entrada__encabezado';
 
   const izquierda = document.createElement('div');
-  izquierda.style.display = 'flex';
-  izquierda.style.alignItems = 'center';
-  izquierda.style.gap = 'var(--e3)';
-  izquierda.style.flexWrap = 'wrap';
+  izquierda.className = 'entrada__izquierda';
 
-  izquierda.appendChild(crearEtiquetaUrgencia(consulta.urgencia));
+  const nombreMascota = nombresPorId.get(consulta.mascotaId) ?? 'Mascota';
+  izquierda.append(
+    crearAvatarMascota(nombreMascota, { chico: true }),
+    crearEtiquetaUrgencia(consulta.urgencia)
+  );
 
   const nombre = document.createElement('strong');
-  nombre.textContent = nombresPorId.get(consulta.mascotaId) ?? 'Mascota';
+  nombre.textContent = nombreMascota;
   izquierda.appendChild(nombre);
 
   const fecha = document.createElement('span');

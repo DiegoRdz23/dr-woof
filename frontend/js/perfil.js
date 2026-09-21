@@ -17,7 +17,7 @@ import {
   validarAntecedentes,
 } from './validaciones.js';
 import { conRespaldo, backendNoListo, guardar, leer, MASCOTAS_EJEMPLO } from './simulacion.js';
-import { formatearEdad, crearEstadoVacio } from './presentacion.js';
+import { crearAvatarMascota, formatearEdad, crearEstadoVacio } from './presentacion.js';
 
 const listado = document.getElementById('listado');
 const formulario = document.getElementById('form-mascota');
@@ -62,13 +62,18 @@ function crearFicha(mascota) {
 
   const titulo = document.createElement('h3');
   titulo.className = 'tarjeta__titulo';
+  titulo.style.margin = '0';
   titulo.textContent = mascota.nombre;
+
+  const identidad = document.createElement('div');
+  identidad.className = 'entrada__izquierda';
+  identidad.append(crearAvatarMascota(mascota.nombre), titulo);
 
   const especie = document.createElement('span');
   especie.className = 'ficha__especie';
   especie.textContent = ESPECIES_LEGIBLES[mascota.especie] ?? mascota.especie;
 
-  encabezado.append(titulo, especie);
+  encabezado.append(identidad, especie);
   tarjeta.appendChild(encabezado);
 
   const datos = document.createElement('dl');

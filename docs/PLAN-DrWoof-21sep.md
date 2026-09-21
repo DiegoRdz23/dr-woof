@@ -3,7 +3,7 @@
 **Proyecto:** plataforma web de orientación veterinaria asistida por IA
 **Equipo C · FIME UANL · Administración de Proyectos de Software · Grupo 006**
 **Fecha del plan:** 20 de septiembre de 2026 · **Sesión objetivo:** lunes 21 de septiembre de 2026
-**Versión del plan:** v1.1 (20 sep 2026) · **Entorno de trabajo:** Windows con PowerShell
+**Versión del plan:** v1.2 (21 sep 2026) · **Entorno de trabajo:** Windows con PowerShell
 
 > **Cambios de la v1.1 respecto de la v1.0.** Se corrigieron cuatro inconsistencias entre contratos
 > (CORS, campos de `consultas`, convención de nombres, ruta `/api/me`), se agregó el flujo explícito
@@ -364,6 +364,115 @@ agotar el crédito y tumbar el entregable 9.
 - **Modo sin gasto:** si `LLM_API_KEY` está vacía, `llmService.js` devuelve una respuesta simulada
   fija que cumple el contrato 6.3. Así el frontend y las pruebas de integración corren sin quemar
   crédito, y el equipo no queda bloqueado si la llave se retrasa.
+
+### 6.7 Aclaraciones del contrato (v1.2 — 21 sep 2026)
+
+Tres puntos que la v1.1 dejó abiertos y que bloqueaban al backend. **Quedan cerrados.**
+
+#### 6.7.1 Proveedor y modelo de IA
+
+| Concepto | Decisión |
+|---|---|
+| SDK | `@anthropic-ai/sdk` (oficial, compatible con Node 22 y ES modules) |
+| Modelo | El de `LLM_MODEL`. Por omisión: **`claude-opus-5`** |
+| Llave | `LLM_API_KEY` del `.env`, pasada explícitamente al construir el cliente |
+| Dependencias nuevas | `@anthropic-ai/sdk` y `zod` |
+
+**El cambio importante: salidas estructuradas.** No se le pide el JSON al modelo en el prompt y
+se cruzan los dedos. Se usa `client.messages.parse()` con `output_config.format`, que **obliga a la
+API a responder conforme al esquema**:
+
+```js
+import Anthropic from '@anthropic-ai/sdk';
+import { z } from 'zod';
+import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
+
+const EsquemaOrientacion = z.object({
+  urgencia: z.enum(['leve', 'moderado', 'urgente']),
+  orientacion: z.string(),
+  justificacion: z.string(),
+  senalesAlarma: z.array(z.string()),
+});
+
+const cliente = new Anthropic({ apiKey: process.env.LLM_API_KEY });
+
+const respuesta = await cliente.messages.parse({
+  model: process.env.LLM_MODEL || 'claude-opus-5',
+  max_tokens: 2000,
+  system: PROMPT_DE_CLASIFICACION,       // ia/prompt.md
+  messages: [{ role: 'user', content: sintomas }],
+  output_config: { format: zodOutputFormat(EsquemaOrientacion) },
+});
+
+// parsed_output es null si el análisis falló: hay que comprobarlo, no asumirlo.
+const datos = respuesta.parsed_output;
+```
+
+> **Por qué cambia el proyecto.** El entregable 9 exige más del 90 % de respuestas válidas al 13 de
+> octubre. Con esto, la validez del JSON deja de depender de la redacción del prompt y pasa a
+> garantizarla la API. El reintento de la sección 6.3 **se queda** como red de seguridad para fallos
+> de red y rechazos del modelo, pero ya no es lo que sostiene el número.
+
+Notas de implementación:
+
+- `aviso` **no va en el esquema**: lo escribe el backend (6.3, punto 5). No se le pide al modelo un
+  texto legal que debe ser idéntico siempre.
+- `parsed_output` puede venir `null`. Si viene null, es un fallo de validación: aplica el reintento
+  y, si insiste, `502 IA_NO_DISPONIBLE`.
+- Revisar `stop_reason` antes de leer el contenido. Si es `refusal`, tratarlo como `502`.
+- El `max_tokens` de 2000 alcanza de sobra para esta respuesta y acota el gasto.
+
+**Costo, para decidir con números.** Una consulta gasta aproximadamente 500 tokens de entrada y 300
+de salida:
+
+| Modelo | Entrada / salida por millón | Costo por consulta | 200 consultas de prueba |
+|---|---|---|---|
+| `claude-opus-5` (por omisión) | $5 / $25 | ~$0.010 | ~$2.00 |
+| `claude-haiku-4-5` | $1 / $5 | ~$0.002 | ~$0.40 |
+
+Cambiar de modelo es editar `LLM_MODEL` en el `.env`; **no se toca una línea de código**. La
+decisión de gasto es de Diego y Ana, no del código.
+
+#### 6.7.2 Todos los objetos devueltos incluyen `id`
+
+**Sí, siempre.** Firestore no guarda el id dentro del documento, así que el backend lo agrega de
+forma explícita al construir la respuesta. Sin esto, el frontend no puede enlazar a una mascota ni
+mandar `mascotaId` en una consulta.
+
+| Ruta | Forma exacta de la respuesta |
+|---|---|
+| `GET /api/mascotas` | `{ mascotas: [ { id, nombre, especie, raza, edadMeses, antecedentes, creadoEn }, ... ] }` |
+| `GET /api/mascotas/:id` | El objeto directo: `{ id, nombre, especie, raza, edadMeses, antecedentes, creadoEn }` |
+| `POST /api/mascotas` | `{ id }` |
+| `POST /api/consultas` | `{ id, mascotaId, sintomas, urgencia, orientacion, justificacion, senalesAlarma, aviso, modelo, urgenciaForzada, creadoEn }` |
+| `GET /api/consultas` | `{ consultas: [ { …lo mismo que arriba }, ... ] }` |
+
+Dos reglas que acompañan:
+
+- **`ownerId` NO se devuelve.** Siempre es el `uid` de quien pregunta, así que no aporta nada y
+  ensucia la respuesta.
+- **`creadoEn` se serializa como cadena ISO-8601** (`"2026-09-21T03:14:00.000Z"`), no como el
+  objeto `Timestamp` de Firestore. Ese objeto se convierte en `{"_seconds":...}` al pasar por JSON
+  y el frontend no puede ordenarlo ni mostrarlo. Conversión: `doc.creadoEn.toDate().toISOString()`.
+
+#### 6.7.3 `raza` y `antecedentes` son opcionales
+
+**Ninguno de los dos es obligatorio.**
+
+| Campo | Obligatorio | Longitud | Valor si no se envía |
+|---|---|---|---|
+| `nombre` | Sí | 1 a 60 | — |
+| `especie` | Sí | `perro`, `gato` u `otro` | — |
+| `raza` | **No** | 0 a 60 | `""` |
+| `edadMeses` | **No** | entero 0 a 360 | `null` |
+| `antecedentes` | **No** | 0 a 500 | `""` |
+
+> **Por qué opcionales.** Una parte grande de las mascotas en México son rescatadas: su dueño no
+> sabe la raza ni la edad, y muchas veces tampoco los antecedentes médicos. Volverlos obligatorios
+> deja fuera del producto justo a esos usuarios, y el modelo clasifica bien sin esos datos.
+
+Se guardan como cadena vacía, **no como `null` ni ausentes**, para que el frontend no tenga que
+comprobar tres formas distintas del mismo campo. `edadMeses` sí es `null` porque es numérico.
 
 ---
 

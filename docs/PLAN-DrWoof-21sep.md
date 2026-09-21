@@ -374,7 +374,7 @@ Tres puntos que la v1.1 dejó abiertos y que bloqueaban al backend. **Quedan cer
 | Concepto | Decisión |
 |---|---|
 | SDK | `@anthropic-ai/sdk` (oficial, compatible con Node 22 y ES modules) |
-| Modelo | El de `LLM_MODEL`. Por omisión: **`claude-opus-5`** |
+| Modelo | El de `LLM_MODEL`. Por omisión: **`claude-haiku-4-5`** |
 | Llave | `LLM_API_KEY` del `.env`, pasada explícitamente al construir el cliente |
 | Dependencias nuevas | `@anthropic-ai/sdk` y `zod` |
 
@@ -397,7 +397,7 @@ const EsquemaOrientacion = z.object({
 const cliente = new Anthropic({ apiKey: process.env.LLM_API_KEY });
 
 const respuesta = await cliente.messages.parse({
-  model: process.env.LLM_MODEL || 'claude-opus-5',
+  model: process.env.LLM_MODEL || 'claude-haiku-4-5',
   max_tokens: 2000,
   system: PROMPT_DE_CLASIFICACION,       // ia/prompt.md
   messages: [{ role: 'user', content: sintomas }],
@@ -427,11 +427,23 @@ de salida:
 
 | Modelo | Entrada / salida por millón | Costo por consulta | 200 consultas de prueba |
 |---|---|---|---|
-| `claude-opus-5` (por omisión) | $5 / $25 | ~$0.010 | ~$2.00 |
-| `claude-haiku-4-5` | $1 / $5 | ~$0.002 | ~$0.40 |
+| **`claude-haiku-4-5`** (elegido) | $1 / $5 | ~$0.002 | ~$0.40 |
+| `claude-opus-5` | $5 / $25 | ~$0.010 | ~$2.00 |
 
-Cambiar de modelo es editar `LLM_MODEL` en el `.env`; **no se toca una línea de código**. La
-decisión de gasto es de Diego y Ana, no del código.
+**Decisión (Diego, 21 sep 2026): `claude-haiku-4-5`.** Es un proyecto escolar con crédito limitado
+y el margen alcanza de sobra para las pruebas del entregable 9.
+
+Cambiar de modelo es editar `LLM_MODEL` en el `.env`; **no se toca una línea de código**.
+
+> **Criterio para reconsiderar.** Si al 6 de octubre la bitácora de IA muestra que Haiku se queda
+> por debajo del 85 % de clasificaciones correctas contra el conjunto de veinte síntomas de T8
+> —o si falla en casos de urgencia real—, se sube a `claude-opus-5` para el entregable 9. La
+> diferencia son menos de dos dólares y el criterio es la seguridad de la clasificación, no el
+> costo. Esto es el disparador del riesgo R2; queda anotado ahí también.
+
+**Nota de implementación para Haiku 4.5:** a diferencia de los modelos Opus y Sonnet actuales,
+Haiku 4.5 no usa razonamiento adaptativo. Para este clasificador **se omite el parámetro `thinking`
+por completo** — la tarea no lo necesita y agregarlo solo encarece la llamada.
 
 #### 6.7.2 Todos los objetos devueltos incluyen `id`
 
@@ -704,7 +716,7 @@ condición observable y una respuesta decidida **de antemano**, para no negociar
 | # | Riesgo | Disparador (condición observable) | Plan B | Dueño |
 |---|---|---|---|---|
 | **R1** | Las llaves de Firebase o del modelo no llegan a tiempo | Lunes 21, 09:00, sin llave en mano | T1, T4, T5 y el prompt de T6 avanzan sin credenciales usando el modo sin gasto (6.6). T2, T3 y T6 se recorren al martes. La sesión **no se cancela** | Mario |
-| **R2** | El motor de IA no alcanza el 90 % de respuestas válidas | 6 oct: la bitácora de IA va por debajo del 80 % tras el reintento | Congelar el prompt y pasar a clasificación asistida por reglas: la lista de 6.5 decide `urgente`, el modelo solo redacta la orientación. Se cumple el entregable con menos dependencia del modelo | Ana |
+| **R2** | El motor de IA no alcanza el 90 % de respuestas válidas | 6 oct: la bitácora de IA va por debajo del 80 % tras el reintento | Con salidas estructuradas (6.7.1) la validez del JSON ya la garantiza la API. Si lo que falla es la **calidad** de la clasificación, subir `LLM_MODEL` de `claude-haiku-4-5` a `claude-opus-5`: es un cambio de `.env`, cuesta menos de dos dólares más en pruebas. Si aun así falla, congelar el prompt y pasar a clasificación asistida por reglas, donde la lista de 6.5 decide `urgente` y el modelo solo redacta la orientación | Ana |
 | **R3** | El despliegue rompe en la semana de la demostración | 7 oct: no hay una URL pública funcionando | Se adelantó a propósito al 7 de octubre, con 25 días de colchón antes de la demostración. Si falla ese día, hay tiempo; si se descubriera el 30 de octubre, no lo habría | Arturo |
 | **R4** | Diego queda como único cuello del frontend | Lunes 21, 16:00: T5a sin terminar | T5b se recorre al martes (ya está separado para eso). Arturo o Bernardo toman el maquetado de historial e inicio, que son las dos pantallas menos acopladas | Diego |
 | **R5** | Mario es el único revisor de pull requests de ocho personas | Hay tres o más PR abiertos más de 24 horas | Dos revisores de respaldo nombrados en T0.1 pueden aprobar. Ningún PR espera más de un día | Mario |

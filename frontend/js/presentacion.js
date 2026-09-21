@@ -13,6 +13,47 @@
 
 const NS_SVG = 'http://www.w3.org/2000/svg';
 
+/** Devuelve una inicial estable incluso si el dato llegara vacio o no fuera texto. */
+export function obtenerInicialMascota(nombre) {
+  if (typeof nombre !== 'string') return '?';
+  return nombre.trim().charAt(0).toUpperCase() || '?';
+}
+
+/** Crea el avatar compartido sin interpolar HTML escrito por el usuario. */
+export function crearAvatarMascota(nombre, { chico = false } = {}) {
+  const avatar = document.createElement('span');
+  avatar.className = chico ? 'avatar avatar--chico' : 'avatar';
+  avatar.textContent = obtenerInicialMascota(nombre);
+  avatar.setAttribute('aria-hidden', 'true');
+  return avatar;
+}
+
+/**
+ * Resuelve el saludo de portada sin depender del DOM.
+ * Solo devuelve datos cuando una sesion real tiene exactamente una mascota;
+ * asi los datos simulados nunca aparentan conocer a una persona anonima.
+ */
+export function obtenerPersonalizacionHero(mascotas, haySesion) {
+  if (!haySesion || !Array.isArray(mascotas) || mascotas.length !== 1) return null;
+
+  const mascota = mascotas[0];
+  const nombre = typeof mascota?.nombre === 'string' ? mascota.nombre.trim() : '';
+  if (!nombre) return null;
+
+  const detalle = [];
+  if (typeof mascota.especie === 'string' && mascota.especie.trim()) {
+    detalle.push(mascota.especie.trim());
+  }
+  const edad = formatearEdad(mascota.edadMeses);
+  if (edad !== 'No especificada') detalle.push(edad);
+
+  return {
+    nombre,
+    inicial: obtenerInicialMascota(nombre),
+    detalle: detalle.join(', '),
+  };
+}
+
 /**
  * Presentacion de cada nivel de urgencia (plan, seccion 6.4).
  * Debe coincidir con la de resultado.js: color, palabra e icono.

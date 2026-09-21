@@ -8,7 +8,7 @@
  */
 
 import { leer, MASCOTAS_EJEMPLO } from './simulacion.js';
-import { formatearFecha } from './presentacion.js';
+import { formatearFecha, obtenerInicialMascota } from './presentacion.js';
 
 const NS_SVG = 'http://www.w3.org/2000/svg';
 
@@ -86,10 +86,16 @@ function pintarContexto(consulta) {
   const mascota = mascotas.find((m) => m.id === consulta.mascotaId);
 
   const contexto = document.getElementById('contexto');
+  const avatar = document.getElementById('contexto-avatar');
   const nombre = document.getElementById('contexto-mascota');
   const fecha = document.getElementById('contexto-fecha');
 
-  if (mascota?.nombre) nombre.textContent = mascota.nombre;
+  if (mascota?.nombre) {
+    avatar.textContent = obtenerInicialMascota(mascota.nombre);
+    nombre.textContent = mascota.nombre;
+  } else {
+    avatar.hidden = true;
+  }
   fecha.textContent = formatearFecha(consulta.creadoEn);
 
   if (mascota?.nombre || consulta.creadoEn) contexto.hidden = false;

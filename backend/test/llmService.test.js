@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   AVISO_OFICIAL,
+  construirContenidoModelo,
   construirSolicitudModelo,
   solicitarOrientacion,
 } from '../src/services/llmService.js';
@@ -13,9 +14,10 @@ const datos = {
 };
 
 test('construye la solicitud estructurada de Haiku sin thinking ni JSON en el prompt', () => {
+  const contenido = construirContenidoModelo(datos);
   const solicitud = construirSolicitudModelo({
     modelo: 'claude-haiku-4-5',
-    contenido: datos.sintomas,
+    contenido,
   });
 
   assert.equal(solicitud.model, 'claude-haiku-4-5');
@@ -23,7 +25,27 @@ test('construye la solicitud estructurada de Haiku sin thinking ni JSON en el pr
   assert.equal('thinking' in solicitud, false);
   assert.equal(solicitud.output_config.format.type, 'json_schema');
   assert.doesNotMatch(solicitud.system, /JSON/i);
-  assert.deepEqual(solicitud.messages, [{ role: 'user', content: datos.sintomas }]);
+  assert.deepEqual(solicitud.messages, [{ role: 'user', content: contenido }]);
+});
+
+test('incluye los datos clínicos disponibles de la mascota en el mensaje', () => {
+  const contenido = construirContenidoModelo({
+    mascota: {
+      nombre: 'Firulais',
+      especie: 'perro',
+      raza: 'mestizo',
+      edadMeses: 24,
+      antecedentes: 'alergia alimentaria',
+    },
+    sintomas: 'Comió chocolate y presenta temblores desde hace veinte minutos.',
+  });
+
+  assert.match(contenido, /Nombre: Firulais/);
+  assert.match(contenido, /Especie: perro/);
+  assert.match(contenido, /Raza: mestizo/);
+  assert.match(contenido, /Edad en meses: 24/);
+  assert.match(contenido, /Antecedentes: alergia alimentaria/);
+  assert.match(contenido, /Comió chocolate/);
 });
 
 test('el modo sin gasto devuelve una respuesta válida y el aviso oficial', async () => {

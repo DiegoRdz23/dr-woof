@@ -8,15 +8,24 @@ import { solicitarOrientacion } from './llmService.js';
 import { aplicarSeguridadClinica } from './seguridadClinica.js';
 import { serializarConsulta } from './serializacion.js';
 
-function exigirMascotaId(mascotaId) {
+export function normalizarMascotaIdOpcional(mascotaId) {
+  if (mascotaId === undefined || mascotaId === null || mascotaId === '') return null;
   if (typeof mascotaId !== 'string' || !mascotaId.trim()) {
-    throw new ErrorApi('DATOS_INVALIDOS', 'El campo mascotaId es obligatorio.');
+    throw new ErrorApi('DATOS_INVALIDOS', 'El campo mascotaId debe ser un identificador válido.');
   }
   return mascotaId.trim();
 }
 
-async function obtenerMascotaPropia(uid, mascotaId) {
-  const documento = await obtenerFirestore().collection('mascotas').doc(mascotaId).get();
+function exigirMascotaId(mascotaId) {
+  const idNormalizado = normalizarMascotaIdOpcional(mascotaId);
+  if (!idNormalizado) {
+    throw new ErrorApi('DATOS_INVALIDOS', 'El campo mascotaId es obligatorio.');
+  }
+  return idNormalizado;
+}
+
+async function obtenerMascotaPropia(uid, mascotaId, db = obtenerFirestore()) {
+  const documento = await db.collection('mascotas').doc(mascotaId).get();
 
   if (!documento.exists || documento.data().ownerId !== uid) {
     throw new ErrorApi('NO_ENCONTRADO');
@@ -26,9 +35,10 @@ async function obtenerMascotaPropia(uid, mascotaId) {
 }
 
 export async function crearConsulta(uid, cuerpo, opciones = {}) {
+  const db = opciones.db ?? obtenerFirestore();
   const sintomas = validarSintomas(cuerpo?.sintomas);
   const mascotaId = exigirMascotaId(cuerpo?.mascotaId);
-  const mascota = await obtenerMascotaPropia(uid, mascotaId);
+  const mascota = await obtenerMascotaPropia(uid, mascotaId, db);
 
   // El contador se consume después de validar propiedad para que solicitudes
   // inválidas o intentos contra recursos ajenos no gasten la cuota del usuario.
@@ -51,7 +61,7 @@ export async function crearConsulta(uid, cuerpo, opciones = {}) {
     modelo: resultado.modelo,
     urgenciaForzada: resultado.urgenciaForzada,
   };
-  const referencia = await obtenerFirestore().collection('consultas').add({
+  const referencia = await db.collection('consultas').add({
     ...consulta,
     creadoEn: FieldValue.serverTimestamp(),
   });
@@ -72,15 +82,14 @@ export async function crearConsulta(uid, cuerpo, opciones = {}) {
   return serializarConsulta(await referencia.get());
 }
 
-export async function listarConsultas(uid, mascotaIdRecibido) {
-  const mascotaId = exigirMascotaId(mascotaIdRecibido);
-  await obtenerMascotaPropia(uid, mascotaId);
+export async function listarConsultas(uid, mascotaIdRecibido, opciones = {}) {
+  const db = opciones.db ?? obtenerFirestore();
+  const mascotaId = normalizarMascotaIdOpcional(mascotaIdRecibido);
+  if (mascotaId) await obtenerMascotaPropia(uid, mascotaId, db);
 
-  const resultado = await obtenerFirestore()
-    .collection('consultas')
-    .where('ownerId', '==', uid)
-    .where('mascotaId', '==', mascotaId)
-    .get();
+  let consulta = db.collection('consultas').where('ownerId', '==', uid);
+  if (mascotaId) consulta = consulta.where('mascotaId', '==', mascotaId);
+  const resultado = await consulta.get();
 
   return resultado.docs
     .sort(

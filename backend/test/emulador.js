@@ -128,6 +128,10 @@ try {
   assert.equal(historial.estado, 200);
   assert.equal(historial.datos.consultas[0].id, consulta.datos.id);
 
+  const historialGlobal = await peticion('/consultas', { token: tokenA });
+  assert.equal(historialGlobal.estado, 200);
+  assert.equal(historialGlobal.datos.consultas[0].id, consulta.datos.id);
+
   let ultimaRespuesta;
   for (let numero = 0; numero < 24; numero += 1) {
     ultimaRespuesta = await peticion('/consultas', {

@@ -74,11 +74,23 @@ export function validarRespuestaModelo(respuesta) {
   };
 }
 
-function construirContenido(sintomas, reglaIncumplida) {
-  if (!reglaIncumplida) return sintomas.slice(0, 1000);
+export function construirContenidoModelo({ mascota, sintomas }, reglaIncumplida = null) {
+  const contexto = [
+    'Datos de la mascota:',
+    `Nombre: ${mascota.nombre}`,
+    `Especie: ${mascota.especie}`,
+    `Raza: ${mascota.raza || 'desconocida'}`,
+    `Edad en meses: ${mascota.edadMeses ?? 'desconocida'}`,
+    `Antecedentes: ${mascota.antecedentes || 'ninguno informado'}`,
+    '',
+    'Síntomas descritos por el dueño:',
+    sintomas.slice(0, 1000),
+  ].join('\n');
+
+  if (!reglaIncumplida) return contexto;
 
   return [
-    sintomas.slice(0, 1000),
+    contexto,
     `El intento anterior incumplió esta regla: ${reglaIncumplida}. Corrige ese problema.`,
   ].join('\n\n');
 }
@@ -103,7 +115,7 @@ function obtenerMaximoReintentos() {
   return Number.isInteger(configurado) ? Math.min(1, Math.max(0, configurado)) : 1;
 }
 
-export async function solicitarOrientacion({ sintomas }, opciones = {}) {
+export async function solicitarOrientacion(datos, opciones = {}) {
   const usaModoSinGasto = !process.env.LLM_API_KEY;
   const invocar = opciones.invocarModelo ?? invocarModeloReal;
   const modelo = usaModoSinGasto
@@ -119,7 +131,7 @@ export async function solicitarOrientacion({ sintomas }, opciones = {}) {
         : await invocar({
             apiKey: process.env.LLM_API_KEY,
             modelo,
-            contenido: construirContenido(sintomas, reglaIncumplida),
+            contenido: construirContenidoModelo(datos, reglaIncumplida),
           });
       const validacion = validarRespuestaModelo(respuestaCruda);
 

@@ -38,7 +38,7 @@ router.post('/', async (req, res, next) => {
   }
 });
 
-// GET /api/consultas?mascotaId=  ->  { consultas: [] }  de la mas reciente a la mas antigua
+// GET /api/consultas?mascotaId=  ->  { consultas: [] }  filtradas si se envia mascotaId
 router.get('/', async (req, res, next) => {
   try {
     res.json({ consultas: await listarConsultas(req.uid, req.query.mascotaId) });

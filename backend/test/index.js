@@ -5,3 +5,4 @@ await import('./seguridadClinica.test.js');
 await import('./limiteConsultas.test.js');
 await import('./serializacion.test.js');
 await import('./error.test.js');
+await import('./consultasService.test.js');

@@ -55,9 +55,15 @@ export function manejadorNoEncontrado(_req, _res, next) {
  */
 // eslint-disable-next-line no-unused-vars
 export function manejadorErrores(err, _req, res, _next) {
-  const esConocido = err instanceof ErrorApi;
-  const codigo = esConocido ? err.codigo : 'ERROR_INTERNO';
-  const http = esConocido ? err.http : 500;
+  // Los errores de parseo ocurren antes de entrar a una ruta, pero siguen
+  // siendo datos inválidos del cliente y no fallos internos del servidor.
+  const errorNormalizado =
+    err?.type === 'entity.parse.failed' || err?.type === 'entity.too.large'
+      ? new ErrorApi('DATOS_INVALIDOS', 'El cuerpo de la petición no es JSON válido.')
+      : err;
+  const esConocido = errorNormalizado instanceof ErrorApi;
+  const codigo = esConocido ? errorNormalizado.codigo : 'ERROR_INTERNO';
+  const http = esConocido ? errorNormalizado.http : 500;
 
   // Los errores inesperados si se registran completos, pero solo del lado del servidor.
   if (!esConocido) {
@@ -67,7 +73,7 @@ export function manejadorErrores(err, _req, res, _next) {
   res.status(http).json({
     error: {
       codigo,
-      mensaje: esConocido ? err.message : CODIGOS.ERROR_INTERNO.mensaje,
+      mensaje: esConocido ? errorNormalizado.message : CODIGOS.ERROR_INTERNO.mensaje,
     },
   });
 }

@@ -1,10 +1,8 @@
 /**
  * Rutas de consultas:  /api/consultas
  *
- * ESQUELETO. Responden 501 hasta que se implementen.
- *
- * Esta es la ruta mas delicada del sistema. Cuando se implemente (T6 y
- * actividad L), POST /api/consultas tiene que hacer, en este orden:
+ * Esta es la ruta mas delicada del sistema. POST /api/consultas conserva este
+ * orden para que el limite de consumo y la red clinica no puedan omitirse:
  *
  *   1. Validar en el servidor: sintomas de 20 a 1000 caracteres, mascotaId
  *      del usuario del token. Lo que valida el navegador se valida otra vez
@@ -24,17 +22,29 @@
  */
 
 import { Router } from 'express';
-import { noImplementado } from '../middleware/error.js';
 import { requiereAuth } from '../middleware/auth.js';
+import { crearConsulta, listarConsultas } from '../services/consultasService.js';
 
 const router = Router();
 
 router.use(requiereAuth);
 
 // POST /api/consultas  { mascotaId, sintomas }  ->  consulta con la orientacion
-router.post('/', noImplementado);
+router.post('/', async (req, res, next) => {
+  try {
+    res.status(201).json(await crearConsulta(req.uid, req.body));
+  } catch (error) {
+    next(error);
+  }
+});
 
-// GET /api/consultas?mascotaId=  ->  { consultas: [] }  de la mas reciente a la mas antigua
-router.get('/', noImplementado);
+// GET /api/consultas?mascotaId=  ->  { consultas: [] }  filtradas si se envia mascotaId
+router.get('/', async (req, res, next) => {
+  try {
+    res.json({ consultas: await listarConsultas(req.uid, req.query.mascotaId) });
+  } catch (error) {
+    next(error);
+  }
+});
 
 export default router;

@@ -27,12 +27,15 @@ export function iniciarFirebase() {
 
   const projectId = process.env.FIREBASE_PROJECT_ID;
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+  const usaEmulador = Boolean(
+    process.env.FIRESTORE_EMULATOR_HOST || process.env.FIREBASE_AUTH_EMULATOR_HOST
+  );
   // La llave viene del .env con los saltos de linea escapados como \n.
   // Hay que devolverlos a saltos reales o firebase-admin falla con un error de
   // formato PEM que no dice nada util.
   const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
 
-  if (!projectId || !clientEmail || !privateKey) {
+  if (!projectId || (!usaEmulador && (!clientEmail || !privateKey))) {
     error = 'faltan credenciales en .env';
     console.warn(
       '[firebase] Sin credenciales: Firestore y Auth quedan apagados.\n' +
@@ -43,10 +46,16 @@ export function iniciarFirebase() {
   }
 
   try {
-    app = admin.initializeApp({
-      credential: admin.credential.cert({ projectId, clientEmail, privateKey }),
-    });
-    console.log(`[firebase] Conectado al proyecto "${projectId}".`);
+    // Los emuladores aceptan solo el projectId; exigir una llave allí anularía
+    // precisamente el entorno sin secretos definido para el desarrollo local.
+    const opciones = usaEmulador
+      ? { projectId }
+      : { credential: admin.credential.cert({ projectId, clientEmail, privateKey }) };
+
+    app = admin.initializeApp(opciones);
+    console.log(
+      `[firebase] Conectado al proyecto "${projectId}"${usaEmulador ? ' mediante emuladores' : ''}.`
+    );
     return app;
   } catch (err) {
     error = err.message;

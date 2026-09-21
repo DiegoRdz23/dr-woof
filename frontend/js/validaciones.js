@@ -23,6 +23,8 @@ export const LIMITES = {
   sintomasMin: 20,
   sintomasMax: 1000,
   edadMesesMax: 360, // 30 anios, mas que la vida de cualquier perro o gato
+  razaMax: 60,
+  antecedentesMax: 500,
 };
 
 export const ESPECIES = ['perro', 'gato', 'otro'];
@@ -134,6 +136,31 @@ export function validarNombreMascota(valor) {
 export function validarEspecie(valor) {
   if (!valor) return falla('Elige una especie.');
   if (!ESPECIES.includes(valor)) return falla('Elige una especie de la lista.');
+  return ok;
+}
+
+/**
+ * Raza. Opcional (contrato 6.7.3).
+ *
+ * Buena parte de las mascotas en Mexico son rescatadas y su dueno no sabe
+ * la raza. Exigirla deja fuera del producto justo a esos usuarios.
+ */
+export function validarRaza(valor) {
+  const texto = (valor ?? '').trim();
+  if (!texto) return ok;
+  if (texto.length > LIMITES.razaMax) {
+    return falla(`La raza no puede pasar de ${LIMITES.razaMax} caracteres.`);
+  }
+  return ok;
+}
+
+/** Antecedentes medicos. Opcional (contrato 6.7.3). */
+export function validarAntecedentes(valor) {
+  const texto = (valor ?? '').trim();
+  if (!texto) return ok;
+  if (texto.length > LIMITES.antecedentesMax) {
+    return falla(`Los antecedentes no pueden pasar de ${LIMITES.antecedentesMax} caracteres.`);
+  }
   return ok;
 }
 

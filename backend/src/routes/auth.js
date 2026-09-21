@@ -1,8 +1,6 @@
 /**
  * Rutas de sesion:  /api/auth
  *
- * ESQUELETO. Responden 501 hasta que se implementen.
- *
  * Reparto de responsabilidades (seccion 6.2.1 del plan). Es la parte donde mas
  * facil se desalinea el equipo, porque hay dos SDK de Firebase en juego:
  *
@@ -19,16 +17,67 @@
  */
 
 import { Router } from 'express';
-import { noImplementado } from '../middleware/error.js';
+import { FieldValue } from 'firebase-admin/firestore';
+import { ErrorApi } from '../middleware/error.js';
 import { requiereAuth } from '../middleware/auth.js';
+import { obtenerAuth, obtenerFirestore } from '../config/firebase.js';
+import { validarRegistro } from '../services/validaciones.js';
 
 const router = Router();
 
 // POST /api/auth/register  { email, password, nombre }  ->  { uid }
 // Publica: es la unica ruta que se llama sin haber iniciado sesion.
-router.post('/register', noImplementado);
+router.post('/register', async (req, res, next) => {
+  let usuarioCreado = null;
+
+  try {
+    const datos = validarRegistro(req.body);
+    usuarioCreado = await obtenerAuth().createUser({
+      email: datos.email,
+      password: datos.password,
+      displayName: datos.nombre,
+    });
+
+    await obtenerFirestore().collection('usuarios').doc(usuarioCreado.uid).set({
+      nombre: datos.nombre,
+      email: datos.email,
+      creadoEn: FieldValue.serverTimestamp(),
+    });
+
+    res.status(201).json({ uid: usuarioCreado.uid });
+  } catch (error) {
+    if (usuarioCreado) {
+      // Auth y Firestore no comparten transacciones; compensamos para no dejar
+      // una cuenta sin perfil cuando falle la segunda escritura.
+      await obtenerAuth().deleteUser(usuarioCreado.uid).catch((errorCompensacion) => {
+        console.error('[auth] No se pudo revertir el usuario incompleto:', errorCompensacion);
+      });
+    }
+
+    if (error?.code === 'auth/email-already-exists') {
+      return next(
+        new ErrorApi('DATOS_INVALIDOS', 'El campo email ya está registrado.')
+      );
+    }
+
+    return next(error);
+  }
+});
 
 // GET /api/auth/me  ->  { uid, nombre, email }
-router.get('/me', requiereAuth, noImplementado);
+router.get('/me', requiereAuth, async (req, res, next) => {
+  try {
+    const documento = await obtenerFirestore().collection('usuarios').doc(req.uid).get();
+
+    if (!documento.exists) {
+      throw new ErrorApi('NO_ENCONTRADO');
+    }
+
+    const { nombre, email } = documento.data();
+    res.json({ uid: req.uid, nombre, email });
+  } catch (error) {
+    next(error);
+  }
+});
 
 export default router;

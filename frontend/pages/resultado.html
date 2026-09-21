@@ -51,6 +51,13 @@
 
     <article id="resultado" hidden>
 
+      <!-- Contexto: de qué mascota y cuándo. Un veredicto sin sujeto no es
+           un expediente, es un mensaje suelto. -->
+      <p class="contexto-consulta" id="contexto" hidden>
+        <span class="contexto-consulta__mascota" id="contexto-mascota"></span>
+        <span class="contexto-consulta__fecha" id="contexto-fecha"></span>
+      </p>
+
       <!-- ----------------------------------------------------------------
            VEREDICTO
            El elemento caracteristico. Comunica por tres canales a la vez:
@@ -73,22 +80,25 @@
         <p id="aviso"></p>
       </div>
 
-      <section style="margin-top: var(--e6)">
-        <h2>Señales de alarma</h2>
-        <p class="texto-suave">Si aparece cualquiera de estas, acude al veterinario.</p>
+      <!-- Las señales de alarma son la información más accionable de la
+           pantalla: lo que hay que vigilar en las próximas horas. Por eso van
+           en bloque propio y no como una lista suelta. -->
+      <section class="bloque-senales" style="margin-top: var(--e6)">
+        <h2 class="bloque-senales__titulo">Vigila estas señales</h2>
+        <p class="bloque-senales__entrada">Si aparece cualquiera, acude al veterinario.</p>
         <ul class="senales" id="senales"></ul>
       </section>
 
       <section style="margin-top: var(--e6)">
-        <h2>Por qué se clasificó así</h2>
+        <h3 class="subtitulo-menor">Por qué se clasificó así</h3>
         <p id="justificacion"></p>
       </section>
 
-      <section style="margin-top: var(--e6)">
-        <h2>Lo que nos contaste</h2>
-        <div class="tarjeta">
-          <p id="sintomas" style="margin: 0"></p>
-        </div>
+      <section style="margin-top: var(--e5)">
+        <h3 class="subtitulo-menor">Lo que nos contaste</h3>
+        <blockquote class="cita-sintomas">
+          <p id="sintomas"></p>
+        </blockquote>
       </section>
 
       <div class="pila" style="margin-top: var(--e7)">

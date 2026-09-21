@@ -6,12 +6,117 @@
    ========================================================================== */
 
 /* ==========================================================================
+   HERO
+   --------------------------------------------------------------------------
+   Campo oscuro donde la persona describe lo que ve. Es lo primero de la
+   pantalla de inicio y contiene el campo de sintomas: no un boton que lleve
+   a el. Quien llega aqui con una mascota enferma no quiere navegar.
+   ========================================================================== */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--profundo);
+  color: var(--sobre-profundo);
+}
+
+/* Halo de luz calida, como una lampara de consultorio. Decorativo: no
+   transporta informacion y se degrada sin problema si no carga. */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: -40% 30% auto -20%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(240, 180, 41, 0.14), transparent 62%);
+  pointer-events: none;
+}
+
+.hero__interior {
+  position: relative;
+  max-width: var(--ancho-amplio);
+  margin-inline: auto;
+  padding: var(--e8) var(--e4) var(--e7);
+  display: grid;
+  gap: var(--e6);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+}
+
+@media (max-width: 52rem) {
+  .hero__interior {
+    grid-template-columns: 1fr;
+    padding-block: var(--e6) var(--e6);
+    gap: var(--e5);
+  }
+}
+
+.hero__titulo {
+  margin: 0 0 var(--e3);
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: var(--peso-fuerte);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--sobre-profundo);
+  text-wrap: balance;
+}
+
+.hero__entrada {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--sobre-profundo-suave);
+  font-size: var(--txt-md);
+  line-height: 1.5;
+}
+
+/* Tarjeta de captura sobre el campo oscuro. */
+.hero__consulta {
+  background: var(--superficie);
+  border-radius: var(--radio-tarjeta);
+  padding: var(--e5);
+  box-shadow: 0 18px 40px rgba(6, 22, 30, 0.35);
+}
+
+.hero__pie {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  margin-top: var(--e4);
+  color: var(--sobre-profundo-suave);
+  font-size: var(--txt-sm);
+}
+
+/* ==========================================================================
    ENCABEZADO
    ========================================================================== */
 
 .encabezado {
   background: var(--superficie);
   border-bottom: 1px solid var(--borde);
+}
+
+/* Sobre el hero, el encabezado se funde con el campo oscuro. */
+.encabezado--sobre-hero {
+  background: var(--profundo);
+  border-bottom-color: rgba(157, 188, 200, 0.18);
+}
+
+.encabezado--sobre-hero .encabezado__marca {
+  color: var(--sobre-profundo);
+}
+
+.encabezado--sobre-hero .encabezado__enlace {
+  color: var(--sobre-profundo-suave);
+}
+
+.encabezado--sobre-hero .encabezado__enlace:hover {
+  background: rgba(238, 245, 247, 0.1);
+  color: var(--sobre-profundo);
+}
+
+.encabezado--sobre-hero .encabezado__enlace[aria-current='page'] {
+  color: var(--sobre-profundo);
+  box-shadow: inset 0 -2px 0 var(--acento-calido);
 }
 
 .encabezado__interior {
@@ -45,6 +150,20 @@
   display: flex;
   gap: var(--e1);
   flex-wrap: wrap;
+  /* En pantallas angostas el menu se encoge en vez de empujar la pagina. */
+  min-width: 0;
+}
+
+@media (max-width: 30rem) {
+  .encabezado__interior {
+    gap: var(--e2);
+    padding-inline: var(--e3);
+  }
+
+  .encabezado__enlace {
+    padding-inline: var(--e2);
+    font-size: var(--txt-xs);
+  }
 }
 
 .encabezado__enlace {
@@ -423,6 +542,100 @@ textarea.campo__control {
 }
 
 /* ==========================================================================
+   ALERTA ROJA
+   --------------------------------------------------------------------------
+   Los casos en los que NO hay que esperar una orientacion. Va arriba del
+   resto del contenido a proposito: si alguien llega con una emergencia real,
+   lo primero que debe leer es "ve al veterinario ahora", no un formulario.
+   ========================================================================== */
+
+.alerta-roja {
+  /* Sin margen propio: el <main> ya trae su espaciado superior. Tener los
+     dos abria un hueco muerto entre el hero y esta alerta. */
+  padding: var(--e5);
+  background: var(--urgente-tenue);
+  border: 1px solid var(--urgente-borde);
+  border-left: 6px solid var(--urgente);
+  border-radius: var(--radio-tarjeta);
+}
+
+.alerta-roja__titulo {
+  margin: 0 0 var(--e3);
+  font-family: var(--fuente-texto);
+  font-size: var(--txt-md);
+  font-weight: var(--peso-fuerte);
+  color: var(--urgente);
+}
+
+.alerta-roja__lista {
+  display: grid;
+  gap: var(--e2) var(--e5);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  margin: 0 0 var(--e4);
+  padding: 0;
+  list-style: none;
+}
+
+.alerta-roja__lista li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e2);
+  margin: 0;
+  color: var(--tinta);
+}
+
+.alerta-roja__lista li::before {
+  content: '';
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-top: 0.6em;
+  background: var(--urgente);
+  border-radius: var(--radio-pastilla);
+}
+
+.alerta-roja__pie {
+  margin: 0;
+  max-width: none;
+  font-weight: var(--peso-medio);
+  color: var(--urgente);
+}
+
+/* ==========================================================================
+   PIE DE PAGINA
+   ========================================================================== */
+
+.pie {
+  margin-top: var(--e8);
+  background: var(--profundo);
+  color: var(--sobre-profundo-suave);
+}
+
+.pie__interior {
+  display: flex;
+  align-items: center;
+  gap: var(--e3) var(--e5);
+  flex-wrap: wrap;
+  max-width: var(--ancho-amplio);
+  margin-inline: auto;
+  padding: var(--e5) var(--e4);
+}
+
+.pie__marca {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--txt-md);
+  font-weight: var(--peso-fuerte);
+  color: var(--sobre-profundo);
+}
+
+.pie__meta {
+  margin: 0;
+  margin-right: auto;
+  font-size: var(--txt-sm);
+}
+
+/* ==========================================================================
    ETIQUETA DE URGENCIA
    --------------------------------------------------------------------------
    Version compacta del veredicto, para listas. Mismas tres senales: color,
@@ -543,6 +756,13 @@ textarea.campo__control {
   margin-bottom: var(--e2);
 }
 
+.entrada__izquierda {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  flex-wrap: wrap;
+}
+
 .entrada__fecha {
   font-size: var(--txt-sm);
   color: var(--tinta-suave);
@@ -560,25 +780,78 @@ textarea.campo__control {
 }
 
 /* ==========================================================================
-   SENALES DE ALARMA
+   CONTEXTO DE LA CONSULTA
+   --------------------------------------------------------------------------
+   De que mascota y cuando. Un veredicto sin sujeto no es un expediente, es
+   un mensaje suelto.
    ========================================================================== */
+
+.contexto-consulta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e3);
+  flex-wrap: wrap;
+  margin: 0 0 var(--e4);
+}
+
+.contexto-consulta__mascota {
+  font-family: var(--fuente-titulo);
+  font-size: var(--txt-lg);
+  font-weight: var(--peso-fuerte);
+  color: var(--tinta);
+}
+
+.contexto-consulta__fecha {
+  font-size: var(--txt-sm);
+  color: var(--tinta-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   SENALES DE ALARMA
+   --------------------------------------------------------------------------
+   Es la informacion mas accionable de la pantalla: lo que hay que vigilar en
+   las proximas horas. Va en bloque propio, no como lista suelta, porque en
+   la version anterior era el contenido mas urgente presentado mas debilmente.
+   ========================================================================== */
+
+.bloque-senales {
+  padding: var(--e5);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+}
+
+.bloque-senales__titulo {
+  margin: 0 0 var(--e1);
+  font-family: var(--fuente-texto);
+  font-size: var(--txt-md);
+  font-weight: var(--peso-fuerte);
+}
+
+.bloque-senales__entrada {
+  margin: 0 0 var(--e4);
+  font-size: var(--txt-sm);
+  color: var(--tinta-suave);
+}
 
 .senales {
   margin: 0;
   padding: 0;
   list-style: none;
+  display: grid;
+  gap: var(--e2);
 }
 
 .senales__item {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--e3);
-  padding: var(--e3) 0;
-  border-bottom: 1px solid var(--borde);
-}
-
-.senales__item:last-child {
-  border-bottom: none;
+  margin: 0;
+  padding: var(--e3);
+  background: var(--urgente-tenue);
+  border-radius: var(--radio-campo);
+  font-weight: var(--peso-medio);
 }
 
 .senales__item::before {
@@ -586,9 +859,35 @@ textarea.campo__control {
   flex: none;
   width: 0.5rem;
   height: 0.5rem;
-  margin-top: 0.55em;
   background: var(--urgente);
   border-radius: var(--radio-pastilla);
+}
+
+/* ==========================================================================
+   TEXTO SECUNDARIO DEL RESULTADO
+   --------------------------------------------------------------------------
+   La justificacion y los sintomas capturados son contexto, no la respuesta.
+   Antes llevaban el mismo titulo serif que las senales de alarma y competian
+   con ellas por la atencion.
+   ========================================================================== */
+
+.subtitulo-menor {
+  margin: 0 0 var(--e2);
+  font-family: var(--fuente-texto);
+  font-size: var(--txt-sm);
+  font-weight: var(--peso-fuerte);
+  color: var(--tinta-suave);
+}
+
+.cita-sintomas {
+  margin: 0;
+  padding-left: var(--e4);
+  border-left: 3px solid var(--borde-fuerte);
+  color: var(--tinta-suave);
+}
+
+.cita-sintomas p {
+  margin: 0;
 }
 
 /* ==========================================================================

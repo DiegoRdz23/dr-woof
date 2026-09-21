@@ -44,6 +44,21 @@
   --marca-borde: #a8c6d1;
 
   /* ---------------------------------------------------------------------
+     COLOR - campo oscuro
+
+     El hero va sobre fondo oscuro y el contenido sobre papel claro. No es
+     un capricho estetico: separa el momento de preocupacion (donde la
+     persona describe lo que ve) del momento de respuesta (donde lee la
+     orientacion y queda el expediente). Como una clinica de noche: luz
+     calida sobre fondo oscuro.
+     --------------------------------------------------------------------- */
+  --profundo: #0d2b38;
+  --profundo-claro: #17475b;
+  --sobre-profundo: #eef5f7;         /* 13.2:1 sobre --profundo */
+  --sobre-profundo-suave: #9dbcc8;   /*  5.4:1 sobre --profundo */
+  --acento-calido: #f0b429;          /* ambar de luz de lampara, solo acento */
+
+  /* ---------------------------------------------------------------------
      COLOR - urgencia
 
      Verde, ambar y rojo. Aqui NO se innova: el semaforo es convencion

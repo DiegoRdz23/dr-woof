@@ -1,52 +1,165 @@
 /**
  * Pantalla de inicio.
  *
- * Resumen de la seccion 6.4, pantalla 6: mascotas registradas, ultima
- * consulta y acceso rapido a sintomas. Ademas comprueba la conexion con el
- * backend, que es el criterio de aceptacion de T4.
+ * El hero contiene el campo de sintomas: no un boton que lleve a el. Quien
+ * llega con una mascota enferma no quiere navegar, y cada paso de mas es un
+ * paso donde alguien nervioso se pierde.
+ *
+ * Debajo va el resumen de la seccion 6.4, pantalla 6: mascotas registradas y
+ * ultima consulta.
  */
 
-import { consultarSalud, listarMascotas, listarConsultas, interpretarError } from './api.js';
+import {
+  consultarSalud,
+  listarMascotas,
+  listarConsultas,
+  crearConsulta,
+  interpretarError,
+} from './api.js';
 import { prepararSesion } from './sesion.js';
-import { conRespaldo, guardar, leer, MASCOTAS_EJEMPLO } from './simulacion.js';
+import { conectarFormulario, validarSintomas, LIMITES } from './validaciones.js';
+import {
+  conRespaldo,
+  backendNoListo,
+  guardar,
+  leer,
+  MASCOTAS_EJEMPLO,
+  consultaEjemplo,
+} from './simulacion.js';
 import { crearEtiquetaUrgencia, formatearFecha, crearEstadoVacio } from './presentacion.js';
 
 /* ==========================================================================
-   Estado de conexion con el backend
+   Estado de conexion
+   --------------------------------------------------------------------------
+   Es diagnostico para el equipo, no informacion para el usuario. Por eso el
+   indicador arranca oculto y SOLO aparece cuando algo falla: a quien viene
+   con una mascota enferma no le importa la version del servidor.
    ========================================================================== */
 
 const contenedorConexion = document.getElementById('conexion');
 const textoConexion = document.getElementById('conexion-texto');
 
-/**
- * Llama a GET /api/health y refleja el resultado.
- *
- * En la practica es el primer aviso de que algo esta mal: si esto falla, no
- * vale la pena depurar las demas pantallas hasta arreglarlo.
- */
 async function comprobarConexion() {
   try {
-    const salud = await consultarSalud();
-
-    contenedorConexion.classList.add('conexion--ok');
-    textoConexion.textContent = `Servidor conectado · v${salud.version}`;
-
-    // Los servicios pueden estar apagados aunque el servidor responda.
-    // Decirlo evita perseguir errores fantasma.
-    const apagados = [];
-    if (salud.servicios?.firebase?.startsWith('apagado')) apagados.push('Firebase');
-    if (salud.servicios?.modelo === 'modo sin gasto') apagados.push('modelo (simulado)');
-
-    if (apagados.length > 0) {
-      textoConexion.textContent += ` · sin ${apagados.join(' ni ')}`;
-    }
+    await consultarSalud();
   } catch (error) {
     const { mensaje } = interpretarError(error);
     contenedorConexion.classList.add('conexion--falla');
     textoConexion.textContent = mensaje;
+    contenedorConexion.hidden = false;
     console.error('[inicio] Fallo la comprobacion de salud:', error);
   }
 }
+
+/* ==========================================================================
+   Formulario del hero
+   ========================================================================== */
+
+const formulario = document.getElementById('form-hero');
+const grupoMascota = document.getElementById('grupo-mascota');
+const selector = document.getElementById('mascotaId');
+const areaSintomas = document.getElementById('sintomas');
+const contador = document.getElementById('contador');
+const boton = document.getElementById('enviar');
+const cintaError = document.getElementById('error-servidor');
+const cintaErrorTexto = document.getElementById('error-servidor-texto');
+
+const validarTodo = conectarFormulario(formulario, { sintomas: validarSintomas });
+
+function mostrarErrorServidor(mensaje) {
+  cintaErrorTexto.textContent = mensaje;
+  cintaError.hidden = false;
+}
+
+function marcarOcupado(ocupado) {
+  boton.disabled = ocupado;
+  boton.setAttribute('aria-busy', String(ocupado));
+  // Se cambia el TEXTO, no solo un girito: un lector de pantalla anuncia el
+  // texto, la animacion no le dice nada.
+  boton.textContent = ocupado ? 'Analizando síntomas…' : 'Obtener orientación';
+}
+
+function actualizarContador() {
+  const largo = areaSintomas.value.trim().length;
+
+  if (largo < LIMITES.sintomasMin) {
+    contador.textContent = `${largo} de ${LIMITES.sintomasMin} caracteres mínimos`;
+    contador.classList.add('campo__contador--corto');
+  } else {
+    contador.textContent = `${largo} de ${LIMITES.sintomasMax} caracteres`;
+    contador.classList.remove('campo__contador--corto');
+  }
+}
+
+areaSintomas.addEventListener('input', actualizarContador);
+
+function crearOpcion(valor, texto) {
+  const opcion = document.createElement('option');
+  opcion.value = valor;
+  opcion.textContent = texto;
+  return opcion;
+}
+
+/**
+ * Llena el selector de mascotas.
+ *
+ * Si solo hay una, el selector se queda oculto y se usa esa: preguntar "de
+ * cual mascota" cuando solo existe una es ruido.
+ */
+function prepararSelector(mascotas) {
+  if (mascotas.length <= 1) {
+    grupoMascota.hidden = true;
+    selector.replaceChildren(
+      ...(mascotas.length === 1 ? [crearOpcion(mascotas[0].id, mascotas[0].nombre)] : [])
+    );
+    if (mascotas.length === 1) selector.value = mascotas[0].id;
+    return;
+  }
+
+  grupoMascota.hidden = false;
+  selector.replaceChildren(
+    crearOpcion('', 'Elige una…'),
+    ...mascotas.map((m) => crearOpcion(m.id, `${m.nombre} · ${m.especie}`))
+  );
+}
+
+formulario.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  cintaError.hidden = true;
+
+  const { valido } = validarTodo();
+  if (!valido) return;
+
+  const mascotaId = selector.value;
+  if (!mascotaId) {
+    mostrarErrorServidor(
+      grupoMascota.hidden
+        ? 'Registra primero a tu mascota para poder consultar.'
+        : 'Elige de cuál mascota se trata.'
+    );
+    return;
+  }
+
+  const peticion = { mascotaId, sintomas: areaSintomas.value.trim() };
+  marcarOcupado(true);
+
+  try {
+    const consulta = await crearConsulta(peticion);
+    guardar('consulta', consulta);
+    guardar('simulado', false);
+    window.location.href = 'pages/resultado.html';
+  } catch (error) {
+    if (await backendNoListo(error)) {
+      guardar('consulta', consultaEjemplo(peticion));
+      guardar('simulado', true);
+      window.location.href = 'pages/resultado.html';
+      return;
+    }
+    const { mensaje } = interpretarError(error);
+    mostrarErrorServidor(mensaje);
+    marcarOcupado(false);
+  }
+});
 
 /* ==========================================================================
    Resumen de mascotas
@@ -66,33 +179,29 @@ function pintarResumenMascotas(mascotas) {
     return;
   }
 
-  const tarjeta = document.createElement('div');
-  tarjeta.className = 'tarjeta';
+  const rejilla = document.createElement('div');
+  rejilla.className = 'rejilla';
 
-  const cuenta = document.createElement('p');
-  cuenta.className = 'tarjeta__titulo';
-  cuenta.textContent =
-    mascotas.length === 1 ? '1 mascota registrada' : `${mascotas.length} mascotas registradas`;
-  tarjeta.appendChild(cuenta);
+  for (const mascota of mascotas) {
+    const tarjeta = document.createElement('a');
+    tarjeta.className = 'tarjeta tarjeta--enlace';
+    tarjeta.href = 'pages/perfil.html';
 
-  // Los nombres los escribio el usuario: se unen como TEXTO, nunca como HTML.
-  const nombres = document.createElement('p');
-  nombres.className = 'tarjeta__meta';
-  nombres.textContent = mascotas.map((m) => m.nombre).join(' · ');
-  tarjeta.appendChild(nombres);
+    const nombre = document.createElement('p');
+    nombre.className = 'tarjeta__titulo';
+    // Nombre escrito por el usuario: textContent, nunca innerHTML.
+    nombre.textContent = mascota.nombre;
 
-  const acciones = document.createElement('p');
-  acciones.style.margin = 'var(--e4) 0 0';
+    const meta = document.createElement('p');
+    meta.className = 'tarjeta__meta';
+    meta.style.margin = '0';
+    meta.textContent = [mascota.especie, mascota.raza].filter(Boolean).join(' · ');
 
-  const ver = document.createElement('a');
-  ver.className = 'boton boton--secundario';
-  ver.href = 'pages/perfil.html';
-  ver.textContent = 'Ver mis mascotas';
+    tarjeta.append(nombre, meta);
+    rejilla.appendChild(tarjeta);
+  }
 
-  acciones.appendChild(ver);
-  tarjeta.appendChild(acciones);
-
-  resumenMascotas.replaceChildren(tarjeta);
+  resumenMascotas.replaceChildren(rejilla);
 }
 
 /* ==========================================================================
@@ -103,7 +212,7 @@ const seccionUltima = document.getElementById('seccion-ultima');
 const resumenConsulta = document.getElementById('resumen-consulta');
 
 function pintarUltimaConsulta(consulta, nombresPorId) {
-  if (!consulta) return; // la seccion se queda oculta: no hay nada que resumir
+  if (!consulta) return;
 
   const boton = document.createElement('button');
   boton.type = 'button';
@@ -113,10 +222,7 @@ function pintarUltimaConsulta(consulta, nombresPorId) {
   encabezado.className = 'entrada__encabezado';
 
   const izquierda = document.createElement('div');
-  izquierda.style.display = 'flex';
-  izquierda.style.alignItems = 'center';
-  izquierda.style.gap = 'var(--e3)';
-  izquierda.style.flexWrap = 'wrap';
+  izquierda.className = 'entrada__izquierda';
   izquierda.appendChild(crearEtiquetaUrgencia(consulta.urgencia));
 
   const nombre = document.createElement('strong');
@@ -158,6 +264,7 @@ async function cargarResumen() {
     );
     mascotas = resultado.datos;
     pintarResumenMascotas(mascotas);
+    prepararSelector(mascotas);
   } catch (error) {
     const { mensaje } = interpretarError(error);
     resumenMascotas.replaceChildren(
@@ -187,10 +294,10 @@ async function cargarResumen() {
   }
 }
 
-// La salud no depende de la sesion, asi que arranca de inmediato.
 comprobarConexion();
+actualizarContador();
 
-// El resumen si: sin esperar a que Firebase restaure la sesion, la peticion
-// sale sin token y se mostrarian mascotas de ejemplo a alguien que ya entro.
+// El await es indispensable: sin el, la peticion sale antes de que Firebase
+// restaure la sesion y se mostrarian mascotas de ejemplo a alguien que entro.
 await prepararSesion();
 await cargarResumen();

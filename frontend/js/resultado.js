@@ -7,7 +7,8 @@
  * no lo ejecuta. Esta regla no se negocia en este archivo.
  */
 
-import { leer } from './simulacion.js';
+import { leer, MASCOTAS_EJEMPLO } from './simulacion.js';
+import { formatearFecha } from './presentacion.js';
 
 const NS_SVG = 'http://www.w3.org/2000/svg';
 
@@ -73,7 +74,30 @@ function pintarSenales(lista) {
   contenedor.replaceChildren(...elementos);
 }
 
+/**
+ * Pinta de que mascota es la consulta y cuando se hizo.
+ *
+ * El nombre se busca en la lista de mascotas guardada. Si no se encuentra,
+ * se omite el nombre en vez de mostrar un identificador crudo: "7slIabGv"
+ * no le dice nada a nadie.
+ */
+function pintarContexto(consulta) {
+  const mascotas = leer('mascotas', MASCOTAS_EJEMPLO);
+  const mascota = mascotas.find((m) => m.id === consulta.mascotaId);
+
+  const contexto = document.getElementById('contexto');
+  const nombre = document.getElementById('contexto-mascota');
+  const fecha = document.getElementById('contexto-fecha');
+
+  if (mascota?.nombre) nombre.textContent = mascota.nombre;
+  fecha.textContent = formatearFecha(consulta.creadoEn);
+
+  if (mascota?.nombre || consulta.creadoEn) contexto.hidden = false;
+}
+
 function pintar(consulta, esSimulado) {
+  pintarContexto(consulta);
+
   // Si la urgencia no es una de las tres del contrato, no se inventa un
   // color: se muestra el estado mas prudente y se manda al veterinario.
   const nivel = NIVELES[consulta.urgencia] ?? {

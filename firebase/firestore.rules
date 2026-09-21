@@ -1,0 +1,46 @@
+rules_version = '2';
+
+// ============================================================================
+// Dr. Woof — Reglas de seguridad de Firestore
+// ----------------------------------------------------------------------------
+// REGLA UNICA: el navegador NO toca Firestore. Nunca. Ni para leer.
+//
+// POR QUE
+//
+// La arquitectura del proyecto (plan, seccion 4, decision CERRADA) establece
+// que Firestore se lee y se escribe UNICAMENTE desde el backend con
+// firebase-admin. El navegador se autentica con Firebase Auth, manda el
+// idToken al backend, y el backend decide que datos devolver despues de
+// filtrar por el uid del token verificado.
+//
+// Si el navegador pudiera leer Firestore directamente, ese filtrado dejaria
+// de ser la unica puerta y tendriamos dos sistemas de permisos que mantener
+// sincronizados. Dos sistemas de permisos es como se filtran los datos.
+//
+// ESTO NO BLOQUEA AL BACKEND
+//
+// firebase-admin usa credenciales de cuenta de servicio y SE SALTA estas
+// reglas por completo. Denegar todo aqui no le quita ni una operacion al
+// servidor: solo cierra la puerta que da a la calle.
+//
+// SI ALGUIEN NECESITA LECTURA DIRECTA DESDE EL CLIENTE
+//
+// No edite este archivo a la ligera. Cambiarlo significa reabrir la decision
+// de arquitectura de la seccion 4, y eso se levanta como solicitud de cambio
+// formal, no como un ajuste de una linea. La negativa de abajo es deliberada.
+//
+// Ultima revision: 21 de septiembre de 2026
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Cubre TODA la base de datos, a cualquier profundidad:
+    // usuarios/{uid}, mascotas/{id}, consultas/{id} y cualquier coleccion
+    // que se agregue despues. Una coleccion nueva nace cerrada, que es como
+    // debe nacer.
+    match /{documento=**} {
+      allow read, write: if false;
+    }
+  }
+}

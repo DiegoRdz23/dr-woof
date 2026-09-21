@@ -1,0 +1,18 @@
+# Normaliza los finales de linea para que Git no marque como "modificado"
+# un archivo que nadie toco. Sin esto, ocho personas en Windows generan
+# conflictos falsos en cada pull request.
+* text=auto eol=lf
+
+# Los scripts de PowerShell si necesitan CRLF
+*.ps1 text eol=crlf
+
+# Binarios: Git no debe tocarlos
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.pdf binary

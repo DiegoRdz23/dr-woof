@@ -1,0 +1,148 @@
+/* ==========================================================================
+   Dr. Woof - Tokens de diseno
+   --------------------------------------------------------------------------
+   Unica fuente de verdad de color, tipografia y espaciado. Ningun otro
+   archivo debe escribir un color en hexadecimal: si se necesita uno nuevo,
+   se agrega aqui.
+
+   PROVISIONAL: estos valores los definio el frontend porque la guia de
+   estilo de UX (docs/guia-de-estilo.md, tarea T8) todavia no se entrega.
+   Cuando Roberto la entregue, se reemplazan los valores de este archivo
+   y el resto del proyecto no se toca. Ese es el punto de tener tokens.
+   ========================================================================== */
+
+:root {
+  /* ---------------------------------------------------------------------
+     COLOR - base
+
+     El fondo es un blanco de papel ligeramente frio, no crema. La tinta
+     tiene tono verde-azulado en vez de ser negro puro: el negro absoluto
+     sobre blanco absoluto cansa la vista en pantallas de celular, y esta
+     es una app que se usa de noche.
+     --------------------------------------------------------------------- */
+  --fondo: #f6f8f8;
+  --superficie: #ffffff;
+  --superficie-hundida: #eef2f2;
+
+  --tinta: #14212a;          /* texto principal    - 15.8:1 sobre --fondo */
+  --tinta-suave: #4d6470;    /* texto secundario   -  5.4:1 sobre --fondo */
+  --tinta-tenue: #7b8f99;    /* solo texto grande o iconos decorativos    */
+
+  --borde: #d9e2e4;
+  --borde-fuerte: #b6c5c9;
+
+  /* ---------------------------------------------------------------------
+     COLOR - marca
+
+     Azul pizarra. Elegido a proposito para NO parecerse a ninguno de los
+     tres colores de urgencia: si la marca fuera verde, el usuario podria
+     leerla como "leve".
+     --------------------------------------------------------------------- */
+  --marca: #123a4b;
+  --marca-viva: #1b5670;
+  --marca-tenue: #e3edf0;
+  --marca-borde: #a8c6d1;
+
+  /* ---------------------------------------------------------------------
+     COLOR - urgencia
+
+     Verde, ambar y rojo. Aqui NO se innova: el semaforo es convencion
+     universal en triage y cambiarla seria irresponsable. Lo que si se
+     cuida es el contraste.
+
+     Cada tono de texto pasa 4.5:1 sobre su propio fondo tenue y sobre
+     --superficie, que es el minimo AA para texto normal.
+
+     Y el color NUNCA viaja solo: siempre acompanado de texto e icono
+     (ver seccion 6.4 del plan). Cerca del 8% de los hombres no distingue
+     bien rojo de verde.
+     --------------------------------------------------------------------- */
+  --leve: #1b6b3f;           /* 5.9:1 sobre blanco */
+  --leve-tenue: #e4f3ea;
+  --leve-borde: #a9d6bc;
+
+  --moderado: #8a5200;       /* 5.6:1 sobre blanco. Ambar oscurecido:    */
+  --moderado-tenue: #fdf0dc; /* el ambar brillante nunca pasa contraste  */
+  --moderado-borde: #e8c489;
+
+  --urgente: #b3211a;        /* 6.1:1 sobre blanco */
+  --urgente-tenue: #fdeae8;
+  --urgente-borde: #f0b3ad;
+
+  /* ---------------------------------------------------------------------
+     TIPOGRAFIA
+
+     Dos cortes de la misma superfamilia. El serif se reserva para los
+     veredictos y titulos: hace que el resultado se lea como una anotacion
+     clinica y no como un anuncio. El sans carga toda la interfaz.
+     --------------------------------------------------------------------- */
+  --fuente-titulo: 'IBM Plex Serif', Georgia, 'Times New Roman', serif;
+  --fuente-texto: 'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fuente-dato: 'IBM Plex Mono', 'Cascadia Mono', Consolas, monospace;
+
+  /* Escala modular de razon 1.25 a partir de 16px. */
+  --txt-xs: 0.75rem;    /* 12px - marcas de tiempo, notas al pie      */
+  --txt-sm: 0.875rem;   /* 14px - etiquetas de formulario, ayudas     */
+  --txt-base: 1rem;     /* 16px - cuerpo. Nunca menos en un formulario:
+                                  en iOS, menos de 16px hace que el
+                                  navegador acerque la pantalla solo   */
+  --txt-md: 1.125rem;   /* 18px - texto destacado                     */
+  --txt-lg: 1.375rem;   /* 22px - titulo de seccion                   */
+  --txt-xl: 1.75rem;    /* 28px - titulo de pantalla                  */
+  --txt-2xl: 2.25rem;   /* 36px - veredicto de urgencia               */
+
+  --peso-normal: 400;
+  --peso-medio: 500;
+  --peso-fuerte: 600;
+
+  --interlinea-apretada: 1.2;   /* titulos */
+  --interlinea-normal: 1.6;     /* cuerpo  */
+
+  /* Largo de linea comodo de leer. Mas de 80 caracteres cansa. */
+  --medida: 68ch;
+
+  /* ---------------------------------------------------------------------
+     ESPACIADO - escala de 4px
+     --------------------------------------------------------------------- */
+  --e1: 0.25rem;   /*  4px */
+  --e2: 0.5rem;    /*  8px */
+  --e3: 0.75rem;   /* 12px */
+  --e4: 1rem;      /* 16px */
+  --e5: 1.5rem;    /* 24px */
+  --e6: 2rem;      /* 32px */
+  --e7: 3rem;      /* 48px */
+  --e8: 4rem;      /* 64px */
+
+  /* ---------------------------------------------------------------------
+     FORMA
+
+     Radios distintos a proposito segun el elemento. Ponerle el mismo
+     radio a todo aplana la jerarquia y es de las cosas que hacen que una
+     interfaz se vea generica.
+     --------------------------------------------------------------------- */
+  --radio-campo: 4px;
+  --radio-tarjeta: 8px;
+  --radio-pastilla: 999px;
+
+  --sombra-sutil: 0 1px 2px rgba(20, 33, 42, 0.06);
+  --sombra-elevada: 0 4px 16px rgba(20, 33, 42, 0.1);
+
+  /* ---------------------------------------------------------------------
+     DISPOSICION
+     --------------------------------------------------------------------- */
+  --ancho-contenido: 44rem;   /* pantallas de lectura y formularios */
+  --ancho-amplio: 64rem;      /* inicio e historial                 */
+
+  /* Area minima para tocar con el dedo. Debajo de 44px la gente falla
+     el toque, sobre todo con prisa o con una mascota en brazos. */
+  --toque-minimo: 44px;
+
+  --transicion: 150ms ease;
+}
+
+/* Quien pidio menos animacion, recibe menos animacion. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transicion: 0ms;
+  }
+}

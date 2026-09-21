@@ -1,0 +1,542 @@
+/* ==========================================================================
+   Dr. Woof - Componentes
+   --------------------------------------------------------------------------
+   Piezas reutilizables. Todo color y medida sale de tokens.css: aqui no se
+   escribe un solo hexadecimal.
+   ========================================================================== */
+
+/* ==========================================================================
+   ENCABEZADO
+   ========================================================================== */
+
+.encabezado {
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borde);
+}
+
+.encabezado__interior {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e4);
+  flex-wrap: wrap;
+  max-width: var(--ancho-amplio);
+  margin-inline: auto;
+  padding: var(--e3) var(--e4);
+}
+
+.encabezado__marca {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--e2);
+  font-family: var(--fuente-titulo);
+  font-size: var(--txt-md);
+  font-weight: var(--peso-fuerte);
+  color: var(--marca);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+
+.encabezado__marca:hover {
+  color: var(--marca-viva);
+}
+
+.encabezado__nav {
+  display: flex;
+  gap: var(--e1);
+  flex-wrap: wrap;
+}
+
+.encabezado__enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+  padding: 0 var(--e3);
+  border-radius: var(--radio-campo);
+  color: var(--tinta-suave);
+  font-size: var(--txt-sm);
+  font-weight: var(--peso-medio);
+  text-decoration: none;
+  transition: background var(--transicion), color var(--transicion);
+}
+
+.encabezado__enlace:hover {
+  background: var(--superficie-hundida);
+  color: var(--tinta);
+}
+
+/* La pantalla actual se marca con color Y con una linea inferior: el color
+   solo no basta para quien no lo distingue. */
+.encabezado__enlace[aria-current='page'] {
+  color: var(--marca);
+  box-shadow: inset 0 -2px 0 var(--marca);
+}
+
+/* ==========================================================================
+   BOTON
+   ========================================================================== */
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e2);
+  min-height: var(--toque-minimo);
+  padding: var(--e3) var(--e5);
+  border: 1px solid transparent;
+  border-radius: var(--radio-campo);
+  font-family: inherit;
+  font-size: var(--txt-base);
+  font-weight: var(--peso-medio);
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--transicion), border-color var(--transicion);
+}
+
+.boton--principal {
+  background: var(--marca);
+  color: #fff;
+}
+
+.boton--principal:hover:not(:disabled) {
+  background: var(--marca-viva);
+}
+
+.boton--secundario {
+  background: var(--superficie);
+  border-color: var(--borde-fuerte);
+  color: var(--tinta);
+}
+
+.boton--secundario:hover:not(:disabled) {
+  background: var(--superficie-hundida);
+  border-color: var(--tinta-tenue);
+}
+
+.boton--texto {
+  background: none;
+  padding-inline: var(--e2);
+  color: var(--marca-viva);
+}
+
+.boton--texto:hover:not(:disabled) {
+  background: var(--marca-tenue);
+}
+
+.boton--ancho {
+  width: 100%;
+}
+
+.boton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Estado de espera. El texto cambia a "Enviando...", no solo un girito:
+   el texto lo anuncia un lector de pantalla, la animacion no. */
+.boton[aria-busy='true'] {
+  cursor: progress;
+}
+
+/* ==========================================================================
+   CAMPO DE FORMULARIO
+   ========================================================================== */
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+
+.campo__etiqueta {
+  font-size: var(--txt-sm);
+  font-weight: var(--peso-medio);
+  color: var(--tinta);
+}
+
+/* Marca de obligatorio. El asterisco es decorativo para el lector de
+   pantalla porque el input ya lleva `required`; anunciarlo dos veces
+   estorba. */
+.campo__requerido {
+  color: var(--urgente);
+  margin-left: 2px;
+}
+
+.campo__control {
+  width: 100%;
+  min-height: var(--toque-minimo);
+  padding: var(--e3);
+  background: var(--superficie);
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio-campo);
+  color: var(--tinta);
+  font-family: inherit;
+  /* 16px exactos: con menos, Safari en iPhone acerca la pantalla solo al
+     tocar el campo y el formulario se desacomoda. */
+  font-size: var(--txt-base);
+  transition: border-color var(--transicion), box-shadow var(--transicion);
+}
+
+.campo__control::placeholder {
+  color: var(--tinta-tenue);
+}
+
+.campo__control:hover {
+  border-color: var(--tinta-tenue);
+}
+
+.campo__control:focus {
+  border-color: var(--marca-viva);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--marca-tenue);
+}
+
+textarea.campo__control {
+  min-height: 7rem;
+  resize: vertical;
+  line-height: var(--interlinea-normal);
+}
+
+.campo__ayuda {
+  font-size: var(--txt-sm);
+  color: var(--tinta-suave);
+}
+
+/* --- Estado de error -----------------------------------------------------
+   El error se marca con borde de color Y con un mensaje de texto. El color
+   solo no comunica nada a quien no lo ve. */
+
+.campo--error .campo__control {
+  border-color: var(--urgente);
+}
+
+.campo--error .campo__control:focus {
+  box-shadow: 0 0 0 3px var(--urgente-tenue);
+}
+
+.campo__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e1);
+  font-size: var(--txt-sm);
+  font-weight: var(--peso-medio);
+  color: var(--urgente);
+}
+
+.campo__error::before {
+  content: '!';
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.1em;
+  height: 1.1em;
+  margin-top: 0.2em;
+  background: var(--urgente);
+  color: #fff;
+  border-radius: var(--radio-pastilla);
+  font-size: 0.8em;
+  font-weight: var(--peso-fuerte);
+}
+
+/* Contador de caracteres para el campo de sintomas. */
+.campo__contador {
+  align-self: flex-end;
+  font-size: var(--txt-xs);
+  color: var(--tinta-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.campo__contador--corto {
+  color: var(--moderado);
+  font-weight: var(--peso-medio);
+}
+
+/* ==========================================================================
+   TARJETA
+   ========================================================================== */
+
+.tarjeta {
+  padding: var(--e5);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+}
+
+/* Solo las tarjetas en las que se puede hacer clic se elevan. Poner la
+   misma sombra en todo aplana la jerarquia. */
+.tarjeta--enlace {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--transicion), box-shadow var(--transicion);
+}
+
+.tarjeta--enlace:hover {
+  border-color: var(--marca-borde);
+  box-shadow: var(--sombra-sutil);
+}
+
+.tarjeta__titulo {
+  margin: 0 0 var(--e1);
+  font-family: var(--fuente-texto);
+  font-size: var(--txt-md);
+  font-weight: var(--peso-fuerte);
+}
+
+.tarjeta__meta {
+  font-size: var(--txt-sm);
+  color: var(--tinta-suave);
+}
+
+/* ==========================================================================
+   AVISO DE RESPONSABILIDAD
+   --------------------------------------------------------------------------
+   No es decoracion ni letra chica. Va siempre visible, sin necesidad de
+   desplazarse, en la pantalla de resultado (plan, seccion 6.4).
+   ========================================================================== */
+
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e3);
+  padding: var(--e4);
+  background: var(--marca-tenue);
+  border: 1px solid var(--marca-borde);
+  border-radius: var(--radio-tarjeta);
+  color: var(--marca);
+  font-size: var(--txt-sm);
+  line-height: var(--interlinea-normal);
+}
+
+.aviso__icono {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.1rem;
+}
+
+.aviso p {
+  margin: 0;
+  max-width: none;
+}
+
+/* ==========================================================================
+   VEREDICTO DE URGENCIA
+   --------------------------------------------------------------------------
+   El elemento caracteristico del producto. Es lo unico contundente de toda
+   la interfaz; el resto se mantiene callado a proposito.
+
+   Comunica por TRES canales a la vez: barra de color, palabra e icono.
+   Cerca del 8% de los hombres no distingue bien rojo de verde, y esta
+   pantalla no puede fallarle a nadie.
+
+   Lo usa la pantalla de resultado (T5a).
+   ========================================================================== */
+
+.veredicto {
+  /* Valores por omision; cada modificador los reemplaza. */
+  --tono: var(--tinta-suave);
+  --tono-fondo: var(--superficie-hundida);
+  --tono-borde: var(--borde);
+
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--e2) var(--e4);
+  padding: var(--e5);
+  background: var(--tono-fondo);
+  border: 1px solid var(--tono-borde);
+  /* La barra gruesa a la izquierda es la senal mas rapida de leer en un
+     celular sostenido con una mano. */
+  border-left: 6px solid var(--tono);
+  border-radius: var(--radio-tarjeta);
+}
+
+.veredicto--leve {
+  --tono: var(--leve);
+  --tono-fondo: var(--leve-tenue);
+  --tono-borde: var(--leve-borde);
+}
+
+.veredicto--moderado {
+  --tono: var(--moderado);
+  --tono-fondo: var(--moderado-tenue);
+  --tono-borde: var(--moderado-borde);
+}
+
+.veredicto--urgente {
+  --tono: var(--urgente);
+  --tono-fondo: var(--urgente-tenue);
+  --tono-borde: var(--urgente-borde);
+}
+
+.veredicto__icono {
+  grid-row: 1 / 3;
+  align-self: start;
+  width: 2rem;
+  height: 2rem;
+  color: var(--tono);
+}
+
+.veredicto__nivel {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--txt-2xl);
+  font-weight: var(--peso-fuerte);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--tono);
+}
+
+.veredicto__accion {
+  margin: 0;
+  max-width: var(--medida);
+  color: var(--tinta);
+}
+
+/* Marca cuando la red de seguridad clinica elevo la urgencia por encima de
+   lo que clasifico el modelo (plan, seccion 6.5). */
+.veredicto__forzado {
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e1);
+  padding: var(--e1) var(--e3);
+  background: var(--superficie);
+  border: 1px solid var(--tono-borde);
+  border-radius: var(--radio-pastilla);
+  font-size: var(--txt-xs);
+  font-weight: var(--peso-medio);
+  color: var(--tono);
+  justify-self: start;
+}
+
+@media (max-width: 30rem) {
+  .veredicto {
+    padding: var(--e4);
+  }
+
+  .veredicto__nivel {
+    font-size: var(--txt-xl);
+  }
+}
+
+/* ==========================================================================
+   SENALES DE ALARMA
+   ========================================================================== */
+
+.senales {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.senales__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e3);
+  padding: var(--e3) 0;
+  border-bottom: 1px solid var(--borde);
+}
+
+.senales__item:last-child {
+  border-bottom: none;
+}
+
+.senales__item::before {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.55em;
+  background: var(--urgente);
+  border-radius: var(--radio-pastilla);
+}
+
+/* ==========================================================================
+   ESTADOS: carga, vacio y error
+   --------------------------------------------------------------------------
+   Una pantalla vacia es una invitacion a actuar, no un hueco.
+   ========================================================================== */
+
+.estado {
+  padding: var(--e6) var(--e4);
+  text-align: center;
+  color: var(--tinta-suave);
+}
+
+.estado__titulo {
+  margin-bottom: var(--e2);
+  font-family: var(--fuente-texto);
+  font-size: var(--txt-md);
+  font-weight: var(--peso-fuerte);
+  color: var(--tinta);
+}
+
+.estado p {
+  margin-inline: auto;
+}
+
+/* Cinta de error del servidor. Aparece arriba del contenido. */
+.cinta-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e3);
+  padding: var(--e4);
+  background: var(--urgente-tenue);
+  border: 1px solid var(--urgente-borde);
+  border-left: 4px solid var(--urgente);
+  border-radius: var(--radio-tarjeta);
+  color: var(--tinta);
+}
+
+.cinta-error strong {
+  color: var(--urgente);
+}
+
+/* ==========================================================================
+   INDICADOR DE CONEXION
+   --------------------------------------------------------------------------
+   Lo usa la pantalla de inicio para mostrar el resultado de /api/health.
+   Se queda en el producto terminado como diagnostico rapido.
+   ========================================================================== */
+
+.conexion {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  padding: var(--e2) var(--e3);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-pastilla);
+  background: var(--superficie);
+  font-size: var(--txt-sm);
+  color: var(--tinta-suave);
+}
+
+.conexion__punto {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radio-pastilla);
+  background: var(--tinta-tenue);
+}
+
+.conexion--ok {
+  border-color: var(--leve-borde);
+  background: var(--leve-tenue);
+  color: var(--leve);
+}
+
+.conexion--ok .conexion__punto {
+  background: var(--leve);
+}
+
+.conexion--falla {
+  border-color: var(--urgente-borde);
+  background: var(--urgente-tenue);
+  color: var(--urgente);
+}
+
+.conexion--falla .conexion__punto {
+  background: var(--urgente);
+}

@@ -1,0 +1,156 @@
+/* ==========================================================================
+   Dr. Woof - Base
+   --------------------------------------------------------------------------
+   Normalizacion y estilos de los elementos sin clase. Aqui NO van componentes:
+   eso vive en componentes.css.
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* El usuario puede haber subido el tamano de letra del sistema. Usar
+     porcentaje en vez de px respeta esa preferencia. */
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--fondo);
+  color: var(--tinta);
+  font-family: var(--fuente-texto);
+  font-size: var(--txt-base);
+  line-height: var(--interlinea-normal);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- Titulos -------------------------------------------------------------
+   El serif se reserva para titulos y veredictos. Hace que el resultado se
+   lea como una anotacion clinica y no como un anuncio. */
+
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--e3);
+  font-family: var(--fuente-titulo);
+  font-weight: var(--peso-fuerte);
+  line-height: var(--interlinea-apretada);
+  letter-spacing: -0.01em;
+  text-wrap: balance; /* evita que quede una palabra sola en la ultima linea */
+}
+
+h1 { font-size: var(--txt-xl); }
+h2 { font-size: var(--txt-lg); }
+h3 { font-size: var(--txt-md); font-family: var(--fuente-texto); }
+
+p {
+  margin: 0 0 var(--e4);
+  max-width: var(--medida);
+}
+
+a {
+  color: var(--marca-viva);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--marca);
+}
+
+small {
+  font-size: var(--txt-sm);
+  color: var(--tinta-suave);
+}
+
+ul, ol {
+  margin: 0 0 var(--e4);
+  padding-left: var(--e5);
+}
+
+li {
+  margin-bottom: var(--e2);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* --- Foco visible --------------------------------------------------------
+   Nunca quitar el indicador de foco sin reemplazarlo. Quien navega con
+   teclado se queda sin saber donde esta parado. */
+
+:focus-visible {
+  outline: 3px solid var(--marca-viva);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* --- Disposicion ---------------------------------------------------------- */
+
+.contenedor {
+  width: 100%;
+  max-width: var(--ancho-contenido);
+  margin-inline: auto;
+  padding-inline: var(--e4);
+}
+
+.contenedor--amplio {
+  max-width: var(--ancho-amplio);
+}
+
+.pila > * + * {
+  margin-top: var(--e4);
+}
+
+.pila-apretada > * + * {
+  margin-top: var(--e2);
+}
+
+main {
+  padding-block: var(--e6) var(--e8);
+}
+
+/* --- Utilidades ----------------------------------------------------------- */
+
+/* Visible para lectores de pantalla, invisible en pantalla. Se usa para dar
+   contexto que el diseno transmite visualmente pero el texto no dice. */
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.texto-suave { color: var(--tinta-suave); }
+.texto-sm { font-size: var(--txt-sm); }
+.oculto { display: none !important; }
+
+/* Salto al contenido: primer elemento enfocable de la pagina, invisible
+   hasta que recibe foco. */
+.saltar {
+  position: absolute;
+  top: var(--e2);
+  left: var(--e2);
+  z-index: 100;
+  padding: var(--e2) var(--e4);
+  background: var(--marca);
+  color: #fff;
+  border-radius: var(--radio-campo);
+  transform: translateY(-200%);
+}
+
+.saltar:focus {
+  transform: translateY(0);
+}

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dr. Woof — Inicio</title>
+  <meta name="description" content="Orientacion veterinaria asistida por IA. Describe los sintomas de tu mascota y recibe una orientacion sobre que hacer.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componentes.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="encabezado">
+    <div class="encabezado__interior">
+      <a class="encabezado__marca" href="index.html">
+        <!-- Silueta de perro. Decorativa: el nombre ya esta en texto. -->
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M4.5 3c1 0 1.8.8 2.2 1.9l.3 1A6.9 6.9 0 0 1 12 4.6c1.9 0 3.6.7 4.9 1.8l.4-1.1C17.7 3.8 18.5 3 19.5 3c.8 0 1.5.7 1.5 1.6 0 .5-.2 1-.5 1.5l-1.2 1.6c.5 1 .7 2 .7 3.2v5.6c0 2-1.6 3.5-3.6 3.5H7.6C5.6 20 4 18.5 4 16.5v-5.6c0-1.1.3-2.2.7-3.2L3.5 6.1A2.6 2.6 0 0 1 3 4.6C3 3.7 3.7 3 4.5 3Zm4.7 7.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm5.6 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4ZM12 15.2c-1 0-1.8.4-2.2 1h4.4c-.4-.6-1.2-1-2.2-1Z"/>
+        </svg>
+        Dr. Woof
+      </a>
+
+      <nav class="encabezado__nav" aria-label="Principal">
+        <a class="encabezado__enlace" href="index.html" aria-current="page">Inicio</a>
+        <a class="encabezado__enlace" href="pages/perfil.html">Mis mascotas</a>
+        <a class="encabezado__enlace" href="pages/historial.html">Historial</a>
+        <a class="encabezado__enlace" href="pages/registro.html">Entrar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido" class="contenedor contenedor--amplio">
+
+    <!-- Resumen: mascotas registradas, ultima consulta y acceso rapido -->
+    <section class="pila">
+      <h1>¿Qué le pasa a tu mascota?</h1>
+      <p class="texto-suave">
+        Describe lo que observas y te decimos qué tan urgente es y qué puedes
+        hacer ahora mismo.
+      </p>
+
+      <p>
+        <a class="boton boton--principal" href="pages/sintomas.html">
+          Describir síntomas
+        </a>
+      </p>
+    </section>
+
+    <section class="pila" style="margin-top: var(--e7)">
+      <h2>Tus mascotas</h2>
+      <!-- Datos simulados mientras el backend responde 501 (tarea T5) -->
+      <div class="estado" id="resumen-mascotas">
+        <p class="estado__titulo">Todavía no tienes mascotas registradas</p>
+        <p>Registra a tu mascota para llevar el historial de sus consultas.</p>
+        <p>
+          <a class="boton boton--secundario" href="pages/perfil.html">
+            Registrar una mascota
+          </a>
+        </p>
+      </div>
+    </section>
+
+    <section class="pila" style="margin-top: var(--e7)">
+      <div class="aviso">
+        <svg class="aviso__icono" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a1.1 1.1 0 1 1 0 2.2A1.1 1.1 0 0 1 10 5Zm1 10H9V9h2v6Z"/>
+        </svg>
+        <p>
+          Esta orientación es informativa y no sustituye el diagnóstico de un
+          médico veterinario. Ante cualquier señal de urgencia, acude a una
+          clínica de inmediato.
+        </p>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------
+         Estado de conexion con el backend.
+
+         Cumple el criterio de aceptacion de T4: la pantalla de inicio llama
+         a GET /api/health y muestra el resultado. Se queda en el producto
+         terminado como diagnostico rapido cuando algo no carga.
+         ------------------------------------------------------------------ -->
+    <footer style="margin-top: var(--e8); padding-top: var(--e5); border-top: 1px solid var(--borde)">
+      <p class="conexion" id="conexion" aria-live="polite">
+        <span class="conexion__punto" aria-hidden="true"></span>
+        <span id="conexion-texto">Comprobando conexión con el servidor…</span>
+      </p>
+      <p class="texto-sm texto-suave" style="margin-top: var(--e3)">
+        Dr. Woof · Equipo C · FIME, UANL
+      </p>
+    </footer>
+
+  </main>
+
+  <script type="module" src="js/inicio.js"></script>
+</body>
+</html>

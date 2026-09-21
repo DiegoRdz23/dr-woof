@@ -11,6 +11,23 @@
   box-sizing: border-box;
 }
 
+/* --------------------------------------------------------------------------
+   El atributo `hidden` le gana a cualquier componente.
+
+   El navegador oculta los elementos con `hidden` mediante `display: none`,
+   pero esa regla vive en su hoja de estilos por omision y CUALQUIER regla de
+   clase propia le gana. Como casi todos los componentes de este proyecto
+   declaran display (flex, grid, inline-flex), sin esta linea los elementos
+   marcados como `hidden` se siguen viendo.
+
+   Asi aparecieron tres errores a la vez: el `!` rojo debajo de campos sin
+   error, el recuadro de error vacio, y el campo de repetir contrasena en la
+   pantalla de inicio de sesion.
+   -------------------------------------------------------------------------- */
+[hidden] {
+  display: none !important;
+}
+
 html {
   /* El usuario puede haber subido el tamano de letra del sistema. Usar
      porcentaje en vez de px respeta esa preferencia. */

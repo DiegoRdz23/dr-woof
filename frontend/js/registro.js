@@ -38,8 +38,15 @@ const grupoRepetida = document.getElementById('grupo-repetida');
 const textoCambio = document.getElementById('texto-cambio');
 const botonCambio = document.getElementById('cambiar-modo');
 
-/** 'registro' o 'sesion'. Arranca en registro. */
-let modo = 'registro';
+/**
+ * 'registro' o 'sesion'.
+ *
+ * Se puede llegar directo al inicio de sesion con ?modo=sesion. Sirve para
+ * enlazar desde otras pantallas a quien ya tiene cuenta, sin obligarlo a
+ * cambiar de modo a mano.
+ */
+let modo =
+  new URLSearchParams(window.location.search).get('modo') === 'sesion' ? 'sesion' : 'registro';
 
 /* ==========================================================================
    Cambio de modo
@@ -181,10 +188,15 @@ aplicarModo();
 
 const usuario = await prepararSesion();
 
-// Si ya hay sesion, decirlo. Sin este aviso alguien puede volver a llenar el
-// formulario sin entender por que "no pasa nada".
+// Si ya hay sesion se oculta el formulario completo. Mostrarle un formulario
+// de inicio de sesion a alguien que ya entro no solo estorba: lo hace dudar
+// de si de verdad esta dentro.
 if (usuario) {
   document.getElementById('ya-dentro-nombre').textContent =
-    usuario.displayName || usuario.email;
+    usuario.displayName || usuario.email || 'tu cuenta';
   document.getElementById('ya-dentro').hidden = false;
+
+  formulario.hidden = true;
+  titulo.textContent = 'Ya estás dentro';
+  subtitulo.hidden = true;
 }

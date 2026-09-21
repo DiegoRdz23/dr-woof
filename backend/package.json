@@ -11,7 +11,7 @@
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
     "test": "node test/index.js",
-    "test:emulator": "node test/emulador.js"
+    "test:emulator": "node test/emuladores.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.127.0",

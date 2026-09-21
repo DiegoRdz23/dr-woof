@@ -56,6 +56,17 @@ export function configurarToken(fn) {
 }
 
 /**
+ * true si hay sesion iniciada de verdad.
+ *
+ * Sirve para distinguir dos 401 que se ven iguales pero significan cosas
+ * opuestas: "todavia no existe el inicio de sesion en el producto" contra
+ * "tu sesion no es valida". Ver simulacion.js.
+ */
+export async function haySesion() {
+  return (await obtenerToken()) !== null;
+}
+
+/**
  * Hace una peticion al backend.
  *
  * @param {string} ruta      ruta relativa, por ejemplo '/mascotas'

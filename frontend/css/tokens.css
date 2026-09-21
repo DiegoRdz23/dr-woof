@@ -20,28 +20,31 @@
      sobre blanco absoluto cansa la vista en pantallas de celular, y esta
      es una app que se usa de noche.
      --------------------------------------------------------------------- */
-  --fondo: #f6f8f8;
+  --fondo: #faf5f2;          /* papel calido, con tono rosado apenas perceptible */
   --superficie: #ffffff;
-  --superficie-hundida: #eef2f2;
+  --superficie-hundida: #f3ece8;
 
-  --tinta: #14212a;          /* texto principal    - 15.8:1 sobre --fondo */
-  --tinta-suave: #4d6470;    /* texto secundario   -  5.4:1 sobre --fondo */
-  --tinta-tenue: #7b8f99;    /* solo texto grande o iconos decorativos    */
+  --tinta: #2c2328;          /* casi negro con tono calido - 14.6:1 sobre --fondo */
+  --tinta-suave: #6d5f68;    /* texto secundario           -  5.6:1 sobre --fondo */
+  --tinta-tenue: #a89aa3;    /* solo texto grande o iconos decorativos           */
 
-  --borde: #d9e2e4;
-  --borde-fuerte: #b6c5c9;
+  --borde: #e8ddd8;
+  --borde-fuerte: #cdbcb4;
 
   /* ---------------------------------------------------------------------
      COLOR - marca
 
-     Azul pizarra. Elegido a proposito para NO parecerse a ninguno de los
-     tres colores de urgencia: si la marca fuera verde, el usuario podria
-     leerla como "leve".
+     Ciruela profundo. Elegido a proposito para NO parecerse a ninguno de
+     los tres colores de urgencia: si la marca fuera verde o ambar, alguien
+     asustado podria leerla como un nivel de gravedad.
+
+     Sobre papel calido da cercania sin caer en lo infantil, que es lo que
+     resta confianza cuando una persona tiene miedo.
      --------------------------------------------------------------------- */
-  --marca: #123a4b;
-  --marca-viva: #1b5670;
-  --marca-tenue: #e3edf0;
-  --marca-borde: #a8c6d1;
+  --marca: #6b3f63;
+  --marca-viva: #8a5480;
+  --marca-tenue: #f3eaf1;
+  --marca-borde: #d8bdd3;
 
   /* ---------------------------------------------------------------------
      COLOR - campo oscuro
@@ -73,15 +76,15 @@
      bien rojo de verde.
      --------------------------------------------------------------------- */
   --leve: #1b6b3f;           /* 5.9:1 sobre blanco */
-  --leve-tenue: #e4f3ea;
+  --leve-tenue: #e6f3ec;
   --leve-borde: #a9d6bc;
 
   --moderado: #8a5200;       /* 5.6:1 sobre blanco. Ambar oscurecido:    */
-  --moderado-tenue: #fdf0dc; /* el ambar brillante nunca pasa contraste  */
+  --moderado-tenue: #fdf1dd; /* el ambar brillante nunca pasa contraste  */
   --moderado-borde: #e8c489;
 
   --urgente: #b3211a;        /* 6.1:1 sobre blanco */
-  --urgente-tenue: #fdeae8;
+  --urgente-tenue: #fdeae7;
   --urgente-borde: #f0b3ad;
 
   /* ---------------------------------------------------------------------
@@ -91,8 +94,8 @@
      veredictos y titulos: hace que el resultado se lea como una anotacion
      clinica y no como un anuncio. El sans carga toda la interfaz.
      --------------------------------------------------------------------- */
-  --fuente-titulo: 'IBM Plex Serif', Georgia, 'Times New Roman', serif;
-  --fuente-texto: 'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fuente-titulo: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --fuente-texto: 'Outfit', -apple-system, 'Segoe UI', Roboto, sans-serif;
   --fuente-dato: 'IBM Plex Mono', 'Cascadia Mono', Consolas, monospace;
 
   /* Escala modular de razon 1.25 a partir de 16px. */
@@ -135,12 +138,14 @@
      radio a todo aplana la jerarquia y es de las cosas que hacen que una
      interfaz se vea generica.
      --------------------------------------------------------------------- */
-  --radio-campo: 4px;
-  --radio-tarjeta: 8px;
+  /* Formas redondeadas y generosas. La suavidad de las esquinas es parte de
+     la cercania: las esquinas duras leen como formulario administrativo. */
+  --radio-campo: 10px;
+  --radio-tarjeta: 22px;
   --radio-pastilla: 999px;
 
-  --sombra-sutil: 0 1px 2px rgba(20, 33, 42, 0.06);
-  --sombra-elevada: 0 4px 16px rgba(20, 33, 42, 0.1);
+  --sombra-sutil: 0 2px 6px rgba(107, 63, 99, 0.05);
+  --sombra-elevada: 0 10px 30px rgba(107, 63, 99, 0.09);
 
   /* ---------------------------------------------------------------------
      DISPOSICION

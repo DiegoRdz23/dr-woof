@@ -13,76 +13,46 @@
    a el. Quien llega aqui con una mascota enferma no quiere navegar.
    ========================================================================== */
 
-.hero {
-  position: relative;
-  overflow: hidden;
-  background: var(--profundo);
-  color: var(--sobre-profundo);
-}
-
-/* Halo de luz calida, como una lampara de consultorio. Decorativo: no
-   transporta informacion y se degrada sin problema si no carga. */
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: -40% 30% auto -20%;
-  aspect-ratio: 1;
-  background: radial-gradient(circle, rgba(240, 180, 41, 0.14), transparent 62%);
-  pointer-events: none;
-}
-
 .hero__interior {
-  position: relative;
   max-width: var(--ancho-amplio);
   margin-inline: auto;
-  padding: var(--e8) var(--e4) var(--e7);
-  display: grid;
-  gap: var(--e6);
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  align-items: center;
-}
-
-@media (max-width: 52rem) {
-  .hero__interior {
-    grid-template-columns: 1fr;
-    padding-block: var(--e6) var(--e6);
-    gap: var(--e5);
-  }
+  padding: var(--e6) var(--e4) 0;
 }
 
 .hero__titulo {
   margin: 0 0 var(--e3);
   font-family: var(--fuente-titulo);
-  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-size: clamp(2.1rem, 5.5vw, 3.4rem);
   font-weight: var(--peso-fuerte);
   line-height: 1.05;
-  letter-spacing: -0.03em;
-  color: var(--sobre-profundo);
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 .hero__entrada {
   margin: 0;
-  max-width: 34ch;
-  color: var(--sobre-profundo-suave);
+  max-width: 46ch;
+  color: var(--tinta-suave);
   font-size: var(--txt-md);
-  line-height: 1.5;
 }
 
-/* Tarjeta de captura sobre el campo oscuro. */
+/* Tarjeta de captura: es el elemento con el que la persona interactua
+   primero, asi que se eleva del papel. */
 .hero__consulta {
-  background: var(--superficie);
-  border-radius: var(--radio-tarjeta);
+  margin-top: var(--e5);
   padding: var(--e5);
-  box-shadow: 0 18px 40px rgba(6, 22, 30, 0.35);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  box-shadow: var(--sombra-elevada);
 }
 
 .hero__pie {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--e2);
   margin-top: var(--e4);
-  color: var(--sobre-profundo-suave);
+  color: var(--tinta-suave);
   font-size: var(--txt-sm);
 }
 
@@ -95,28 +65,11 @@
   border-bottom: 1px solid var(--borde);
 }
 
-/* Sobre el hero, el encabezado se funde con el campo oscuro. */
+/* Sin borde inferior cuando el encabezado se apoya sobre el papel calido:
+   la linea partia la pagina en dos sin necesidad. */
 .encabezado--sobre-hero {
-  background: var(--profundo);
-  border-bottom-color: rgba(157, 188, 200, 0.18);
-}
-
-.encabezado--sobre-hero .encabezado__marca {
-  color: var(--sobre-profundo);
-}
-
-.encabezado--sobre-hero .encabezado__enlace {
-  color: var(--sobre-profundo-suave);
-}
-
-.encabezado--sobre-hero .encabezado__enlace:hover {
-  background: rgba(238, 245, 247, 0.1);
-  color: var(--sobre-profundo);
-}
-
-.encabezado--sobre-hero .encabezado__enlace[aria-current='page'] {
-  color: var(--sobre-profundo);
-  box-shadow: inset 0 -2px 0 var(--acento-calido);
+  background: transparent;
+  border-bottom-color: transparent;
 }
 
 .encabezado__interior {
@@ -132,14 +85,79 @@
 
 .encabezado__marca {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--e2);
   font-family: var(--fuente-titulo);
-  font-size: var(--txt-md);
+  font-size: var(--txt-lg);
   font-weight: var(--peso-fuerte);
   color: var(--marca);
   text-decoration: none;
   letter-spacing: -0.01em;
+}
+
+/* El icono va dentro de un circulo lleno: le da presencia de marca en vez
+   de parecer un adorno junto al texto. */
+.encabezado__huella {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.375rem;
+  height: 2.375rem;
+  background: var(--marca);
+  color: var(--superficie);
+  border-radius: var(--radio-pastilla);
+}
+
+/* ==========================================================================
+   AVATAR DE MASCOTA
+   --------------------------------------------------------------------------
+   La inicial del nombre en un circulo. Da identidad a cada mascota sin
+   pedirle al usuario que suba una foto, que es friccion que nadie quiere
+   cuando su perro esta enfermo.
+   ========================================================================== */
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.125rem;
+  height: 3.125rem;
+  background: var(--marca-tenue);
+  color: var(--marca);
+  border-radius: var(--radio-pastilla);
+  font-family: var(--fuente-titulo);
+  font-size: var(--txt-lg);
+  font-weight: var(--peso-fuerte);
+  line-height: 1;
+}
+
+.avatar--chico {
+  width: 1.625rem;
+  height: 1.625rem;
+  font-size: var(--txt-sm);
+}
+
+/* ==========================================================================
+   LINEA DE CONTEXTO
+   --------------------------------------------------------------------------
+   "Consultando por Leia · perro, 2 años". Es lo que hace que la interfaz se
+   sienta cercana: no habla de "tu mascota", habla de Leia.
+   ========================================================================== */
+
+.linea-contexto {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  padding: var(--e1) var(--e4) var(--e1) var(--e1);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-pastilla);
+  font-size: var(--txt-sm);
+  color: var(--tinta-suave);
+}
+
+.linea-contexto strong {
+  color: var(--tinta);
 }
 
 .encabezado__marca:hover {
@@ -171,7 +189,7 @@
   align-items: center;
   min-height: var(--toque-minimo);
   padding: 0 var(--e3);
-  border-radius: var(--radio-campo);
+  border-radius: var(--radio-pastilla);
   color: var(--tinta-suave);
   font-size: var(--txt-sm);
   font-weight: var(--peso-medio);
@@ -186,9 +204,17 @@
 
 /* La pantalla actual se marca con color Y con una linea inferior: el color
    solo no basta para quien no lo distingue. */
+/* La pantalla actual va en pastilla llena, no con una linea inferior: con
+   esquinas redondeadas en todo lo demas, el subrayado desentonaba. Sigue
+   marcada por color Y por forma, no solo por color. */
 .encabezado__enlace[aria-current='page'] {
-  color: var(--marca);
-  box-shadow: inset 0 -2px 0 var(--marca);
+  background: var(--marca);
+  color: var(--superficie);
+}
+
+.encabezado__enlace[aria-current='page']:hover {
+  background: var(--marca-viva);
+  color: var(--superficie);
 }
 
 /* ==========================================================================
@@ -203,10 +229,12 @@
   min-height: var(--toque-minimo);
   padding: var(--e3) var(--e5);
   border: 1px solid transparent;
-  border-radius: var(--radio-campo);
+  /* Pastilla: las esquinas suaves leen como cercania. Un boton de esquinas
+     duras parece tramite administrativo. */
+  border-radius: var(--radio-pastilla);
   font-family: inherit;
   font-size: var(--txt-base);
-  font-weight: var(--peso-medio);
+  font-weight: var(--peso-fuerte);
   line-height: 1;
   text-decoration: none;
   cursor: pointer;
@@ -607,8 +635,8 @@ textarea.campo__control {
 
 .pie {
   margin-top: var(--e8);
-  background: var(--profundo);
-  color: var(--sobre-profundo-suave);
+  border-top: 1px solid var(--borde);
+  color: var(--tinta-suave);
 }
 
 .pie__interior {
@@ -626,7 +654,7 @@ textarea.campo__control {
   font-family: var(--fuente-titulo);
   font-size: var(--txt-md);
   font-weight: var(--peso-fuerte);
-  color: var(--sobre-profundo);
+  color: var(--marca);
 }
 
 .pie__meta {

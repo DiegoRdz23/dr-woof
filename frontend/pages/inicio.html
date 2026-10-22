@@ -3,146 +3,183 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dr. Woof — Orientación veterinaria</title>
-  <meta name="description" content="Describe los síntomas de tu mascota y recibe orientación sobre qué tan urgente es y qué hacer ahora.">
+  <title>Inicio — Dr. Woof</title>
 
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2316211F'/%3E%3Cg fill='%235ED3C4' transform='translate(2.4 2.4) scale(.8)'%3E%3Ccircle cx='6' cy='9' r='2.2'/%3E%3Ccircle cx='10' cy='5.5' r='2.2'/%3E%3Ccircle cx='14' cy='5.5' r='2.2'/%3E%3Ccircle cx='18' cy='9' r='2.2'/%3E%3Cpath d='M12 10.5c3 0 5.5 3.6 5.5 6 0 1.8-1.5 2.5-3 2.5-1 0-1.6-.5-2.5-.5s-1.5.5-2.5.5c-1.5 0-3-.7-3-2.5 0-2.4 2.5-6 5.5-6z'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/componentes.css">
+  <link rel="stylesheet" href="../css/animaciones.css">
+  <link rel="stylesheet" href="../css/pantallas.css">
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
 
-  <header class="encabezado encabezado--sobre-hero">
+  <header class="encabezado">
     <div class="encabezado__interior">
-      <a class="encabezado__marca" href="index.html">
-        <span class="encabezado__huella">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M4.5 3c1 0 1.8.8 2.2 1.9l.3 1A6.9 6.9 0 0 1 12 4.6c1.9 0 3.6.7 4.9 1.8l.4-1.1C17.7 3.8 18.5 3 19.5 3c.8 0 1.5.7 1.5 1.6 0 .5-.2 1-.5 1.5l-1.2 1.6c.5 1 .7 2 .7 3.2v5.6c0 2-1.6 3.5-3.6 3.5H7.6C5.6 20 4 18.5 4 16.5v-5.6c0-1.1.3-2.2.7-3.2L3.5 6.1A2.6 2.6 0 0 1 3 4.6C3 3.7 3.7 3 4.5 3Zm4.7 7.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm5.6 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4ZM12 15.2c-1 0-1.8.4-2.2 1h4.4c-.4-.6-1.2-1-2.2-1Z"/>
-          </svg>
-        </span>
+      <a class="encabezado__marca" href="inicio.html">
+        <span class="encabezado__huella" data-ilustracion="huella"></span>
         Dr. Woof
       </a>
-
       <nav class="encabezado__nav" aria-label="Principal">
-        <a class="encabezado__enlace" href="index.html" aria-current="page">Inicio</a>
-        <a class="encabezado__enlace" href="pages/perfil.html">Mis mascotas</a>
-        <a class="encabezado__enlace" href="pages/historial.html">Historial</a>
-        <a class="encabezado__enlace" href="pages/registro.html" data-enlace-sesion>Entrar</a>
+        <a class="encabezado__enlace" href="inicio.html" aria-current="page">Asistente IA</a>
+        <a class="encabezado__enlace" href="perfil.html">Mis mascotas</a>
+        <a class="encabezado__enlace" href="historial.html">Historial</a>
       </nav>
+      <div class="encabezado__acciones">
+        <button class="encabezado__cuenta" type="button" data-cuenta aria-label="Cuenta">?</button>
+        <div class="menu-cuenta" id="menu-cuenta" data-menu-cuenta hidden>
+          <p class="menu-cuenta__nombre" data-cuenta-nombre></p>
+          <button class="boton boton--secundario boton--ancho" type="button" data-cerrar-sesion>Cerrar sesión</button>
+        </div>
+        <a class="boton boton--ia" href="sintomas.html"><span aria-hidden="true">✦</span> Consultar a la IA</a>
+      </div>
     </div>
   </header>
 
   <!-- ====================================================================
-       HERO — el campo de síntomas es lo primero que se ve.
-       Quien llega con una mascota enferma no quiere navegar.
+       2 · INICIO CON ASISTENTE DE IA (EDT 1.5.2.6)
+       El asistente ocupa el centro: se elige la mascota, la zona y se
+       describen los sintomas. "Analizar" lleva todo al triaje, donde se
+       revisan las senales de alarma antes de enviar.
        ==================================================================== -->
-  <section class="hero">
-    <div class="hero__interior">
+  <main id="contenido">
 
-      <div>
-        <p class="linea-contexto" id="linea-contexto" hidden>
-          <span class="avatar avatar--chico" id="contexto-avatar" aria-hidden="true">?</span>
-          <span>
-            Consultando por <strong id="contexto-nombre"></strong><span id="contexto-detalle"></span>
-          </span>
-        </p>
-        <!-- Sin &nbsp; entre "tu" y "mascota": en celular creaba una palabra
-             indivisible mas ancha que la pantalla y desbordaba la pagina. -->
-        <h1 class="hero__titulo" id="titulo-hero">¿Qué le pasa a tu mascota?</h1>
-        <p class="hero__entrada">
-          Cuéntanos lo que observas. Te decimos qué tan urgente es y qué
-          puedes hacer ahora mismo.
-        </p>
-        <p class="hero__pie">
-          <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-            <path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm4.3 6.4-5 6a1 1 0 0 1-1.5.1L5.4 11a1 1 0 1 1 1.3-1.5l1.6 1.5 4.3-5.2a1 1 0 0 1 1.6 1.3Z"/>
-          </svg>
-          Respuesta en segundos, a cualquier hora
-        </p>
-      </div>
-
-      <div class="hero__consulta">
-        <div class="cinta-error" id="error-servidor" hidden role="alert" style="margin-bottom: var(--e4)">
-          <span id="error-servidor-texto"></span>
+    <section class="inicio" aria-labelledby="titulo-inicio">
+      <!-- Fondo decorativo: anillos y mascotas que se asoman -->
+      <div class="inicio__fondo" aria-hidden="true">
+        <span class="inicio__anillo inicio__anillo--1"></span>
+        <span class="inicio__anillo inicio__anillo--2 gira"></span>
+        <span class="inicio__anillo inicio__anillo--3"></span>
+        <div class="mancha mancha--durazno morph inicio__perro">
+          <div class="ilustracion sway" data-ilustracion="perro"></div>
         </div>
+        <div class="mancha mancha--menta morph inicio__gato">
+          <div class="ilustracion fl" data-ilustracion="gato"></div>
+        </div>
+      </div>
 
-        <form class="pila" id="form-hero" novalidate>
+      <div class="inicio__centro">
+        <p class="cinta-demo" id="cinta-demo" hidden>
+          Modo demostración: sin sesión iniciada se muestran mascotas y consultas de ejemplo.
+        </p>
+        <p class="etiqueta-superior up" id="saludo">Hola · tu asistente está listo</p>
+        <h1 class="titulo-pantalla up u1" id="titulo-inicio">¿Qué le pasa hoy a <span class="hl">tu mejor amigo</span>?</h1>
+        <p class="entradilla up u2">
+          Elige la zona o cuéntale a Dr. Woof lo que observas. La IA analiza los
+          síntomas y te dice qué tan urgente es buscar atención.
+        </p>
 
-          <div class="campo" data-campo="mascotaId" id="grupo-mascota" hidden>
-            <label class="campo__etiqueta" for="mascotaId">¿De cuál mascota?</label>
-            <select class="campo__control" id="mascotaId" name="mascotaId">
-              <option value="">Elige una…</option>
-            </select>
-            <p class="campo__error" id="mascotaId-error" hidden></p>
+        <!-- Caja del asistente -->
+        <form class="tarjeta tarjeta--elevada asistente up u3" id="asistente" novalidate aria-label="Asistente Dr. Woof">
+          <div class="asistente__arriba">
+            <div class="firma-ia">
+              <span class="avatar-ia pulso" data-ilustracion="huella" aria-hidden="true"></span>
+              <div>
+                <p class="firma-ia__nombre">Dr. Woof IA</p>
+                <p class="firma-ia__estado">En línea · responde en segundos</p>
+              </div>
+            </div>
+            <div class="asistente__mascotas" role="group" aria-label="¿Para cuál mascota?" id="selector-mascotas"></div>
           </div>
 
-          <div class="campo" data-campo="sintomas">
-            <label class="campo__etiqueta" for="sintomas">Describe lo que observas</label>
-            <textarea class="campo__control" id="sintomas" name="sintomas"
-                      placeholder="Desde ayer no quiere comer, está decaída y vomitó dos veces. Toma agua pero poca."></textarea>
-            <p class="campo__contador" id="contador" aria-live="polite">0 de 20 caracteres mínimos</p>
-            <p class="campo__error" id="sintomas-error" hidden></p>
+          <div id="asistente-campos">
+            <label class="solo-lectores" for="descripcion">Describe lo que observas</label>
+            <textarea class="campo__control campo__control--limpio asistente__texto" id="descripcion" name="descripcion"
+                      maxlength="1000" placeholder="Ej. Desde ayer no quiere comer, está decaído y vomitó dos veces..."></textarea>
+
+            <div class="asistente__abajo">
+              <div class="fila" style="--gap: var(--e2)" role="group" aria-label="Zona del cuerpo (puedes elegir varias)" id="chips-zonas">
+                <button class="chip chip--zona chip--cabeza" type="button" data-valor="cabeza" aria-pressed="false">◉ Cabeza</button>
+                <button class="chip chip--zona chip--abdomen" type="button" data-valor="abdomen" aria-pressed="false">◉ Abdomen</button>
+                <button class="chip chip--zona chip--patas" type="button" data-valor="patas" aria-pressed="false">◉ Patas</button>
+                <button class="chip chip--zona chip--piel" type="button" data-valor="piel" aria-pressed="false">◉ Piel</button>
+              </div>
+              <div class="fila" style="--gap: var(--e2)">
+                <button class="boton boton--secundario boton--icono" type="button" id="microfono" aria-label="Dictar por voz" aria-pressed="false" hidden>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>
+                  </svg>
+                </button>
+                <button class="boton boton--principal" type="submit">Analizar <span aria-hidden="true">→</span></button>
+              </div>
+            </div>
           </div>
 
-          <button class="boton boton--principal boton--ancho" type="submit" id="enviar">
-            Obtener orientación
-          </button>
-
+          <!-- Sin mascotas registradas -->
+          <div class="asistente__vacio" id="asistente-vacio" hidden>
+            <p class="titulo-tarjeta">Agrega tu primera mascota</p>
+            <p class="texto-suave">Con su especie y edad, Dr. Woof te orienta mejor y guarda su historial.</p>
+            <a class="boton boton--oscuro" href="perfil.html?nueva=1">Agregar mascota</a>
+          </div>
         </form>
-      </div>
 
-    </div>
-  </section>
-
-  <main id="contenido" class="contenedor contenedor--amplio">
-
-    <!-- Señales por las que NO hay que esperar una orientación -->
-    <section class="alerta-roja" aria-labelledby="titulo-alerta">
-      <h2 id="titulo-alerta" class="alerta-roja__titulo">No esperes esta orientación si tu mascota…</h2>
-      <ul class="alerta-roja__lista">
-        <li>Convulsiona o perdió el conocimiento</li>
-        <li>Sangra o respira con dificultad</li>
-        <li>Fue atropellada o recibió un golpe fuerte</li>
-        <li>Pudo haber comido algo tóxico</li>
-      </ul>
-      <p class="alerta-roja__pie">En cualquiera de esos casos, acude a una clínica veterinaria de inmediato.</p>
-    </section>
-
-    <section class="pila" style="margin-top: var(--e7)" aria-labelledby="titulo-mascotas">
-      <h2 id="titulo-mascotas">Tus mascotas</h2>
-      <div id="resumen-mascotas" aria-live="polite">
-        <div class="estado"><p class="estado__titulo">Cargando…</p></div>
+        <p class="aviso aviso--centro">
+          <svg class="aviso__icono" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a1.1 1.1 0 1 1 0 2.2A1.1 1.1 0 0 1 10 5Zm1 10H9V9h2v6Z"/>
+          </svg>
+          Dr. Woof ofrece orientación informativa y no sustituye el diagnóstico de un médico veterinario.
+        </p>
       </div>
     </section>
 
-    <section class="pila" style="margin-top: var(--e7)" aria-labelledby="titulo-ultima" id="seccion-ultima" hidden>
-      <h2 id="titulo-ultima">Última consulta</h2>
-      <div id="resumen-consulta"></div>
-    </section>
+    <div class="contenedor contenedor--amplio">
 
-    <div class="aviso" style="margin-top: var(--e7)">
-      <svg class="aviso__icono" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-        <path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a1.1 1.1 0 1 1 0 2.2A1.1 1.1 0 0 1 10 5Zm1 10H9V9h2v6Z"/>
-      </svg>
-      <p>
-        Esta orientación es informativa y no sustituye el diagnóstico de un
-        médico veterinario.
-      </p>
+      <div class="cinta-error" id="error-servidor" hidden role="alert">
+        <span id="error-servidor-texto"></span>
+      </div>
+
+      <!-- Tarjetas de aviso -->
+      <div class="columnas seccion--cerca" style="--min: 22rem; --gap: var(--e4)">
+        <a class="tarjeta-aviso tarjeta-aviso--moderado lift" id="tarjeta-patron" href="historial.html" hidden>
+          <span class="tarjeta-aviso__icono fl" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+          </span>
+          <span>
+            <span class="sobretitulo sobretitulo--moderado">Patrón detectado</span>
+            <span class="tarjeta-aviso__titulo" id="patron-texto"></span>
+            <span class="tarjeta-aviso__enlace">Ver en el historial →</span>
+          </span>
+        </a>
+
+        <a class="tarjeta-aviso tarjeta-aviso--urgente lift" href="sintomas.html#emergencia">
+          <span class="tarjeta-aviso__icono pulso--rojo" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>
+          </span>
+          <span>
+            <span class="sobretitulo sobretitulo--urgente">¿Es una emergencia?</span>
+            <span class="tarjeta-aviso__titulo">Dificultad para respirar, convulsiones o sangrado: acude de inmediato.</span>
+            <span class="tarjeta-aviso__enlace">Revisar señales de alarma →</span>
+          </span>
+        </a>
+      </div>
+
+      <!-- Ultimas orientaciones -->
+      <section class="seccion--cerca" aria-labelledby="titulo-ultimas">
+        <div class="fila fila--separada">
+          <h2 class="inicio__subtitulo" id="titulo-ultimas">Últimas orientaciones</h2>
+          <a class="texto-sm" href="historial.html">Ver historial completo</a>
+        </div>
+        <div class="rejilla-auto inicio__ultimas" style="--min: 14rem; --gap: var(--e4)" id="ultimas" aria-live="polite">
+          <a class="tarjeta tarjeta--agregar lift" href="perfil.html?nueva=1" id="tarjeta-agregar">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+            Agregar mascota
+          </a>
+        </div>
+      </section>
     </div>
-
   </main>
 
   <footer class="pie">
     <div class="pie__interior">
       <p class="pie__marca">Dr. Woof</p>
       <p class="pie__meta">Equipo C · FIME, UANL</p>
-      <!-- Estado de conexión: diagnóstico del equipo, no información para
-           el usuario. Solo se muestra cuando algo falla. -->
+      <!-- Estado de conexion: diagnostico del equipo, no informacion para el
+           usuario. Solo se muestra cuando algo falla. -->
       <p class="conexion" id="conexion" aria-live="polite" hidden>
         <span class="conexion__punto" aria-hidden="true"></span>
         <span id="conexion-texto"></span>
@@ -150,6 +187,7 @@
     </div>
   </footer>
 
-  <script type="module" src="js/inicio.js"></script>
+  <script type="module" src="../js/ilustraciones.js"></script>
+  <script type="module" src="../js/inicio.js"></script>
 </body>
 </html>

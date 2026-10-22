@@ -1,5 +1,11 @@
 /**
- * Pantalla de registro e inicio de sesion.
+ * Pantalla 1 · Registro e inicio de sesion (EDT 1.5.2.1).
+ *
+ * Un solo formulario con dos modos:
+ *   - 'sesion'   (por omision): correo y contrasena.   Entrar -> 2 · Inicio
+ *   - 'registro' (?modo=registro): ademas nombre y confirmacion.
+ *                                   Crear -> 3 · Perfil, para dar de alta
+ *                                   la primera mascota.
  *
  * FLUJO (plan, seccion 6.2.1) — hay dos SDK en juego y el orden importa:
  *
@@ -15,10 +21,11 @@
  */
 
 import { registrar, interpretarError } from './api.js';
-import { iniciarSesion, ErrorSesion } from './auth.js';
-import { prepararSesion } from './sesion.js';
+import { iniciarSesion, enviarRecuperacion, ErrorSesion } from './auth.js';
+import { prepararSesion, nombreVisible } from './sesion.js';
 import {
   conectarFormulario,
+  mostrarError,
   validarNombre,
   validarEmail,
   validarPassword,
@@ -30,44 +37,49 @@ const formulario = document.getElementById('form-registro');
 const boton = document.getElementById('enviar');
 const cintaError = document.getElementById('error-servidor');
 const cintaErrorTexto = document.getElementById('error-servidor-texto');
+const avisoRecuperacion = document.getElementById('aviso-recuperacion');
+const avisoRecuperacionTexto = document.getElementById('aviso-recuperacion-texto');
 
 const titulo = document.getElementById('titulo');
 const subtitulo = document.getElementById('subtitulo');
 const grupoNombre = document.getElementById('grupo-nombre');
 const grupoRepetida = document.getElementById('grupo-repetida');
+const ayudaPassword = document.getElementById('ayuda-password');
+const botonOlvide = document.getElementById('olvide');
 const textoCambio = document.getElementById('texto-cambio');
 const botonCambio = document.getElementById('cambiar-modo');
 
 /**
- * 'registro' o 'sesion'.
+ * 'sesion' o 'registro'.
  *
- * Se puede llegar directo al inicio de sesion con ?modo=sesion. Sirve para
- * enlazar desde otras pantallas a quien ya tiene cuenta, sin obligarlo a
- * cambiar de modo a mano.
+ * La portada enlaza con ?modo=registro desde "Crear cuenta gratis", para no
+ * obligar a cambiar de modo a mano a quien llega a crear su cuenta.
  */
 let modo =
-  new URLSearchParams(window.location.search).get('modo') === 'sesion' ? 'sesion' : 'registro';
+  new URLSearchParams(window.location.search).get('modo') === 'registro' ? 'registro' : 'sesion';
 
 /* ==========================================================================
    Cambio de modo
    ========================================================================== */
 
 const TEXTOS = {
+  sesion: {
+    pestana: 'Iniciar sesión — Dr. Woof',
+    titulo: 'Bienvenido de nuevo',
+    subtitulo: 'Inicia sesión para hablar con Dr. Woof.',
+    boton: 'Entrar →',
+    ocupado: 'Entrando…',
+    cambio: '¿Primera vez aquí?',
+    botonCambio: 'Crear una cuenta gratis',
+  },
   registro: {
-    titulo: 'Crear cuenta',
-    subtitulo: 'Con una cuenta guardamos el historial de consultas de cada mascota.',
-    boton: 'Crear cuenta',
+    pestana: 'Crear cuenta — Dr. Woof',
+    titulo: 'Crea tu cuenta',
+    subtitulo: 'Lleva la cartilla de tus mascotas y su historial de consultas.',
+    boton: 'Crear cuenta →',
     ocupado: 'Creando cuenta…',
     cambio: '¿Ya tienes cuenta?',
     botonCambio: 'Iniciar sesión',
-  },
-  sesion: {
-    titulo: 'Iniciar sesión',
-    subtitulo: 'Entra para ver tus mascotas y su historial de consultas.',
-    boton: 'Entrar',
-    ocupado: 'Entrando…',
-    cambio: '¿Todavía no tienes cuenta?',
-    botonCambio: 'Crear una',
   },
 };
 
@@ -75,15 +87,19 @@ function aplicarModo() {
   const t = TEXTOS[modo];
   const esRegistro = modo === 'registro';
 
+  document.title = t.pestana;
   titulo.textContent = t.titulo;
   subtitulo.textContent = t.subtitulo;
   boton.textContent = t.boton;
   textoCambio.textContent = t.cambio;
   botonCambio.textContent = t.botonCambio;
 
-  // Nombre y confirmacion solo hacen falta al crear la cuenta.
+  // Nombre y confirmacion solo hacen falta al crear la cuenta; la ayuda de
+  // longitud tambien. "Olvide mi contrasena" solo tiene sentido al entrar.
   grupoNombre.hidden = !esRegistro;
   grupoRepetida.hidden = !esRegistro;
+  ayudaPassword.hidden = !esRegistro;
+  botonOlvide.hidden = esRegistro;
 
   // `required` tiene que irse con el campo: si no, el navegador bloquea el
   // envio por un campo que ni se ve.
@@ -94,11 +110,14 @@ function aplicarModo() {
     : 'current-password';
 
   cintaError.hidden = true;
+  avisoRecuperacion.hidden = true;
 }
 
 botonCambio.addEventListener('click', () => {
   modo = modo === 'registro' ? 'sesion' : 'registro';
   aplicarModo();
+  // El foco va al primer campo visible para seguir escribiendo sin buscarlo.
+  document.getElementById(modo === 'registro' ? 'nombre' : 'email').focus();
 });
 
 /* ==========================================================================
@@ -118,6 +137,7 @@ const validarTodo = conectarFormulario(formulario, {
    ========================================================================== */
 
 function mostrarErrorServidor(mensaje) {
+  avisoRecuperacion.hidden = true;
   cintaErrorTexto.textContent = mensaje;
   cintaError.hidden = false;
   cintaError.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -132,12 +152,45 @@ function marcarOcupado(ocupado) {
 }
 
 /* ==========================================================================
+   Recuperacion de contrasena
+   ========================================================================== */
+
+botonOlvide.addEventListener('click', async () => {
+  cintaError.hidden = true;
+
+  // Se usa el correo que ya escribio. Si no hay uno valido, se le pide ahi
+  // mismo en vez de abrir otra pantalla.
+  const email = formulario.elements.email.value.trim();
+  const resultado = validarEmail(email);
+  if (!resultado.valido) {
+    mostrarError('email', 'Escribe tu correo arriba y vuelve a tocar "¿Olvidaste tu contraseña?".');
+    formulario.elements.email.focus();
+    return;
+  }
+
+  botonOlvide.disabled = true;
+  try {
+    await enviarRecuperacion(email);
+    // El mismo mensaje exista o no la cuenta: no se revela quien esta
+    // registrado.
+    avisoRecuperacionTexto.textContent =
+      `Si ${email} tiene cuenta, te enviamos un enlace para crear una contraseña nueva. Revisa también la carpeta de spam.`;
+    avisoRecuperacion.hidden = false;
+  } catch (error) {
+    mostrarErrorServidor(error instanceof ErrorSesion ? error.message : 'No pudimos enviar el correo. Intenta de nuevo.');
+  } finally {
+    botonOlvide.disabled = false;
+  }
+});
+
+/* ==========================================================================
    Envio
    ========================================================================== */
 
 formulario.addEventListener('submit', async (evento) => {
   evento.preventDefault();
   cintaError.hidden = true;
+  avisoRecuperacion.hidden = true;
 
   const { valido } = validarTodo();
   if (!valido) return; // conectarFormulario ya enfoco el primer campo con error
@@ -145,11 +198,12 @@ formulario.addEventListener('submit', async (evento) => {
   const datos = Object.fromEntries(new FormData(formulario).entries());
   const email = datos.email.trim();
   const password = datos.password;
+  const esRegistro = modo === 'registro';
 
   marcarOcupado(true);
 
   try {
-    if (modo === 'registro') {
+    if (esRegistro) {
       await registrar({ email, password, nombre: datos.nombre.trim() });
     }
 
@@ -157,7 +211,8 @@ formulario.addEventListener('submit', async (evento) => {
     // aplicacion se comporta como si nadie hubiera entrado.
     await iniciarSesion(email, password);
 
-    window.location.href = 'perfil.html';
+    // Cuenta nueva: directo a dar de alta su primera mascota.
+    window.location.href = esRegistro ? 'perfil.html?nueva=1' : 'inicio.html';
   } catch (error) {
     if (error instanceof ErrorSesion) {
       mostrarErrorServidor(error.message);
@@ -170,7 +225,7 @@ formulario.addEventListener('submit', async (evento) => {
       // simulados para poder probar el flujo de punta a punta.
       guardar('nombre', (datos.nombre ?? '').trim());
       guardar('simulado', true);
-      window.location.href = 'sintomas.html';
+      window.location.href = esRegistro ? 'perfil.html?nueva=1' : 'inicio.html';
       return;
     }
 
@@ -192,8 +247,7 @@ const usuario = await prepararSesion();
 // de inicio de sesion a alguien que ya entro no solo estorba: lo hace dudar
 // de si de verdad esta dentro.
 if (usuario) {
-  document.getElementById('ya-dentro-nombre').textContent =
-    usuario.displayName || usuario.email || 'tu cuenta';
+  document.getElementById('ya-dentro-nombre').textContent = nombreVisible(usuario) || 'tu cuenta';
   document.getElementById('ya-dentro').hidden = false;
 
   formulario.hidden = true;

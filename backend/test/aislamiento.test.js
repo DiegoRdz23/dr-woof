@@ -125,7 +125,7 @@ try {
   await crearConsulta(usuarioB.token, mascotaB, 2);
 
   confirmar404(await peticion(`/mascotas/${mascotaB}`, { token: usuarioA.token }));
-  console.log('Aislamiento 1/6: GET de mascota ajena devuelve 404');
+  console.log('Aislamiento 1/11: GET de mascota ajena devuelve 404');
 
   confirmar404(
     await peticion('/consultas', {
@@ -137,22 +137,22 @@ try {
       },
     })
   );
-  console.log('Aislamiento 2/6: POST de consulta con mascota ajena devuelve 404');
+  console.log('Aislamiento 2/11: POST de consulta con mascota ajena devuelve 404');
 
   confirmar404(
     await peticion(`/consultas?mascotaId=${mascotaB}`, { token: usuarioA.token })
   );
-  console.log('Aislamiento 3/6: historial filtrado de mascota ajena devuelve 404');
+  console.log('Aislamiento 3/11: historial filtrado de mascota ajena devuelve 404');
 
   const mascotasDeA = await peticion('/mascotas', { token: usuarioA.token });
   assert.equal(mascotasDeA.estado, 200);
   assert.deepEqual(mascotasDeA.datos.mascotas.map((mascota) => mascota.id), [mascotaA]);
-  console.log('Aislamiento 4/6: listado de mascotas contiene solo recursos propios');
+  console.log('Aislamiento 4/11: listado de mascotas contiene solo recursos propios');
 
   const consultasDeA = await peticion('/consultas', { token: usuarioA.token });
   assert.equal(consultasDeA.estado, 200);
   assert.deepEqual(consultasDeA.datos.consultas.map((consulta) => consulta.id), [consultaA]);
-  console.log('Aislamiento 5/6: historial global contiene solo consultas propias');
+  console.log('Aislamiento 5/11: historial global contiene solo consultas propias');
 
   const mascotaConOwnerFalso = await crearMascota(
     usuarioA.token,
@@ -161,7 +161,77 @@ try {
   );
   const documento = await obtenerFirestore().collection('mascotas').doc(mascotaConOwnerFalso).get();
   assert.equal(documento.data().ownerId, usuarioA.uid);
-  console.log('Aislamiento 6/6: ownerId del cuerpo se ignora y se usa el uid del token');
+  console.log('Aislamiento 6/11: ownerId del cuerpo se ignora y se usa el uid del token');
+
+  confirmar404(
+    await peticion(`/mascotas/${mascotaB}`, {
+      method: 'PUT',
+      token: usuarioA.token,
+      body: { nombre: 'Robada', especie: 'gato' },
+    })
+  );
+  const mascotaBIntacta = await peticion(`/mascotas/${mascotaB}`, { token: usuarioB.token });
+  assert.equal(mascotaBIntacta.datos.nombre, 'Mascota B');
+  console.log('Aislamiento 7/11: PUT de mascota ajena devuelve 404 y no la modifica');
+
+  const editada = await peticion(`/mascotas/${mascotaA}`, {
+    method: 'PUT',
+    token: usuarioA.token,
+    body: { nombre: 'Mascota A editada', especie: 'gato', edadMeses: 30, ownerId: usuarioB.uid },
+  });
+  assert.equal(editada.estado, 200, JSON.stringify(editada.datos));
+  assert.equal(editada.datos.nombre, 'Mascota A editada');
+  assert.equal(editada.datos.especie, 'gato');
+  const documentoEditado = await obtenerFirestore().collection('mascotas').doc(mascotaA).get();
+  assert.equal(documentoEditado.data().ownerId, usuarioA.uid);
+  console.log('Aislamiento 8/11: PUT propio actualiza los datos y conserva el ownerId');
+
+  const conContexto = await peticion('/consultas', {
+    method: 'POST',
+    token: usuarioA.token,
+    body: {
+      mascotaId: mascotaA,
+      sintomas: 'Vomitó dos veces desde ayer y está decaído, toma poca agua.',
+      zonas: ['abdomen'],
+      duracion: '1-3',
+      senales: [],
+    },
+  });
+  assert.equal(conContexto.estado, 201, JSON.stringify(conContexto.datos));
+  assert.deepEqual(conContexto.datos.zonas, ['abdomen']);
+  assert.equal(conContexto.datos.duracion, '1-3');
+  assert.ok(conContexto.datos.factores.length >= 1);
+  assert.ok(conContexto.datos.recomendaciones.siEmpeora);
+  console.log('Aislamiento 9/11: la consulta guarda zonas, duración, factores y recomendaciones');
+
+  const consultasAntes = (await obtenerFirestore().collection('consultas').get()).size;
+  const rapida = await peticion('/consultas/rapida', {
+    method: 'POST',
+    body: {
+      sintomas: 'Se rasca mucho detrás de las orejas desde hace días.',
+      especie: 'gato',
+      etapa: 'adulto',
+      zonas: ['piel'],
+    },
+  });
+  assert.equal(rapida.estado, 200, JSON.stringify(rapida.datos));
+  assert.equal(rapida.datos.id, null);
+  assert.equal(rapida.datos.mascotaId, null);
+  const consultasDespues = (await obtenerFirestore().collection('consultas').get()).size;
+  assert.equal(consultasDespues, consultasAntes);
+  console.log('Aislamiento 10/11: la consulta rápida responde sin sesión y no guarda nada');
+
+  const rapidaUrgente = await peticion('/consultas/rapida', {
+    method: 'POST',
+    body: {
+      sintomas: 'Está muy quieto y no quiere moverse desde la mañana.',
+      senales: ['resp'],
+    },
+  });
+  assert.equal(rapidaUrgente.estado, 200, JSON.stringify(rapidaUrgente.datos));
+  assert.equal(rapidaUrgente.datos.urgencia, 'urgente');
+  assert.equal(rapidaUrgente.datos.urgenciaForzada, true);
+  console.log('Aislamiento 11/11: una señal de alarma marcada fuerza el nivel urgente');
 
   console.log('Pruebas de aislamiento de API: OK');
 } finally {

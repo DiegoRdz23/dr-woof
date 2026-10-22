@@ -6,6 +6,7 @@ import {
   construirContenidoModelo,
   construirSolicitudModelo,
   solicitarOrientacion,
+  validarRespuestaModelo,
 } from '../src/services/llmService.js';
 
 const datos = {
@@ -93,6 +94,11 @@ test('reintenta una respuesta inválida indicando la regla incumplida', async ()
             urgencia: 'moderado',
             orientacion: 'Agenda una revisión veterinaria.',
             justificacion: 'Los síntomas requieren vigilancia profesional.',
+            factores: [{ nombre: 'Decaimiento', efecto: 'eleva' }],
+            recomendaciones: {
+              proximas24h: 'Acude a revisión mañana.',
+              siEmpeora: 'Si deja de comer, acude de inmediato.',
+            },
             senalesAlarma: [],
           },
         };
@@ -151,5 +157,78 @@ test('un rechazo del modelo se reintenta y termina en 502 si persiste', async ()
   } finally {
     if (llaveAnterior === undefined) delete process.env.LLM_API_KEY;
     else process.env.LLM_API_KEY = llaveAnterior;
+  }
+});
+
+const respuestaValida = (cambios = {}) => ({
+  stop_reason: 'end_turn',
+  parsed_output: {
+    urgencia: 'moderado',
+    orientacion: 'Mantén reposo.',
+    justificacion: 'Requiere revisión.',
+    factores: [{ nombre: 'Vómito repetido', efecto: 'eleva' }],
+    recomendaciones: { proximas24h: 'Ve al veterinario.', siEmpeora: 'Acude de inmediato.' },
+    senalesAlarma: [],
+    ...cambios,
+  },
+});
+
+test('valida factores y recomendaciones del contrato v2', () => {
+  assert.equal(validarRespuestaModelo(respuestaValida()).valida, true);
+
+  const sinFactores = validarRespuestaModelo(respuestaValida({ factores: [] }));
+  assert.equal(sinFactores.valida, false);
+  assert.match(sinFactores.reglaIncumplida, /factores/);
+
+  const seisFactores = Array.from({ length: 6 }, (_, i) => ({ nombre: `F${i}`, efecto: 'eleva' }));
+  assert.equal(validarRespuestaModelo(respuestaValida({ factores: seisFactores })).valida, false);
+
+  const efectoInvalido = respuestaValida({ factores: [{ nombre: 'X', efecto: 'sube' }] });
+  assert.equal(validarRespuestaModelo(efectoInvalido).valida, false);
+
+  const recomendacionVacia = respuestaValida({
+    recomendaciones: { proximas24h: '  ', siEmpeora: 'Acude.' },
+  });
+  assert.match(validarRespuestaModelo(recomendacionVacia).reglaIncumplida, /recomendaciones/);
+});
+
+test('el mensaje incluye zonas, duración y señales marcadas con sus etiquetas', () => {
+  const contenido = construirContenidoModelo({
+    ...datos,
+    contexto: { zonas: ['abdomen', 'ojos'], duracion: 'mas-3', senales: ['resp'] },
+  });
+
+  assert.match(contenido, /Zonas señaladas en el mapa del cuerpo: Abdomen, Ojos y boca/);
+  assert.match(contenido, /Desde cuándo: Más de 3 días/);
+  assert.match(contenido, /Señales de alarma marcadas por el dueño: Dificultad para respirar/);
+});
+
+test('sin zonas el mensaje lo dice en vez de omitirlo', () => {
+  const contenido = construirContenidoModelo(datos);
+  assert.match(contenido, /ninguna \(el dueño no está seguro\)/);
+  assert.match(contenido, /Desde cuándo: no indicado/);
+});
+
+test('la consulta rápida manda especie y etapa en lugar del perfil', () => {
+  const contenido = construirContenidoModelo({
+    mascota: { especie: 'gato', etapa: 'cachorro' },
+    sintomas: datos.sintomas,
+  });
+  assert.match(contenido, /Consulta rápida sin perfil guardado/);
+  assert.match(contenido, /Etapa de vida: Cachorro/);
+  assert.doesNotMatch(contenido, /Nombre:/);
+});
+
+test('el modo sin gasto responde moderado cuando hay zonas marcadas', async () => {
+  const llaveAnterior = process.env.LLM_API_KEY;
+  delete process.env.LLM_API_KEY;
+
+  try {
+    const respuesta = await solicitarOrientacion({ ...datos, contexto: { zonas: ['patas'] } });
+    assert.equal(respuesta.urgencia, 'moderado');
+    assert.ok(respuesta.factores.length >= 1);
+    assert.ok(respuesta.recomendaciones.proximas24h);
+  } finally {
+    if (llaveAnterior !== undefined) process.env.LLM_API_KEY = llaveAnterior;
   }
 });

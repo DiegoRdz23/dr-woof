@@ -167,6 +167,8 @@ async function ejecutar() {
         urgencia: resultado.urgencia,
         orientacion: resultado.orientacion,
         justificacion: resultado.justificacion,
+        factores: resultado.factores,
+        recomendaciones: resultado.recomendaciones,
         senalesAlarma: resultado.senalesAlarma,
         aviso: resultado.aviso,
         modelo: resultado.modelo,

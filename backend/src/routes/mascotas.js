@@ -12,6 +12,7 @@ import { Router } from 'express';
 import { requiereAuth } from '../middleware/auth.js';
 import { validarMascota } from '../services/validaciones.js';
 import {
+  actualizarMascota,
   crearMascota,
   listarMascotas,
   obtenerMascota,
@@ -46,6 +47,17 @@ router.post('/', async (req, res, next) => {
 router.get('/:id', async (req, res, next) => {
   try {
     res.json(await obtenerMascota(req.uid, req.params.id));
+  } catch (error) {
+    next(error);
+  }
+});
+
+// PUT /api/mascotas/:id  { nombre, especie, raza, edadMeses, antecedentes }  ->  mascota
+// Mismas reglas que el alta. 404 si no existe o es de otro usuario.
+router.put('/:id', async (req, res, next) => {
+  try {
+    const datos = validarMascota(req.body);
+    res.json(await actualizarMascota(req.uid, req.params.id, datos));
   } catch (error) {
     next(error);
   }

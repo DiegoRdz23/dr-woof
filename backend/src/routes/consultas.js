@@ -23,13 +23,29 @@
 
 import { Router } from 'express';
 import { requiereAuth } from '../middleware/auth.js';
-import { crearConsulta, listarConsultas } from '../services/consultasService.js';
+import {
+  crearConsulta,
+  crearConsultaRapida,
+  listarConsultas,
+} from '../services/consultasService.js';
 
 const router = Router();
 
+// POST /api/consultas/rapida  { sintomas, zonas?, duracion?, senales?, especie?, etapa? }
+// PUBLICA: consulta sin cuenta. No se guarda. Limite por IP y global.
+// Va ANTES de requiereAuth para que ese middleware no la intercepte.
+router.post('/rapida', async (req, res, next) => {
+  try {
+    res.json(await crearConsultaRapida(req.ip, req.body));
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Todo lo que sigue exige sesion iniciada.
 router.use(requiereAuth);
 
-// POST /api/consultas  { mascotaId, sintomas }  ->  consulta con la orientacion
+// POST /api/consultas  { mascotaId, sintomas, zonas?, duracion?, senales? }  ->  consulta con la orientacion
 router.post('/', async (req, res, next) => {
   try {
     res.status(201).json(await crearConsulta(req.uid, req.body));

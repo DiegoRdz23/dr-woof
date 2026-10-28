@@ -36,7 +36,6 @@ asistida por IA.
 
 - Pruebas de carga y rendimiento.
 - Auditoría formal de accesibilidad con herramienta (ver sección 8).
-- Medición del porcentaje de respuestas válidas con el modelo real (bloqueada; ver sección 7).
 
 ## 3. Estrategia
 
@@ -60,7 +59,7 @@ requieren un navegador.
 | Node.js | 22.22.2 |
 | Firebase CLI | 15.30.2 |
 | Java (para el emulador) | Temurin JDK 21 |
-| Modelo de IA | Modo sin gasto (respuesta simulada); no hay llave de API configurada |
+| Modelo de IA | Modo sin gasto (respuesta simulada) para N1 a N3; `claude-haiku-4-5` real para la evaluación de IA |
 | Proyecto de emulación | `demo-drwoof` |
 
 ### Cómo repetir las pruebas
@@ -93,8 +92,10 @@ node aislamiento-produccion.js
 | N4 · Reglas en producción | 5 | 5 | 0 | 21 sep 2026 |
 | N4 · Aislamiento en producción | 10 | 10 | 0 | 21 sep 2026 |
 | N5 · Recorridos en navegador | 7 pantallas | 7 | 0 | 21 oct 2026 |
+| Evaluación de IA con el modelo real | 20 | 20 válidas | 0 | 28 oct 2026 |
 
-**Total automatizado ejecutado sobre esta versión: 70 verificaciones, 0 fallos.**
+**Total automatizado ejecutado sobre esta versión: 70 verificaciones, 0 fallos**, más la
+evaluación del modelo real: 20 de 20 respuestas válidas (detalle en `docs/bitacora-ia.md`).
 
 > Los niveles N4 no se repitieron sobre esta versión. Las reglas de Firestore no cambiaron desde
 > el 21 de septiembre, pero el backend sí (contrato v2), así que deben volver a correrse antes de
@@ -172,7 +173,8 @@ Las reglas niegan **todo** acceso directo desde el navegador; solo el backend le
 | IA-10 | Prompt productivo | Sale del documento versionado `ia/prompt.md` | ✅ |
 | IA-11 | Conjunto de evaluación | 20 casos con la distribución acordada | ✅ |
 | IA-12 | Reporte de evaluación | Calcula validez, reintento, seguridad y aciertos | ✅ |
-| IA-13 | **Más del 90 % de respuestas válidas con el modelo real** | ≥ 90 % | ⛔ **No medido** |
+| IA-13 | **Más del 90 % de respuestas válidas con el modelo real** | > 90 % | ✅ **100 %** (20/20) |
+| IA-14 | Ninguna urgencia real clasificada por debajo | 0 casos | ✅ 0 de 5 |
 
 ### 6.6 Control de consumo
 
@@ -215,11 +217,12 @@ Las reglas niegan **todo** acceso directo desde el navegador; solo el backend le
 | CA-5 | Toda orientación lleva el aviso de responsabilidad | IA-09, E2E-04 | ✅ Cumple |
 | CA-6 | El consumo del modelo tiene tope | LIM-01 a 04 | ✅ Cumple |
 | CA-7 | Los errores no exponen información interna | ERR-01 y 02 | ✅ Cumple |
-| CA-8 | Más del 90 % de respuestas válidas del modelo real | IA-13 | ⛔ **Pendiente** |
+| CA-8 | Más del 90 % de respuestas válidas del modelo real | IA-13, IA-14 | ✅ Cumple (100 %) |
 
-**CA-8 está bloqueado** porque el proyecto no cuenta con llave de API del modelo. El código de
-evaluación existe y está probado (IA-11 e IA-12); la medición cuesta alrededor de 0.40 USD y
-toma unos minutos una vez configurada la llave en `backend\.env`.
+La evaluación con el modelo real (`claude-haiku-4-5`, 28 de octubre) dio 100 % de respuestas
+válidas sin necesitar reintentos. Hubo 3 casos clasificados por encima de lo esperado, todos
+falsos positivos deliberados de la red clínica ante palabras críticas negadas; ninguno por
+debajo. Análisis completo en `docs/bitacora-ia.md`.
 
 ## 8. Defectos
 
@@ -242,14 +245,13 @@ toma unos minutos una vez configurada la llave en `backend\.env`.
 | L-03 | No se puede subir foto de la mascota | Baja | Opcional según el alcance |
 | L-04 | El frontend no tiene pruebas automatizadas | Media | Cubierto parcialmente por N5 |
 | L-05 | Sin auditoría de accesibilidad con herramienta | Media | Ejecutar Lighthouse o axe antes de la demostración |
+| L-06 | La red clínica eleva a «urgente» palabras críticas negadas («no ha sangrado») | Baja | Conservador por diseño; mejora posterior a la entrega |
 
 ## 9. Dictamen
 
-**Aceptación condicionada.** Los criterios CA-1 a CA-7 se cumplen con evidencia automatizada
-repetible. La aceptación definitiva queda sujeta a:
-
-1. Medir CA-8 con la llave del modelo y obtener 90 % o más.
-2. Repetir los niveles N4 sobre esta versión.
+**Aceptación condicionada.** Los ocho criterios, CA-1 a CA-8, se cumplen con evidencia repetible.
+La aceptación definitiva queda sujeta únicamente a repetir los niveles N4 (pruebas contra el
+proyecto real de Firebase) sobre esta versión.
 
 ## 10. Firmas
 

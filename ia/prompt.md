@@ -2,7 +2,8 @@
 
 **Versión:** v2  
 **Fecha:** 21 de octubre de 2026  
-**Estado:** listo para evaluación; los resultados reales siguen pendientes de `LLM_API_KEY`.
+**Estado:** evaluado el 28 de octubre de 2026 con `claude-haiku-4-5`: 100 % de respuestas válidas
+(ver `docs/bitacora-ia.md`).
 
 ## Prompt enviado al modelo
 

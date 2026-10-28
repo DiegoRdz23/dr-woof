@@ -161,16 +161,39 @@ export function crearMascota({ nombre, especie, raza, edadMeses, antecedentes })
   });
 }
 
+/** PUT /api/mascotas/:id — mismas reglas que el alta. Devuelve la mascota. */
+export function actualizarMascota(id, { nombre, especie, raza, edadMeses, antecedentes }) {
+  return peticion(`/mascotas/${encodeURIComponent(id)}`, {
+    metodo: 'PUT',
+    cuerpo: { nombre, especie, raza, edadMeses, antecedentes },
+  });
+}
+
 /** GET /api/mascotas/:id — 404 si no existe o es de otro usuario. */
 export function obtenerMascota(id) {
   return peticion(`/mascotas/${encodeURIComponent(id)}`);
 }
 
-/** POST /api/consultas — devuelve la consulta con la orientacion del modelo. */
-export function crearConsulta({ mascotaId, sintomas }) {
+/**
+ * POST /api/consultas — devuelve la consulta con la orientacion del modelo.
+ * zonas, duracion y senales vienen del triaje y son opcionales.
+ */
+export function crearConsulta({ mascotaId, sintomas, zonas = [], duracion = null, senales = [] }) {
   return peticion('/consultas', {
     metodo: 'POST',
-    cuerpo: { mascotaId, sintomas },
+    cuerpo: { mascotaId, sintomas, zonas, duracion, senales },
+  });
+}
+
+/**
+ * POST /api/consultas/rapida — publica, sin cuenta. NO se guarda.
+ * En lugar de mascotaId lleva especie y etapa de vida.
+ */
+export function crearConsultaRapida({ sintomas, zonas = [], duracion = null, senales = [], especie, etapa }) {
+  return peticion('/consultas/rapida', {
+    metodo: 'POST',
+    cuerpo: { sintomas, zonas, duracion, senales, especie, etapa },
+    conToken: false,
   });
 }
 

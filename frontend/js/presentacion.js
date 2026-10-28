@@ -11,92 +11,37 @@
  * escribio el usuario.
  */
 
-const NS_SVG = 'http://www.w3.org/2000/svg';
-
 /** Devuelve una inicial estable incluso si el dato llegara vacio o no fuera texto. */
 export function obtenerInicialMascota(nombre) {
   if (typeof nombre !== 'string') return '?';
   return nombre.trim().charAt(0).toUpperCase() || '?';
 }
 
-/** Crea el avatar compartido sin interpolar HTML escrito por el usuario. */
-export function crearAvatarMascota(nombre, { chico = false } = {}) {
+/**
+ * Avatar con la inicial de la mascota. El fondo depende de la especie
+ * (perro durazno, gato menta, otro lila), como pide la especificacion.
+ */
+export function crearAvatarMascota(nombre, { chico = false, especie = 'perro' } = {}) {
   const avatar = document.createElement('span');
-  avatar.className = chico ? 'avatar avatar--chico' : 'avatar';
+  avatar.className = `avatar avatar--${['perro', 'gato', 'otro'].includes(especie) ? especie : 'perro'}`;
+  if (chico) avatar.classList.add('avatar--chico');
   avatar.textContent = obtenerInicialMascota(nombre);
   avatar.setAttribute('aria-hidden', 'true');
   return avatar;
 }
 
 /**
- * Resuelve el saludo de portada sin depender del DOM.
- * Solo devuelve datos cuando una sesion real tiene exactamente una mascota;
- * asi los datos simulados nunca aparentan conocer a una persona anonima.
- */
-export function obtenerPersonalizacionHero(mascotas, haySesion) {
-  if (!haySesion || !Array.isArray(mascotas) || mascotas.length !== 1) return null;
-
-  const mascota = mascotas[0];
-  const nombre = typeof mascota?.nombre === 'string' ? mascota.nombre.trim() : '';
-  if (!nombre) return null;
-
-  const detalle = [];
-  if (typeof mascota.especie === 'string' && mascota.especie.trim()) {
-    detalle.push(mascota.especie.trim());
-  }
-  const edad = formatearEdad(mascota.edadMeses);
-  if (edad !== 'No especificada') detalle.push(edad);
-
-  return {
-    nombre,
-    inicial: obtenerInicialMascota(nombre),
-    detalle: detalle.join(', '),
-  };
-}
-
-/**
- * Presentacion de cada nivel de urgencia (plan, seccion 6.4).
- * Debe coincidir con la de resultado.js: color, palabra e icono.
+ * Presentacion de cada nivel de urgencia. Debe coincidir con resultado.js:
+ * misma palabra en todas las pantallas.
  */
 export const NIVELES = {
-  leve: {
-    clase: 'etiqueta-urgencia--leve',
-    titulo: 'Atención en casa',
-    corto: 'Leve',
-    forma: { etiqueta: 'circle', atributos: { cx: 12, cy: 12, r: 8 } },
-  },
-  moderado: {
-    clase: 'etiqueta-urgencia--moderado',
-    titulo: 'Consultar pronto',
-    corto: 'Moderado',
-    forma: { etiqueta: 'polygon', atributos: { points: '12,3 22,20 2,20' } },
-  },
-  urgente: {
-    clase: 'etiqueta-urgencia--urgente',
-    titulo: 'Atención veterinaria inmediata',
-    corto: 'Urgente',
-    forma: { etiqueta: 'rect', atributos: { x: 4, y: 4, width: 16, height: 16 } },
-  },
+  leve: { clase: 'etiqueta-nivel--leve', titulo: 'Observa en casa y vigila cambios', corto: 'Leve' },
+  moderado: { clase: 'etiqueta-nivel--moderado', titulo: 'Consulta pronto a tu veterinario', corto: 'Moderado' },
+  urgente: { clase: 'etiqueta-nivel--urgente', titulo: 'Acude de inmediato a un veterinario', corto: 'Urgente' },
 };
 
-/** Crea un svg con la figura del nivel. */
-function crearIcono(forma, clase) {
-  const svg = document.createElementNS(NS_SVG, 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('fill', 'currentColor');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('class', clase);
-
-  const figura = document.createElementNS(NS_SVG, forma.etiqueta);
-  for (const [atributo, valor] of Object.entries(forma.atributos)) {
-    figura.setAttribute(atributo, String(valor));
-  }
-  svg.appendChild(figura);
-  return svg;
-}
-
 /**
- * Etiqueta compacta de urgencia para listas.
+ * Etiqueta de nivel para listas: pildora "● Nivel".
  *
  * Si la urgencia no es una de las tres del contrato no se inventa un color:
  * queda en gris y dice "Sin clasificar". Mejor eso que pintar de verde algo
@@ -106,7 +51,7 @@ export function crearEtiquetaUrgencia(urgencia) {
   const nivel = NIVELES[urgencia];
 
   const span = document.createElement('span');
-  span.className = 'etiqueta-urgencia';
+  span.className = 'etiqueta-nivel';
 
   if (!nivel) {
     span.textContent = 'Sin clasificar';
@@ -114,11 +59,7 @@ export function crearEtiquetaUrgencia(urgencia) {
   }
 
   span.classList.add(nivel.clase);
-  span.appendChild(crearIcono(nivel.forma, 'etiqueta-urgencia__icono'));
-
-  const texto = document.createElement('span');
-  texto.textContent = nivel.corto;
-  span.appendChild(texto);
+  span.append(nivel.corto);
 
   // El texto corto basta en pantalla, pero un lector de pantalla necesita la
   // frase completa para que tenga sentido fuera de contexto.
@@ -128,6 +69,20 @@ export function crearEtiquetaUrgencia(urgencia) {
   span.appendChild(completo);
 
   return span;
+}
+
+/** Fecha corta para listas: "12 oct". */
+export function formatearFechaCorta(iso) {
+  const fecha = new Date(iso);
+  if (!iso || Number.isNaN(fecha.getTime())) return '—';
+  return fecha.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }).replace('.', '');
+}
+
+/** Mes y anio para agrupar el historial: "octubre de 2026". */
+export function formatearMes(iso) {
+  const fecha = new Date(iso);
+  if (!iso || Number.isNaN(fecha.getTime())) return 'Sin fecha';
+  return fecha.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
 }
 
 /**

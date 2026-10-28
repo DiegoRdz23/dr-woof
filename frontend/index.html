@@ -3,153 +3,268 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dr. Woof — Orientación veterinaria</title>
-  <meta name="description" content="Describe los síntomas de tu mascota y recibe orientación sobre qué tan urgente es y qué hacer ahora.">
+  <title>Dr. Woof — ¿Dónde le duele a tu mascota?</title>
+  <meta name="description" content="Señala dónde le duele a tu mascota y te decimos qué tan urgente es. Asistente veterinario con IA, gratis y sin crear cuenta.">
 
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2316211F'/%3E%3Cg fill='%235ED3C4' transform='translate(2.4 2.4) scale(.8)'%3E%3Ccircle cx='6' cy='9' r='2.2'/%3E%3Ccircle cx='10' cy='5.5' r='2.2'/%3E%3Ccircle cx='14' cy='5.5' r='2.2'/%3E%3Ccircle cx='18' cy='9' r='2.2'/%3E%3Cpath d='M12 10.5c3 0 5.5 3.6 5.5 6 0 1.8-1.5 2.5-3 2.5-1 0-1.6-.5-2.5-.5s-1.5.5-2.5.5c-1.5 0-3-.7-3-2.5 0-2.4 2.5-6 5.5-6z'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/animaciones.css">
+  <link rel="stylesheet" href="css/pantallas.css">
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
 
-  <header class="encabezado encabezado--sobre-hero">
+  <!-- ====================================================================
+       0 · PAGINA PUBLICA
+       Primer contacto. Invita a senalar donde le duele a la mascota y
+       permite una consulta rapida sin crear cuenta.
+       ==================================================================== -->
+
+  <header class="encabezado encabezado--visitante">
     <div class="encabezado__interior">
       <a class="encabezado__marca" href="index.html">
-        <span class="encabezado__huella">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M4.5 3c1 0 1.8.8 2.2 1.9l.3 1A6.9 6.9 0 0 1 12 4.6c1.9 0 3.6.7 4.9 1.8l.4-1.1C17.7 3.8 18.5 3 19.5 3c.8 0 1.5.7 1.5 1.6 0 .5-.2 1-.5 1.5l-1.2 1.6c.5 1 .7 2 .7 3.2v5.6c0 2-1.6 3.5-3.6 3.5H7.6C5.6 20 4 18.5 4 16.5v-5.6c0-1.1.3-2.2.7-3.2L3.5 6.1A2.6 2.6 0 0 1 3 4.6C3 3.7 3.7 3 4.5 3Zm4.7 7.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm5.6 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4ZM12 15.2c-1 0-1.8.4-2.2 1h4.4c-.4-.6-1.2-1-2.2-1Z"/>
-          </svg>
-        </span>
+        <span class="encabezado__huella" data-ilustracion="huella"></span>
         Dr. Woof
       </a>
-
-      <nav class="encabezado__nav" aria-label="Principal">
-        <a class="encabezado__enlace" href="index.html" aria-current="page">Inicio</a>
-        <a class="encabezado__enlace" href="pages/perfil.html">Mis mascotas</a>
-        <a class="encabezado__enlace" href="pages/historial.html">Historial</a>
-        <a class="encabezado__enlace" href="pages/registro.html" data-enlace-sesion>Entrar</a>
+      <nav class="encabezado__nav" aria-label="Secciones">
+        <a class="encabezado__enlace" href="#consulta">Consulta rápida</a>
+        <a class="encabezado__enlace" href="#formas">Cartilla digital</a>
+        <a class="encabezado__enlace" href="#cierre">Ficha para tu veterinario</a>
       </nav>
+      <div class="encabezado__acciones">
+        <a class="encabezado__texto" href="pages/registro.html">Iniciar sesión</a>
+        <a class="boton boton--oscuro" href="pages/registro.html?modo=registro">Crear cuenta gratis</a>
+      </div>
     </div>
   </header>
 
-  <!-- ====================================================================
-       HERO — el campo de síntomas es lo primero que se ve.
-       Quien llega con una mascota enferma no quiere navegar.
-       ==================================================================== -->
-  <section class="hero">
-    <div class="hero__interior">
+  <main id="contenido">
 
-      <div>
-        <p class="linea-contexto" id="linea-contexto" hidden>
-          <span class="avatar avatar--chico" id="contexto-avatar" aria-hidden="true">?</span>
-          <span>
-            Consultando por <strong id="contexto-nombre"></strong><span id="contexto-detalle"></span>
-          </span>
-        </p>
-        <!-- Sin &nbsp; entre "tu" y "mascota": en celular creaba una palabra
-             indivisible mas ancha que la pantalla y desbordaba la pagina. -->
-        <h1 class="hero__titulo" id="titulo-hero">¿Qué le pasa a tu mascota?</h1>
-        <p class="hero__entrada">
-          Cuéntanos lo que observas. Te decimos qué tan urgente es y qué
-          puedes hacer ahora mismo.
-        </p>
-        <p class="hero__pie">
-          <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-            <path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm4.3 6.4-5 6a1 1 0 0 1-1.5.1L5.4 11a1 1 0 1 1 1.3-1.5l1.6 1.5 4.3-5.2a1 1 0 0 1 1.6 1.3Z"/>
-          </svg>
-          Respuesta en segundos, a cualquier hora
-        </p>
-      </div>
+    <!-- ------------------------------------------------------------------
+         SECCION PRINCIPAL
+         ------------------------------------------------------------------ -->
+    <section class="contenedor contenedor--amplio portada" aria-labelledby="titulo-portada">
+      <div class="columnas portada__columnas">
 
-      <div class="hero__consulta">
-        <div class="cinta-error" id="error-servidor" hidden role="alert" style="margin-bottom: var(--e4)">
-          <span id="error-servidor-texto"></span>
+        <div class="portada__texto" style="--min: 33.75rem">
+          <p class="etiqueta-superior up">Asistente veterinario con IA · gratis</p>
+          <h1 class="titulo-portada up u1" id="titulo-portada">
+            ¿Dónde le duele a tu <span class="hl">mascota</span>?
+          </h1>
+          <p class="portada__subtitulo up u2">Señálalo y te decimos qué tan urgente es.</p>
+
+          <!-- Tarjeta "Consulta rapida": no se guarda nada en el servidor.
+               Lo elegido viaja a la pantalla de triaje para no repetirlo. -->
+          <form class="tarjeta tarjeta--elevada consulta-rapida up u3" id="consulta" novalidate
+                aria-labelledby="titulo-consulta">
+            <div class="fila fila--separada">
+              <h2 class="consulta-rapida__titulo" id="titulo-consulta">Consulta rápida</h2>
+              <p class="nota">Sin cuenta · en segundos</p>
+            </div>
+
+            <div class="fila" style="--gap: var(--e2)">
+              <div class="fila" style="--gap: var(--e2)" role="group" aria-label="Especie" data-grupo="especie">
+                <button class="chip" type="button" data-valor="perro" aria-pressed="true">Perro</button>
+                <button class="chip" type="button" data-valor="gato" aria-pressed="false">Gato</button>
+                <button class="chip" type="button" data-valor="otro" aria-pressed="false">Otro</button>
+              </div>
+              <span class="chip-separador" aria-hidden="true"></span>
+              <div class="fila" style="--gap: var(--e2)" role="group" aria-label="Etapa de vida" data-grupo="etapa">
+                <button class="chip" type="button" data-valor="cachorro" aria-pressed="false">Cachorro</button>
+                <button class="chip" type="button" data-valor="adulto" aria-pressed="true">Adulto</button>
+                <button class="chip" type="button" data-valor="senior" aria-pressed="false">Senior</button>
+              </div>
+            </div>
+
+            <!-- Zonas: se pueden marcar varias o ninguna. -->
+            <div class="fila" style="--gap: var(--e2)" role="group" aria-label="Zona del cuerpo (puedes elegir varias)" data-grupo="zonas" data-multiple>
+              <button class="chip chip--zona chip--cabeza" type="button" data-valor="cabeza" aria-pressed="false">Cabeza</button>
+              <button class="chip chip--zona chip--abdomen" type="button" data-valor="abdomen" aria-pressed="false">Abdomen</button>
+              <button class="chip chip--zona chip--patas" type="button" data-valor="patas" aria-pressed="false">Patas</button>
+              <button class="chip chip--zona chip--piel" type="button" data-valor="piel" aria-pressed="false">Piel</button>
+            </div>
+
+            <label class="solo-lectores" for="descripcion-rapida">Describe lo que observas</label>
+            <textarea class="campo__control consulta-rapida__texto" id="descripcion-rapida" name="descripcion"
+                      maxlength="1000"
+                      placeholder="Describe lo que observas: qué hace, desde cuándo, si come o toma agua..."></textarea>
+
+            <div class="fila fila--separada">
+              <p class="nota">Esta consulta no se guarda.</p>
+              <button class="boton boton--principal" type="submit">Consultar gratis <span aria-hidden="true">→</span></button>
+            </div>
+          </form>
         </div>
 
-        <form class="pila" id="form-hero" novalidate>
-
-          <div class="campo" data-campo="mascotaId" id="grupo-mascota" hidden>
-            <label class="campo__etiqueta" for="mascotaId">¿De cuál mascota?</label>
-            <select class="campo__control" id="mascotaId" name="mascotaId">
-              <option value="">Elige una…</option>
-            </select>
-            <p class="campo__error" id="mascotaId-error" hidden></p>
+        <!-- Ilustracion: decorativa, todo lo que dice ya esta en texto. -->
+        <div class="portada__escena escena" style="--min: 28.75rem" aria-hidden="true">
+          <div class="mancha mancha--durazno morph portada__perro">
+            <div class="ilustracion sway" data-ilustracion="perro"></div>
           </div>
-
-          <div class="campo" data-campo="sintomas">
-            <label class="campo__etiqueta" for="sintomas">Describe lo que observas</label>
-            <textarea class="campo__control" id="sintomas" name="sintomas"
-                      placeholder="Desde ayer no quiere comer, está decaída y vomitó dos veces. Toma agua pero poca."></textarea>
-            <p class="campo__contador" id="contador" aria-live="polite">0 de 20 caracteres mínimos</p>
-            <p class="campo__error" id="sintomas-error" hidden></p>
+          <div class="mancha mancha--menta morph portada__gato">
+            <div class="ilustracion fl" data-ilustracion="gato"></div>
           </div>
+          <span class="etiqueta-nivel etiqueta-nivel--leve etiqueta-nivel--flotante portada__leve">Leve</span>
+          <span class="fl fl--desfase portada__moderado"><span class="etiqueta-nivel etiqueta-nivel--moderado etiqueta-nivel--flotante">Moderado</span></span>
+          <span class="fl fl--lento portada__urgente"><span class="etiqueta-nivel etiqueta-nivel--urgente etiqueta-nivel--flotante">Urgente</span></span>
+          <span class="burbuja-flotante fl portada__burbuja"><span class="burbuja-flotante__punto"></span>Señala dónde y te oriento.</span>
+        </div>
 
-          <button class="boton boton--principal boton--ancho" type="submit" id="enviar">
-            Obtener orientación
-          </button>
-
-        </form>
-      </div>
-
-    </div>
-  </section>
-
-  <main id="contenido" class="contenedor contenedor--amplio">
-
-    <!-- Señales por las que NO hay que esperar una orientación -->
-    <section class="alerta-roja" aria-labelledby="titulo-alerta">
-      <h2 id="titulo-alerta" class="alerta-roja__titulo">No esperes esta orientación si tu mascota…</h2>
-      <ul class="alerta-roja__lista">
-        <li>Convulsiona o perdió el conocimiento</li>
-        <li>Sangra o respira con dificultad</li>
-        <li>Fue atropellada o recibió un golpe fuerte</li>
-        <li>Pudo haber comido algo tóxico</li>
-      </ul>
-      <p class="alerta-roja__pie">En cualquiera de esos casos, acude a una clínica veterinaria de inmediato.</p>
-    </section>
-
-    <section class="pila" style="margin-top: var(--e7)" aria-labelledby="titulo-mascotas">
-      <h2 id="titulo-mascotas">Tus mascotas</h2>
-      <div id="resumen-mascotas" aria-live="polite">
-        <div class="estado"><p class="estado__titulo">Cargando…</p></div>
       </div>
     </section>
 
-    <section class="pila" style="margin-top: var(--e7)" aria-labelledby="titulo-ultima" id="seccion-ultima" hidden>
-      <h2 id="titulo-ultima">Última consulta</h2>
-      <div id="resumen-consulta"></div>
+    <!-- ------------------------------------------------------------------
+         BANDA DE EJEMPLOS
+         La lista va dos veces para que el desplazamiento no tenga corte.
+         ------------------------------------------------------------------ -->
+    <section class="banda seccion--cerca" aria-labelledby="titulo-ejemplos">
+      <div class="contenedor contenedor--amplio">
+        <h2 class="sobretitulo" id="titulo-ejemplos">Puedes preguntar por cosas como</h2>
+      </div>
+      <div class="banda__ventana">
+        <ul class="banda__pista marquee">
+          <li class="chip chip--dato">No quiere comer</li>
+          <li class="chip chip--dato">Vomitó</li>
+          <li class="chip chip--dato">Se rasca mucho</li>
+          <li class="chip chip--dato">Cojea</li>
+          <li class="chip chip--dato">Tose</li>
+          <li class="chip chip--dato">Está decaído</li>
+          <li class="chip chip--dato">Tiene diarrea</li>
+          <li class="chip chip--dato">Le lloran los ojos</li>
+          <li class="chip chip--dato">Bebe mucha agua</li>
+          <li class="chip chip--dato" aria-hidden="true">No quiere comer</li>
+          <li class="chip chip--dato" aria-hidden="true">Vomitó</li>
+          <li class="chip chip--dato" aria-hidden="true">Se rasca mucho</li>
+          <li class="chip chip--dato" aria-hidden="true">Cojea</li>
+          <li class="chip chip--dato" aria-hidden="true">Tose</li>
+          <li class="chip chip--dato" aria-hidden="true">Está decaído</li>
+          <li class="chip chip--dato" aria-hidden="true">Tiene diarrea</li>
+          <li class="chip chip--dato" aria-hidden="true">Le lloran los ojos</li>
+          <li class="chip chip--dato" aria-hidden="true">Bebe mucha agua</li>
+        </ul>
+      </div>
     </section>
 
-    <div class="aviso" style="margin-top: var(--e7)">
-      <svg class="aviso__icono" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-        <path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a1.1 1.1 0 1 1 0 2.2A1.1 1.1 0 0 1 10 5Zm1 10H9V9h2v6Z"/>
-      </svg>
-      <p>
-        Esta orientación es informativa y no sustituye el diagnóstico de un
-        médico veterinario.
-      </p>
-    </div>
+    <!-- ------------------------------------------------------------------
+         TRES PASOS
+         ------------------------------------------------------------------ -->
+    <section class="contenedor contenedor--amplio seccion" aria-labelledby="titulo-pasos">
+      <h2 class="titulo-seccion" id="titulo-pasos">Tres pasos, <span class="hl">menos de tres minutos</span>.</h2>
+      <ol class="rejilla-auto pasos-portada" style="--min: 16rem">
+        <li class="bloque bloque--durazno-suave paso lift">
+          <span class="paso__numero" aria-hidden="true">01</span>
+          <h3 class="paso__titulo">Señala la zona</h3>
+          <p>Toca en el mapa del cuerpo dónde notas el problema.</p>
+        </li>
+        <li class="bloque bloque--menta paso lift">
+          <span class="paso__numero" aria-hidden="true">02</span>
+          <h3 class="paso__titulo">Cuéntale a Dr. Woof</h3>
+          <p>Describe con tus palabras y revisa las señales de alarma.</p>
+        </li>
+        <li class="bloque bloque--rosa paso lift">
+          <span class="paso__numero" aria-hidden="true">03</span>
+          <h3 class="paso__titulo">Decide mejor</h3>
+          <p>Leve, moderado o urgente, con el porqué de la recomendación.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ------------------------------------------------------------------
+         DOS FORMAS DE CUIDAR
+         ------------------------------------------------------------------ -->
+    <section class="contenedor contenedor--amplio seccion" id="formas" aria-labelledby="titulo-formas">
+      <div class="columnas" style="--alinear: end">
+        <h2 class="titulo-seccion" id="titulo-formas" style="--min: 24rem">Dos formas de cuidar, <span class="hl">tú eliges</span>.</h2>
+        <p class="texto-suave formas__entrada" style="--min: 18rem; --crece: 0">
+          Pregunta al momento cuando lo necesites, o crea una cuenta para llevar
+          la cartilla de consultas de cada mascota.
+        </p>
+      </div>
+
+      <div class="columnas seccion--cerca" style="--min: 22rem">
+        <article class="tarjeta formas__tarjeta">
+          <span class="sobretitulo sobretitulo--marca">Sin registro</span>
+          <h3 class="titulo-tarjeta">Consulta rápida</h3>
+          <ul class="lista-check">
+            <li>Señala la zona y recibe el nivel de urgencia al instante.</li>
+            <li>Justificación clara de cada recomendación.</li>
+            <li>Ideal para una duda puntual; no se guarda.</li>
+          </ul>
+          <a class="boton boton--secundario" href="pages/sintomas.html?rapida=1">Hacer una consulta rápida</a>
+        </article>
+
+        <article class="tarjeta tarjeta--oscura formas__tarjeta formas__cartilla">
+          <div class="formas__tarjeta">
+            <span class="sobretitulo sobretitulo--acento">Con cuenta gratis</span>
+            <h3 class="titulo-tarjeta">Cartilla digital</h3>
+            <ul class="lista-check">
+              <li>Perfil de cada mascota.</li>
+              <li>Historial que detecta síntomas que se repiten.</li>
+              <li>Ficha lista para tu veterinario.</li>
+            </ul>
+            <a class="boton boton--cartilla" href="pages/registro.html?modo=registro">Crear mi cartilla <span aria-hidden="true">→</span></a>
+          </div>
+
+          <!-- Ejemplo ilustrativo de una cartilla. Datos de muestra. -->
+          <div class="mini-cartilla-envoltura fl" aria-hidden="true">
+            <div class="mini-cartilla">
+              <p class="mini-cartilla__titulo">Cartilla de Canela</p>
+              <p class="nota">Perro · Mestiza · 3 años</p>
+              <ul class="mini-cartilla__filas">
+                <li><span>12 oct · Abdomen</span><span class="etiqueta-nivel etiqueta-nivel--moderado">Moderado</span></li>
+                <li><span>28 sep · Piel</span><span class="etiqueta-nivel etiqueta-nivel--leve">Leve</span></li>
+                <li><span>9 sep · Patas</span><span class="etiqueta-nivel etiqueta-nivel--leve">Leve</span></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------
+         CIERRE
+         ------------------------------------------------------------------ -->
+    <section class="contenedor contenedor--amplio seccion" id="cierre" aria-labelledby="titulo-cierre">
+      <div class="bloque bloque--durazno bloque--grande cierre">
+        <div class="cierre__texto">
+          <h2 class="titulo-seccion" id="titulo-cierre">Su salud, <span class="hl">en un solo lugar</span>.</h2>
+          <p>
+            Registra a tus mascotas, lleva su cartilla y llega a la clínica con
+            una ficha que resume síntomas, zona y nivel sugerido.
+          </p>
+          <div class="fila">
+            <a class="boton boton--oscuro" href="pages/registro.html?modo=registro">Crear cuenta gratis</a>
+            <a class="boton boton--contorno" href="pages/sintomas.html?rapida=1">Solo quiero preguntar</a>
+          </div>
+        </div>
+        <div class="cierre__mascotas" aria-hidden="true">
+          <div class="ilustracion cierre__gato fl" data-ilustracion="gato"></div>
+          <div class="ilustracion cierre__perro sway" data-ilustracion="perro"></div>
+        </div>
+      </div>
+    </section>
 
   </main>
 
   <footer class="pie">
     <div class="pie__interior">
       <p class="pie__marca">Dr. Woof</p>
-      <p class="pie__meta">Equipo C · FIME, UANL</p>
-      <!-- Estado de conexión: diagnóstico del equipo, no información para
-           el usuario. Solo se muestra cuando algo falla. -->
-      <p class="conexion" id="conexion" aria-live="polite" hidden>
-        <span class="conexion__punto" aria-hidden="true"></span>
-        <span id="conexion-texto"></span>
+      <p class="aviso">
+        <svg class="aviso__icono" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a1.1 1.1 0 1 1 0 2.2A1.1 1.1 0 0 1 10 5Zm1 10H9V9h2v6Z"/>
+        </svg>
+        Dr. Woof ofrece orientación informativa y no sustituye el diagnóstico de un médico veterinario.
       </p>
     </div>
   </footer>
 
-  <script type="module" src="js/inicio.js"></script>
+  <script type="module" src="js/ilustraciones.js"></script>
+  <script type="module" src="js/portada.js"></script>
 </body>
 </html>

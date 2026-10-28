@@ -186,6 +186,9 @@ consultas/{consultaId}  { ownerId, mascotaId, sintomas, urgencia, orientacion,
                           urgenciaForzada, creadoEn }
 ```
 
+> **Actualizado el 21 de octubre de 2026.** `consultas` guarda además `zonas`, `duracion`,
+> `senales`, `factores` y `recomendaciones`. Ver la sección 6.8.
+
 `ownerId` siempre es el `uid` del dueño. Ningún documento se lee ni se escribe sin filtrar por él.
 
 **Convención de nombres:** todos los campos en `camelCase`, sin excepción — tanto en Firestore como
@@ -214,6 +217,9 @@ el historial se ordena por este campo y las computadoras del equipo no están si
 | GET | `/api/mascotas/:id` | token | mascota o `404` |
 | POST | `/api/consultas` | `{ mascotaId, sintomas }` | consulta con la orientación del modelo |
 | GET | `/api/consultas?mascotaId=` | token | `{ consultas: [] }` |
+
+> **Actualizado el 21 de octubre de 2026.** Se agregaron `PUT /api/mascotas/:id` y
+> `POST /api/consultas/rapida`, y `POST /api/consultas` acepta campos nuevos. Ver la sección 6.8.
 
 Autenticación: encabezado `Authorization: Bearer <idToken>`. Sin token o con token vencido: `401`.
 Recurso de otro usuario: `404`, nunca `403` con datos.
@@ -261,6 +267,9 @@ un secreto, es un identificador de proyecto. Lo que nunca se sube es la llave de
 (`FIREBASE_PRIVATE_KEY`). Daniel entrega ambas por separado y deja claro cuál es cuál.
 
 ### 6.3 Contrato del modelo de lenguaje
+
+> **Actualizado el 21 de octubre de 2026.** La salida del modelo agrega `factores` y
+> `recomendaciones` (prompt v2). Lo de esta sección sigue vigente; la sección 6.8 dice qué se suma.
 
 El servicio de IA debe devolver **solo** este JSON, sin texto adicional:
 
@@ -485,6 +494,90 @@ Dos reglas que acompañan:
 
 Se guardan como cadena vacía, **no como `null` ni ausentes**, para que el frontend no tenga que
 comprobar tres formas distintas del mismo campo. `edadMeses` sí es `null` porque es numérico.
+
+### 6.8 Contrato v2 (21 oct 2026)
+
+Cambios que pide la especificación de interfaz del 21 de octubre
+(`docs/interfaz/DrWoof-Interfaz.md`). **Solo se agregan campos**: nada de lo anterior se quita, y
+las consultas guardadas con el contrato v1 se siguen leyendo.
+
+#### 6.8.1 Rutas nuevas y cambiadas
+
+| Método | Ruta | Cuerpo | Respuesta |
+|---|---|---|---|
+| PUT | `/api/mascotas/:id` | `{ nombre, especie, raza, edadMeses, antecedentes }` | la mascota actualizada, o `404` si es de otro usuario |
+| POST | `/api/consultas` | `{ mascotaId, sintomas, zonas?, duracion?, senales? }` | consulta (forma de 6.8.3) |
+| POST | `/api/consultas/rapida` | `{ sintomas, zonas?, duracion?, senales?, especie?, etapa? }` | consulta con `id` y `mascotaId` en `null` |
+
+`PUT` aplica las mismas reglas que el alta (6.7.3) y nunca toma `ownerId` ni `creadoEn` del cuerpo.
+
+`/api/consultas/rapida` es **pública** (sin token) y **no guarda nada**: es la consulta rápida sin
+cuenta de la página pública. Para proteger el crédito del proveedor de IA tiene dos topes por hora:
+
+| Variable | Por omisión | Qué limita |
+|---|---|---|
+| `LLM_RAPIDAS_POR_IP_HORA` | 5 | consultas rápidas por dirección IP |
+| `LLM_RAPIDAS_GLOBAL_HORA` | 100 | consultas rápidas de todas las IPs juntas |
+
+Al desplegar detrás de un proxy hay que poner `TRUST_PROXY=1`; si no, todas las peticiones parecen
+venir de la misma IP. CORS ahora permite también `PUT`.
+
+#### 6.8.2 Catálogos cerrados
+
+El backend rechaza con `DATOS_INVALIDOS` cualquier valor fuera de estas listas
+(`backend/src/services/catalogos.js`, igual que `frontend/js/triaje-datos.js`):
+
+| Campo | Valores |
+|---|---|
+| `zonas` (lista, opcional) | `cabeza`, `ojos`, `pecho`, `abdomen`, `patas`, `piel` |
+| `senales` (lista, opcional) | `resp`, `conv`, `sang`, `toxi`, `abd` |
+| `duracion` (opcional) | `hoy`, `1-3`, `mas-3` |
+| `etapa` (opcional, solo rápida) | `cachorro`, `adulto`, `senior` |
+
+#### 6.8.3 Salida del modelo y forma pública de la consulta
+
+El modelo devuelve, además de lo de 6.3:
+
+```json
+{
+  "factores": [
+    { "nombre": "Vómito repetido", "efecto": "eleva" },
+    { "nombre": "Sin señales de alarma", "efecto": "reduce" }
+  ],
+  "recomendaciones": {
+    "proximas24h": "Cuándo y cómo acudir al veterinario.",
+    "siEmpeora": "Señales para acudir de inmediato."
+  }
+}
+```
+
+- `factores`: de 1 a 5, ordenados del que más influyó al que menos; `efecto` es `eleva` o `reduce`.
+- `recomendaciones.proximas24h` y `recomendaciones.siEmpeora`: cadenas no vacías.
+- `orientacion` se conserva y es el paso «Ahora» de la tarjeta «Qué hacer».
+- Si no se cumple, aplica el mismo reintento de 6.3.
+
+Forma pública de una consulta (orden de los campos incluido):
+
+```
+{ id, mascotaId, sintomas, zonas, duracion, senales, urgencia, orientacion, justificacion,
+  factores, recomendaciones, senalesAlarma, aviso, modelo, urgenciaForzada, creadoEn }
+```
+
+Una consulta v1 sale con `zonas: []`, `duracion: null`, `senales: []`, `factores: []` y
+`recomendaciones: { proximas24h: "", siEmpeora: "" }`.
+
+#### 6.8.4 Red de seguridad clínica ampliada
+
+Además de las palabras críticas de 6.5, **cualquier señal marcada en `senales` eleva a `urgente`**
+y marca `urgenciaForzada: true`. El motivo se agrega como primer factor
+(«Señal de alarma marcada: …») para que la tarjeta «¿Por qué?» explique el nivel.
+
+#### 6.8.5 Decisiones de interfaz que afectan la lógica
+
+- **Patrón detectado por zona**, no por síntoma: 3 o más consultas de la misma mascota en la misma
+  zona en 30 días. Texto: «[Mascota]: 3 consultas en Abdomen en 30 días».
+- **Medidor en vivo con estado «Sin datos aún»** cuando no hay zonas ni señales. Mostrar «Leve»
+  ahí tranquilizaría a alguien sin motivo.
 
 ---
 

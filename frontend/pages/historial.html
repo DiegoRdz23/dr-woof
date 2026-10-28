@@ -5,62 +5,141 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Historial — Dr. Woof</title>
 
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2316211F'/%3E%3Cg fill='%235ED3C4' transform='translate(2.4 2.4) scale(.8)'%3E%3Ccircle cx='6' cy='9' r='2.2'/%3E%3Ccircle cx='10' cy='5.5' r='2.2'/%3E%3Ccircle cx='14' cy='5.5' r='2.2'/%3E%3Ccircle cx='18' cy='9' r='2.2'/%3E%3Cpath d='M12 10.5c3 0 5.5 3.6 5.5 6 0 1.8-1.5 2.5-3 2.5-1 0-1.6-.5-2.5-.5s-1.5.5-2.5.5c-1.5 0-3-.7-3-2.5 0-2.4 2.5-6 5.5-6z'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/componentes.css">
+  <link rel="stylesheet" href="../css/animaciones.css">
+  <link rel="stylesheet" href="../css/pantallas.css">
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
 
   <header class="encabezado">
     <div class="encabezado__interior">
-      <a class="encabezado__marca" href="../index.html">
-        <span class="encabezado__huella">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M4.5 3c1 0 1.8.8 2.2 1.9l.3 1A6.9 6.9 0 0 1 12 4.6c1.9 0 3.6.7 4.9 1.8l.4-1.1C17.7 3.8 18.5 3 19.5 3c.8 0 1.5.7 1.5 1.6 0 .5-.2 1-.5 1.5l-1.2 1.6c.5 1 .7 2 .7 3.2v5.6c0 2-1.6 3.5-3.6 3.5H7.6C5.6 20 4 18.5 4 16.5v-5.6c0-1.1.3-2.2.7-3.2L3.5 6.1A2.6 2.6 0 0 1 3 4.6C3 3.7 3.7 3 4.5 3Zm4.7 7.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm5.6 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4ZM12 15.2c-1 0-1.8.4-2.2 1h4.4c-.4-.6-1.2-1-2.2-1Z"/>
-          </svg>
-        </span>
+      <a class="encabezado__marca" href="inicio.html">
+        <span class="encabezado__huella" data-ilustracion="huella"></span>
         Dr. Woof
       </a>
       <nav class="encabezado__nav" aria-label="Principal">
-        <a class="encabezado__enlace" href="../index.html">Inicio</a>
+        <a class="encabezado__enlace" href="inicio.html">Asistente IA</a>
         <a class="encabezado__enlace" href="perfil.html">Mis mascotas</a>
         <a class="encabezado__enlace" href="historial.html" aria-current="page">Historial</a>
-        <a class="encabezado__enlace" href="registro.html" data-enlace-sesion>Entrar</a>
       </nav>
+      <div class="encabezado__acciones">
+        <button class="encabezado__cuenta" type="button" data-cuenta aria-label="Cuenta">?</button>
+        <div class="menu-cuenta" id="menu-cuenta" data-menu-cuenta hidden>
+          <p class="menu-cuenta__nombre" data-cuenta-nombre></p>
+          <button class="boton boton--secundario boton--ancho" type="button" data-cerrar-sesion>Cerrar sesión</button>
+        </div>
+        <a class="boton boton--ia" href="sintomas.html"><span aria-hidden="true">✦</span> Consultar a la IA</a>
+      </div>
     </div>
   </header>
 
-  <main id="contenido" class="contenedor">
+  <!-- ====================================================================
+       6 · HISTORIAL DE CONSULTAS (EDT 1.5.2.5)
+       Cartilla por mascota en linea de tiempo. El filtro aplica a la franja
+       de 30 dias, al patron y a la linea de tiempo a la vez.
+       ==================================================================== -->
+  <main id="contenido" class="contenedor contenedor--amplio">
 
-    <h1>Historial de consultas</h1>
+    <p class="cinta-demo" id="cinta-demo" hidden>
+      Modo demostración: sin sesión iniciada se muestran consultas de ejemplo.
+    </p>
 
     <div class="cinta-error" id="error-servidor" hidden role="alert">
       <span id="error-servidor-texto"></span>
     </div>
 
-    <!-- Filtro por mascota. "Todas" usa GET /api/consultas sin parametro,
-         que el contrato 6.7.2 define como opcional. -->
-    <div class="campo" style="max-width: 20rem; margin-bottom: var(--e5)">
-      <label class="campo__etiqueta" for="filtro">Mostrar</label>
-      <select class="campo__control" id="filtro">
-        <option value="">Todas las mascotas</option>
-      </select>
-    </div>
+    <div class="columnas historial" style="--gap: var(--e7)">
 
-    <section aria-labelledby="titulo-lista">
-      <h2 id="titulo-lista" class="solo-lectores">Consultas</h2>
-      <div class="pila" id="lista" aria-live="polite">
-        <div class="estado"><p class="estado__titulo">Cargando…</p></div>
+      <!-- Columna izquierda -->
+      <aside class="historial__lado" style="--min: 21.25rem; --crece: 0">
+        <h1 class="historial__titulo">La historia de <span class="hl">su salud</span>.</h1>
+        <p class="texto-suave">
+          Cada orientación queda guardada con los síntomas, el nivel sugerido y la
+          justificación de la IA, para dar seguimiento a lo que se repite.
+        </p>
+        <div class="fila" style="--gap: var(--e2)" role="group" aria-label="Filtrar por mascota" id="filtros">
+          <button class="chip" type="button" data-valor="" aria-pressed="true">Todas</button>
+        </div>
+
+        <div class="historial__escena escena" aria-hidden="true">
+          <div class="mancha mancha--durazno morph historial__perro">
+            <div class="ilustracion sway" data-ilustracion="perro"></div>
+          </div>
+          <div class="mancha mancha--menta morph historial__gato">
+            <div class="ilustracion fl" data-ilustracion="gato"></div>
+          </div>
+        </div>
+
+        <div class="bloque bloque--menta historial__invitacion">
+          <span class="avatar-ia" data-ilustracion="huella" aria-hidden="true"></span>
+          <p>
+            ¿Notas algo nuevo o que se repite?<br>
+            <a href="sintomas.html">Consultar a Dr. Woof</a>
+          </p>
+        </div>
+      </aside>
+
+      <!-- Columna derecha -->
+      <div class="historial__principal" style="--min: 35rem; --crece: 2">
+
+        <!-- Patron detectado: solo aparece si existe -->
+        <section class="bloque bloque--moderado historial__patron" id="patron" hidden aria-labelledby="patron-texto">
+          <span class="tarjeta-aviso__icono pulso--ambar" style="--fondo-icono: var(--moderado-borde)" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+          </span>
+          <div class="historial__patron-texto">
+            <span class="sobretitulo sobretitulo--moderado">Patrón detectado</span>
+            <h2 class="tarjeta-aviso__titulo" id="patron-texto"></h2>
+            <p class="texto-sm" style="color: var(--moderado)">Un síntoma que se repite merece revisión, aunque cada vez haya sido leve.</p>
+          </div>
+          <button class="boton boton--oscuro" type="button" id="generar-ficha">Generar ficha</button>
+        </section>
+
+        <!-- Ultimos 30 dias -->
+        <section class="tarjeta tarjeta--compacta" aria-labelledby="titulo-franja">
+          <div class="fila fila--separada">
+            <h2 class="historial__subtitulo" id="titulo-franja">Últimos 30 días</h2>
+            <p class="leyenda" aria-hidden="true">
+              <span class="leyenda__leve">Leve</span>
+              <span class="leyenda__moderado">Moderado</span>
+              <span class="leyenda__urgente">Urgente</span>
+            </p>
+          </div>
+          <div class="franja historial__franja" id="franja" role="list" aria-label="Consultas por día en los últimos 30 días"></div>
+        </section>
+
+        <!-- Linea de tiempo -->
+        <section aria-labelledby="titulo-linea">
+          <h2 class="solo-lectores" id="titulo-linea">Consultas</h2>
+          <div id="linea" aria-live="polite">
+            <div class="estado"><p class="estado__titulo">Cargando…</p></div>
+          </div>
+        </section>
       </div>
-    </section>
-
+    </div>
   </main>
 
+  <footer class="pie">
+    <div class="pie__interior">
+      <p class="pie__marca">Dr. Woof</p>
+      <p class="aviso">
+        <svg class="aviso__icono" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a1.1 1.1 0 1 1 0 2.2A1.1 1.1 0 0 1 10 5Zm1 10H9V9h2v6Z"/>
+        </svg>
+        Dr. Woof ofrece orientación informativa y no sustituye el diagnóstico de un médico veterinario.
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="../js/ilustraciones.js"></script>
   <script type="module" src="../js/historial.js"></script>
 </body>
 </html>

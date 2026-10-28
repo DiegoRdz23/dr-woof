@@ -28,3 +28,27 @@ test('no marca como forzada una urgencia que el modelo ya clasificó así', () =
   assert.equal(resultado.urgencia, 'urgente');
   assert.equal(resultado.urgenciaForzada, false);
 });
+
+test('una señal de alarma marcada eleva a urgente aunque el texto no la mencione', () => {
+  const resultado = aplicarSeguridadClinica(
+    'Está decaído y no quiere comer desde la mañana.',
+    { urgencia: 'leve', orientacion: 'Vigila.', factores: [{ nombre: 'Come poco', efecto: 'eleva' }] },
+    ['conv']
+  );
+
+  assert.equal(resultado.urgencia, 'urgente');
+  assert.equal(resultado.urgenciaForzada, true);
+  assert.match(resultado.orientacion, /^Acude a un médico veterinario de inmediato\./);
+  assert.deepEqual(resultado.factores[0], {
+    nombre: 'Señal de alarma marcada: convulsiones o desmayo',
+    efecto: 'eleva',
+  });
+  assert.equal(resultado.factores.length, 2);
+});
+
+test('sin señales marcadas ni críticas no toca el nivel', () => {
+  const respuesta = { urgencia: 'leve', orientacion: 'Vigila.', factores: [] };
+  const resultado = aplicarSeguridadClinica('Se rasca un poco detrás de la oreja.', respuesta, []);
+  assert.equal(resultado.urgencia, 'leve');
+  assert.equal(resultado.urgenciaForzada, false);
+});

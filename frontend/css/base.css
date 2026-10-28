@@ -51,23 +51,23 @@ body {
 }
 
 /* --- Titulos -------------------------------------------------------------
-   El serif se reserva para titulos y veredictos. Hace que el resultado se
-   lea como una anotacion clinica y no como un anuncio. */
+   Bricolage Grotesque en peso 800 y apretada. Los tamanos grandes de
+   portada y pantalla los ponen las clases .titulo-* de componentes.css. */
 
 h1,
 h2,
 h3 {
   margin: 0 0 var(--e3);
   font-family: var(--fuente-titulo);
-  font-weight: var(--peso-fuerte);
-  line-height: var(--interlinea-apretada);
-  letter-spacing: -0.01em;
+  font-weight: var(--peso-titulo);
+  line-height: var(--interlinea-titulo);
+  letter-spacing: var(--espaciado-titulo);
   text-wrap: balance; /* evita que quede una palabra sola en la ultima linea */
 }
 
 h1 { font-size: var(--txt-xl); }
 h2 { font-size: var(--txt-lg); }
-h3 { font-size: var(--txt-md); font-family: var(--fuente-texto); }
+h3 { font-size: var(--txt-md); }
 
 p {
   margin: 0 0 var(--e4);
@@ -119,7 +119,7 @@ img {
   width: 100%;
   max-width: var(--ancho-contenido);
   margin-inline: auto;
-  padding-inline: var(--e4);
+  padding-inline: var(--margen-lateral);
 }
 
 .contenedor--amplio {
@@ -155,6 +155,7 @@ main {
 }
 
 .texto-suave { color: var(--tinta-suave); }
+.texto-centro { text-align: center; }
 .texto-sm { font-size: var(--txt-sm); }
 .oculto { display: none !important; }
 

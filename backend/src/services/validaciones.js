@@ -1,4 +1,5 @@
 import { ErrorApi } from '../middleware/error.js';
+import { DURACIONES, ETAPAS, SENALES, ZONAS } from './catalogos.js';
 
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ESPECIES_VALIDAS = new Set(['perro', 'gato', 'otro']);
@@ -136,4 +137,58 @@ export function validarMascota({ nombre, especie, raza, edadMeses, antecedentes 
     edadMeses: validarEdadMeses(edadMeses),
     antecedentes: validarAntecedentes(antecedentes),
   };
+}
+
+/**
+ * Lista de ids de un catalogo cerrado. Opcional: ausente equivale a [].
+ * Se eliminan repetidos para que ["abdomen", "abdomen"] no cuente doble.
+ */
+function validarListaCerrada(valor, campo, catalogo) {
+  if (valor === undefined || valor === null) return [];
+
+  if (!Array.isArray(valor) || valor.some((id) => typeof id !== 'string')) {
+    throw new ErrorApi('DATOS_INVALIDOS', `El campo ${campo} debe ser una lista de textos.`);
+  }
+
+  const desconocido = valor.find((id) => !Object.hasOwn(catalogo, id));
+  if (desconocido !== undefined) {
+    throw new ErrorApi(
+      'DATOS_INVALIDOS',
+      `El campo ${campo} solo acepta: ${Object.keys(catalogo).join(', ')}.`
+    );
+  }
+
+  return [...new Set(valor)];
+}
+
+/** Un id de un catalogo cerrado, o null si no se envio. */
+function validarOpcionCerrada(valor, campo, catalogo) {
+  if (valor === undefined || valor === null || valor === '') return null;
+
+  if (typeof valor !== 'string' || !Object.hasOwn(catalogo, valor)) {
+    throw new ErrorApi(
+      'DATOS_INVALIDOS',
+      `El campo ${campo} debe ser uno de: ${Object.keys(catalogo).join(', ')}.`
+    );
+  }
+
+  return valor;
+}
+
+/**
+ * Lo que la pantalla de triaje agrega a la descripcion: zonas marcadas en
+ * el mapa, desde cuando y senales de alarma. Todo opcional: quien no sabe
+ * donde le duele puede dejar el mapa vacio.
+ */
+export function validarContextoTriaje({ zonas, duracion, senales } = {}) {
+  return {
+    zonas: validarListaCerrada(zonas, 'zonas', ZONAS),
+    duracion: validarOpcionCerrada(duracion, 'duracion', DURACIONES),
+    senales: validarListaCerrada(senales, 'senales', SENALES),
+  };
+}
+
+/** Etapa de vida de la consulta rapida. Opcional. */
+export function validarEtapa(etapa) {
+  return validarOpcionCerrada(etapa, 'etapa', ETAPAS);
 }

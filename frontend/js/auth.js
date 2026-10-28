@@ -24,6 +24,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.0.0/firebas
 import {
   getAuth,
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
   signOut,
   onAuthStateChanged,
 } from 'https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js';
@@ -99,6 +100,31 @@ export async function iniciarSesion(email, password) {
     return { uid: credencial.user.uid, email: credencial.user.email };
   } catch (error) {
     throw new ErrorSesion(error?.code);
+  }
+}
+
+/**
+ * Envia el correo de recuperacion de contrasena de Firebase.
+ *
+ * Si el correo no tiene cuenta, Firebase puede responder con error; aqui se
+ * trata igual que un exito. La pantalla siempre dice "si el correo tiene
+ * cuenta, te enviamos un enlace", para no revelar que correos estan
+ * registrados. Solo se avisa de errores que no dicen nada sobre la cuenta:
+ * formato invalido, red caida o demasiados intentos.
+ */
+export async function enviarRecuperacion(email) {
+  try {
+    await sendPasswordResetEmail(auth, email);
+  } catch (error) {
+    const codigo = error?.code;
+    if (
+      codigo === 'auth/invalid-email' ||
+      codigo === 'auth/network-request-failed' ||
+      codigo === 'auth/too-many-requests'
+    ) {
+      throw new ErrorSesion(codigo);
+    }
+    // Cualquier otro caso (incluido "usuario no encontrado") se calla.
   }
 }
 

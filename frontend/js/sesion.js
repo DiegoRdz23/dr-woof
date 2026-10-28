@@ -27,53 +27,82 @@ import { esperarSesion, cerrarSesion, usuarioActual } from './auth.js';
  */
 export async function prepararSesion() {
   const usuario = await esperarSesion();
-  pintarEstadoSesion(usuario);
+  pintarCuenta(usuario);
   return usuario;
 }
 
+/** Nombre corto para mostrar: el nombre, o el correo antes de la arroba. */
+export function nombreVisible(usuario) {
+  if (!usuario) return '';
+  return usuario.displayName || (usuario.email ?? '').split('@')[0];
+}
+
+/** Cierra la sesion, limpia lo simulado y vuelve a la portada. */
+async function salir() {
+  await cerrarSesion();
+  // Se limpia lo simulado para no mezclar datos de ejemplo con los reales
+  // en la siguiente sesion.
+  try {
+    sessionStorage.clear();
+  } catch {
+    // Modo privado del navegador: no es critico.
+  }
+  // Las pantallas de pages/ estan un nivel abajo de la portada.
+  const enSubcarpeta = window.location.pathname.includes('/pages/');
+  window.location.href = enSubcarpeta ? '../index.html' : 'index.html';
+}
+
 /**
- * Cambia el enlace "Entrar" del encabezado por el nombre de quien entro.
+ * Avatar de la cuenta en el encabezado de usuario registrado.
  *
- * No es adorno: sin esta senal, alguien puede recorrer toda la aplicacion
- * creyendo que tiene sesion mientras ve datos de ejemplo. Fue exactamente
- * asi como se escondio el bug que motivo este modulo.
+ * Muestra la inicial de quien entro y, al tocarlo, un menu con su nombre y
+ * "Cerrar sesion". Sin sesion (modo demostracion) dice "Entrar" y lleva al
+ * inicio de sesion, para que nadie crea que esta dentro cuando no.
  */
-function pintarEstadoSesion(usuario) {
-  const enlace = document.querySelector('[data-enlace-sesion]');
-  if (!enlace) return;
+function pintarCuenta(usuario) {
+  const boton = document.querySelector('[data-cuenta]');
+  const menu = document.querySelector('[data-menu-cuenta]');
+  if (!boton) return;
 
   if (!usuario) {
-    enlace.textContent = 'Entrar';
-    enlace.removeAttribute('data-sesion-iniciada');
+    boton.textContent = '?';
+    boton.setAttribute('aria-label', 'Sin sesión iniciada. Entrar');
+    boton.addEventListener('click', () => {
+      const enSubcarpeta = window.location.pathname.includes('/pages/');
+      window.location.href = enSubcarpeta ? 'registro.html' : 'pages/registro.html';
+    });
     return;
   }
 
-  // Se muestra la parte del correo antes de la arroba: es lo bastante
-  // identificable sin publicar el correo completo en pantalla.
-  const nombre = usuario.displayName || (usuario.email ?? '').split('@')[0];
+  const nombre = nombreVisible(usuario);
+  boton.textContent = nombre.charAt(0).toUpperCase() || '?';
+  boton.setAttribute('aria-label', `Cuenta de ${nombre}`);
+  if (!menu) return;
 
-  enlace.textContent = `Salir (${nombre})`;
-  enlace.setAttribute('data-sesion-iniciada', 'true');
-  enlace.href = '#';
+  boton.setAttribute('aria-expanded', 'false');
+  boton.setAttribute('aria-controls', menu.id);
+  menu.querySelector('[data-cuenta-nombre]').textContent = nombre;
 
-  enlace.addEventListener(
-    'click',
-    async (evento) => {
-      evento.preventDefault();
-      await cerrarSesion();
-      // Se limpia lo simulado para no mezclar datos de ejemplo con los reales
-      // en la siguiente sesion.
-      try {
-        sessionStorage.clear();
-      } catch {
-        // Modo privado del navegador: no es critico.
-      }
-      // Las pantallas de pages/ estan un nivel abajo del inicio.
-      const enSubcarpeta = window.location.pathname.includes('/pages/');
-      window.location.href = enSubcarpeta ? '../index.html' : 'index.html';
-    },
-    { once: true }
-  );
+  const alternar = (abrir) => {
+    menu.hidden = !abrir;
+    boton.setAttribute('aria-expanded', String(abrir));
+  };
+
+  boton.addEventListener('click', () => alternar(menu.hidden));
+  menu.querySelector('[data-cerrar-sesion]').addEventListener('click', salir);
+
+  // El menu se cierra con Escape o al hacer clic fuera, como cualquier menu.
+  document.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape' && !menu.hidden) {
+      alternar(false);
+      boton.focus();
+    }
+  });
+  document.addEventListener('click', (evento) => {
+    if (!menu.hidden && !menu.contains(evento.target) && evento.target !== boton) {
+      alternar(false);
+    }
+  });
 }
 
 /** true si hay sesion iniciada en este momento. */

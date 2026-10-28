@@ -1,0 +1,1172 @@
+/* ==========================================================================
+   Dr. Woof - Disposicion de cada pantalla
+   --------------------------------------------------------------------------
+   Lo que es propio de UNA pantalla y no se reutiliza: posiciones de las
+   ilustraciones, anchos de columna, acomodos especiales. Las piezas que se
+   repiten viven en componentes.css.
+
+   Medidas de referencia: escritorio de 1440px (seccion 9 de la
+   especificacion). Todo baja a una columna en celular.
+   ========================================================================== */
+
+/* ==========================================================================
+   0 · PAGINA PUBLICA
+   ========================================================================== */
+
+.portada {
+  padding-top: var(--e5);
+}
+
+.portada__columnas {
+  --gap: var(--e6);
+  --alinear: center;
+}
+
+.portada__texto {
+  display: grid;
+  gap: var(--e4);
+  justify-items: start;
+}
+
+.portada__subtitulo {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: clamp(1.25rem, 2.4vw, 1.875rem); /* 30px */
+  font-weight: var(--peso-negrita);
+  line-height: 1.2;
+  letter-spacing: var(--espaciado-titulo);
+  color: var(--tinta-suave);
+}
+
+.consulta-rapida {
+  display: grid;
+  gap: var(--e4);
+  width: 100%;
+  max-width: 35rem; /* 560px */
+  margin-top: var(--e3);
+  padding: var(--e5);
+}
+
+/* Chips un poco mas compactos para que especie y etapa quepan en una fila,
+   como en el diseno. La altura sigue siendo de 40px para el dedo. */
+.consulta-rapida .chip {
+  padding: 0 13px;
+  font-size: 0.8125rem;
+}
+
+.consulta-rapida__titulo {
+  margin: 0;
+  font-family: var(--fuente-texto);
+  font-size: var(--txt-base);
+  font-weight: var(--peso-negrita);
+  letter-spacing: 0;
+}
+
+.consulta-rapida__texto {
+  min-height: 6rem;
+  background: var(--superficie-hundida);
+  border-color: transparent;
+}
+
+/* Escena de la portada: posiciones en porcentaje para que se mantenga
+   igual a cualquier ancho. */
+.portada__escena {
+  aspect-ratio: 460 / 520;
+  max-width: 36rem;
+}
+
+.portada__perro {
+  top: 6%;
+  right: 0;
+  width: 78%;
+}
+
+.portada__perro > .ilustracion {
+  inset: auto 18% 0;
+}
+
+.portada__gato {
+  bottom: 4%;
+  left: 0;
+  width: 46%;
+}
+
+.portada__gato > .ilustracion {
+  inset: auto 16% 0;
+}
+
+.portada__leve {
+  --giro: -8deg;
+  top: 4%;
+  left: 6%;
+}
+
+.portada__moderado {
+  top: 0;
+  right: 2%;
+}
+
+.portada__urgente {
+  right: 6%;
+  bottom: 14%;
+}
+
+.portada__burbuja {
+  top: 26%;
+  left: 24%;
+}
+
+/* En celular la escena se queda, pero mas chica y sin la burbuja, que
+   tapaba al perro. */
+@media (max-width: 47.99rem) {
+  .portada__escena {
+    width: 100%;
+    max-width: 24rem;
+    margin-inline: auto;
+  }
+
+  .portada__burbuja {
+    display: none;
+  }
+}
+
+/* Banda de ejemplos */
+.banda .sobretitulo {
+  margin-bottom: var(--e3);
+}
+
+.banda__pista {
+  padding-inline: var(--margen-lateral);
+}
+
+/* Tres pasos */
+.pasos-portada {
+  margin: var(--e6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paso {
+  margin: 0;
+  padding: var(--e6);
+  border-radius: var(--radio-tarjeta);
+}
+
+.paso p {
+  margin: 0;
+  color: var(--tinta-suave);
+}
+
+/* Numero en contorno teal: se lee como decoracion grande sin pesar. */
+.paso__numero {
+  display: block;
+  margin-bottom: var(--e4);
+  font-family: var(--fuente-titulo);
+  font-size: 4rem;
+  font-weight: var(--peso-titulo);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--marca);
+}
+
+.paso__titulo {
+  margin: 0 0 var(--e2);
+  font-family: var(--fuente-titulo);
+  font-size: var(--txt-lg);
+}
+
+/* Dos formas de cuidar */
+.formas__entrada {
+  max-width: 24rem;
+  margin: 0;
+}
+
+.formas__tarjeta {
+  display: grid;
+  gap: var(--e4);
+  align-content: start;
+  justify-items: start;
+}
+
+.formas__cartilla {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.mini-cartilla {
+  width: 15rem;
+  padding: var(--e4);
+  background: var(--superficie);
+  border-radius: 20px;
+  color: var(--tinta);
+  box-shadow: var(--sombra-flotante);
+  rotate: 3deg;
+}
+
+.mini-cartilla__titulo {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-weight: var(--peso-titulo);
+}
+
+.mini-cartilla__filas {
+  margin: var(--e3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tarjeta--oscura .mini-cartilla__filas li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2);
+  margin: 0;
+  padding-block: 6px;
+  border-top: 1px solid var(--borde);
+  color: var(--tinta-suave);
+  font-size: var(--txt-xs);
+}
+
+@media (max-width: 47.99rem) {
+  .formas__cartilla {
+    grid-template-columns: 1fr;
+  }
+
+  .mini-cartilla-envoltura {
+    justify-self: center;
+  }
+}
+
+/* Cierre */
+.cierre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e6);
+  padding: clamp(var(--e6), 5vw, var(--e8));
+}
+
+.cierre__texto {
+  flex: 1 1 min(100%, 30rem);
+  display: grid;
+  gap: var(--e4);
+}
+
+.cierre__texto p {
+  margin: 0;
+  color: var(--tinta);
+}
+
+.cierre__mascotas {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--e2);
+  margin-bottom: calc(-1 * clamp(var(--e6), 5vw, var(--e8)));
+}
+
+.cierre__gato {
+  width: clamp(7rem, 12vw, 10rem);
+}
+
+.cierre__perro {
+  width: clamp(9rem, 15vw, 13rem);
+}
+
+/* ==========================================================================
+   1 · REGISTRO E INICIO DE SESION
+   ========================================================================== */
+
+/* Dos columnas a toda la altura, separadas por una linea vertical. */
+.acceso {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 100vh;
+}
+
+.acceso__lado {
+  flex: 1 1 min(100%, 34rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e5);
+  padding: clamp(var(--e5), 4vw, 3.5rem);
+  border-right: 1px solid var(--borde);
+}
+
+.acceso__escena {
+  height: 340px;
+  max-width: 30rem;
+}
+
+.acceso__perro {
+  top: 0;
+  left: 28%;
+  width: 58%;
+}
+
+.acceso__perro > .ilustracion {
+  inset: auto 18% 0;
+}
+
+.acceso__gato {
+  bottom: 8%;
+  left: 4%;
+  width: 38%;
+}
+
+.acceso__gato > .ilustracion {
+  inset: auto 16% 0;
+}
+
+.acceso__burbuja {
+  top: 0;
+  left: 2%;
+}
+
+.acceso__mensaje {
+  display: grid;
+  gap: var(--e4);
+  margin-top: auto;
+}
+
+.acceso__mensaje .titulo-seccion {
+  font-size: clamp(2.1rem, 4.4vw, 3.5rem);
+}
+
+.acceso__mensaje p {
+  margin: 0;
+}
+
+.acceso__formulario {
+  flex: 1 1 min(100%, 28rem);
+  display: grid;
+  place-items: center;
+  padding: clamp(var(--e5), 4vw, 3.5rem) var(--margen-lateral);
+}
+
+.acceso__caja {
+  display: grid;
+  gap: var(--e4);
+  width: 100%;
+  max-width: 26.25rem; /* 420px */
+}
+
+.acceso__titulo {
+  margin: 0;
+  font-size: 2.5rem;
+}
+
+.acceso__caja > .texto-suave {
+  margin: -0.5rem 0 0;
+}
+
+.acceso__campos {
+  display: grid;
+  gap: var(--e4);
+}
+
+/* "Olvidaste tu contrasena?" queda pegado al campo, alineado a la derecha. */
+.acceso__campos .campo__enlace {
+  min-height: auto;
+  padding: 0;
+  font-size: var(--txt-sm);
+}
+
+.acceso__rapida {
+  font-size: var(--txt-sm);
+  font-weight: var(--peso-fuerte);
+}
+
+/* En celular el formulario va primero: es a lo que se viene. La escena se
+   acorta y la linea vertical pasa a ser horizontal. */
+@media (max-width: 47.99rem) {
+  .acceso__lado {
+    order: 2;
+    border-right: 0;
+    border-top: 1px solid var(--borde);
+  }
+
+  .acceso__escena {
+    height: 240px;
+  }
+}
+
+/* ==========================================================================
+   2 · INICIO CON ASISTENTE DE IA
+   ========================================================================== */
+
+.inicio {
+  position: relative;
+  overflow: hidden; /* las mascotas se asoman por los lados sin desbordar */
+  padding: var(--e6) var(--margen-lateral) var(--e4);
+}
+
+.inicio__fondo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Tres anillos concentricos centrados detras del titulo. */
+.inicio__anillo {
+  position: absolute;
+  top: 230px;
+  left: 50%;
+  aspect-ratio: 1;
+  border-radius: var(--radio-pastilla);
+  translate: -50% -50%;
+}
+
+.inicio__anillo--1 { width: 760px; border: 1px solid var(--marca-borde); opacity: 0.6; }
+.inicio__anillo--2 { width: 560px; border: 1.5px dashed var(--menta); }
+.inicio__anillo--3 { width: 380px; border: 1px solid var(--menta); }
+
+/* "gira" usa transform; el centrado va con translate, asi no chocan. */
+
+.inicio__perro {
+  position: absolute;
+  top: 280px;
+  left: -70px;
+  width: 260px;
+}
+
+.inicio__perro > .ilustracion {
+  inset: auto 22% 12% 34%;
+}
+
+.inicio__gato {
+  position: absolute;
+  top: 240px;
+  right: -60px;
+  width: 240px;
+}
+
+.inicio__gato > .ilustracion {
+  inset: auto 34% 16% 18%;
+}
+
+.inicio__centro {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--e4);
+  max-width: 51.25rem; /* 820px */
+  margin-inline: auto;
+  text-align: center;
+}
+
+.inicio__centro .entradilla {
+  margin-inline: auto;
+}
+
+/* Caja del asistente */
+.asistente {
+  display: grid;
+  gap: var(--e4);
+  width: 100%;
+  margin-top: var(--e3);
+  padding: var(--e5);
+  text-align: left;
+}
+
+.asistente__arriba {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e3);
+}
+
+.asistente__mascotas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+}
+
+/* Opcion del selector de mascotas: avatar, nombre y especie. */
+.asistente__mascota {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: var(--toque-minimo);
+  padding: 6px 14px 6px 6px;
+  background: var(--superficie);
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio-campo);
+  color: var(--tinta);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.asistente__mascota span span {
+  display: block;
+  font-size: var(--txt-xs);
+  color: var(--tinta-suave);
+}
+
+.asistente__mascota strong {
+  font-size: var(--txt-sm);
+}
+
+.asistente__mascota[aria-pressed='true'] {
+  background: var(--marca-tenue);
+  border: 2px solid var(--marca);
+}
+
+.asistente__texto {
+  min-height: 5.5rem;
+}
+
+.asistente__abajo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e3);
+  margin-top: var(--e3);
+}
+
+.asistente__vacio {
+  display: grid;
+  justify-items: center;
+  gap: var(--e3);
+  padding: var(--e4) 0;
+  text-align: center;
+}
+
+.asistente__vacio p {
+  margin: 0;
+}
+
+.inicio__subtitulo {
+  margin: 0;
+  font-size: clamp(1.6rem, 3vw, 2rem);
+}
+
+.inicio__ultimas {
+  margin-top: var(--e4);
+}
+
+.orientacion {
+  display: grid;
+  gap: var(--e2);
+  min-height: 9.5rem;
+  align-content: start;
+}
+
+.orientacion .tarjeta__titulo,
+.orientacion .tarjeta__meta {
+  margin: 0;
+}
+
+.inicio__ultimas .tarjeta--agregar {
+  min-height: 9.5rem;
+}
+
+/* En celular las mascotas laterales se ocultan (seccion 13) y los anillos
+   se achican para no tapar el texto. */
+@media (max-width: 47.99rem) {
+  .inicio__perro,
+  .inicio__gato {
+    display: none;
+  }
+
+  .inicio__anillo--1 { width: 420px; }
+  .inicio__anillo--2 { width: 320px; }
+  .inicio__anillo--3 { width: 220px; }
+
+  .asistente__abajo .boton--principal {
+    flex: 1;
+  }
+}
+
+/* ==========================================================================
+   3 · PERFIL DE LA MASCOTA
+   ========================================================================== */
+
+.perfil__pestanas {
+  --gap: var(--e2);
+  margin-bottom: var(--e6);
+}
+
+/* Boton "agregar": punteado para leerse como hueco por llenar. */
+.perfil__agregar {
+  width: var(--alto-chip);
+  padding: 0;
+  border-style: dashed;
+  color: var(--marca);
+}
+
+.perfil {
+  --alinear: start;
+}
+
+.perfil__identidad {
+  display: grid;
+  gap: var(--e4);
+  justify-items: start;
+  max-width: 28.75rem; /* 460px */
+}
+
+/* Avatar de 300px: anillo exterior --acento, anillo punteado que gira y
+   circulo interior con el fondo de la especie. */
+.avatar-perfil {
+  --fondo-especie: var(--durazno);
+
+  position: relative;
+  width: min(300px, 80vw);
+  aspect-ratio: 1;
+  border: 2px solid var(--acento);
+  border-radius: var(--radio-pastilla);
+}
+
+.avatar-perfil[data-especie='gato'] { --fondo-especie: var(--menta); }
+.avatar-perfil[data-especie='otro'] { --fondo-especie: var(--lila-suave); }
+
+.avatar-perfil__anillo {
+  position: absolute;
+  inset: 12px;
+  border: 2px dashed var(--marca);
+  border-radius: var(--radio-pastilla);
+}
+
+.avatar-perfil__circulo {
+  position: absolute;
+  inset: 26px;
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+  background: var(--fondo-especie);
+  border-radius: var(--radio-pastilla);
+  transition: background var(--transicion);
+}
+
+.avatar-perfil__dibujo {
+  width: 72%;
+}
+
+/* "Otro" no tiene dibujo propio: va la huella teal de 90px al centro. */
+.avatar-perfil[data-especie='otro'] .avatar-perfil__circulo {
+  place-items: center;
+}
+
+.avatar-perfil[data-especie='otro'] .avatar-perfil__dibujo {
+  width: 90px;
+  color: var(--marca);
+}
+
+.perfil__nombre {
+  margin: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2.5rem, 5vw, 3.5rem); /* 56px */
+  font-weight: var(--peso-titulo);
+  line-height: 1;
+  letter-spacing: var(--espaciado-titulo);
+}
+
+.perfil__nota {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e3);
+  padding: var(--e5);
+  border-radius: var(--radio-tarjeta);
+}
+
+.perfil__nota p {
+  margin: 0;
+}
+
+.perfil__formulario {
+  display: grid;
+  gap: var(--e5);
+}
+
+.perfil__titulo {
+  margin: 0;
+  font-size: var(--txt-xl);
+}
+
+/* Nombre, especie y raza en una fila; edad debajo. Baja sola a menos
+   columnas cuando no caben. */
+.perfil__rejilla {
+  display: grid;
+  gap: var(--e4) var(--e5);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+}
+
+.perfil__ayudas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perfil__ayudas li {
+  display: grid;
+  gap: var(--e1);
+  margin: 0;
+  padding: var(--e4);
+  border-radius: 20px;
+  font-size: var(--txt-sm);
+}
+
+.perfil__ayudas span {
+  color: var(--tinta-suave);
+}
+
+.perfil__acciones {
+  justify-content: flex-end;
+}
+
+@media (max-width: 47.99rem) {
+  .perfil__identidad {
+    justify-items: center;
+    max-width: none;
+    text-align: center;
+  }
+
+  .perfil__acciones .boton {
+    flex: 1;
+  }
+}
+
+/* ==========================================================================
+   4 · TRIAJE VISUAL DE SINTOMAS
+   ========================================================================== */
+
+.triaje {
+  --alinear: start;
+}
+
+.triaje__principal,
+.triaje__lateral {
+  display: grid;
+  /* minmax(0, 1fr): sin esto la columna toma el ancho minimo de su
+     contenido (el campo de la barra de mensaje) y en celular se sale de la
+     pantalla. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e5);
+}
+
+.triaje__lateral {
+  gap: var(--e4);
+}
+
+/* Mapa del cuerpo: texto a la izquierda, perro a la derecha. */
+.triaje__mapa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e5);
+}
+
+.triaje__mapa-texto {
+  flex: 1 1 16rem;
+  display: grid;
+  gap: var(--e3);
+}
+
+.triaje__mapa-texto p {
+  margin: 0;
+}
+
+.triaje__titulo {
+  margin: 0;
+  font-size: var(--txt-xl);
+  line-height: 1.05;
+}
+
+.triaje__mapa .mapa {
+  flex: 1.3 1 18rem;
+}
+
+/* Conversacion */
+.triaje__chat {
+  display: grid;
+  gap: var(--e4);
+}
+
+.triaje__chat-encabezado {
+  padding-bottom: var(--e4);
+  border-bottom: 1px solid var(--borde);
+}
+
+.triaje__chat .chat {
+  min-height: 8rem;
+}
+
+/* Ficha de la mascota */
+.triaje__ficha {
+  display: grid;
+  justify-items: center;
+  gap: var(--e2);
+  text-align: center;
+}
+
+.triaje__ficha-avatar {
+  --fondo-especie: var(--durazno);
+
+  display: grid;
+  place-items: end center;
+  width: 130px;
+  height: 130px;
+  overflow: hidden;
+  background: var(--fondo-especie);
+  border-radius: var(--radio-pastilla);
+}
+
+.triaje__ficha-avatar[data-especie='gato'] { --fondo-especie: var(--menta); }
+.triaje__ficha-avatar[data-especie='otro'] { --fondo-especie: var(--lila-suave); place-items: center; }
+
+.triaje__ficha-avatar .ilustracion {
+  width: 76%;
+}
+
+.triaje__ficha-avatar[data-especie='otro'] .ilustracion {
+  width: 50px;
+  color: var(--marca);
+}
+
+.triaje__ficha-nombre {
+  margin: var(--e2) 0 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--txt-lg);
+  font-weight: var(--peso-titulo);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.triaje__ficha .nota {
+  font-size: var(--txt-sm);
+}
+
+.triaje__ficha-mascotas,
+.triaje__ficha-rapida .fila {
+  justify-content: center;
+}
+
+.triaje__ficha-rapida {
+  display: grid;
+  gap: var(--e2);
+  margin-top: var(--e2);
+}
+
+.triaje__medidor-nota {
+  margin-top: var(--e3);
+}
+
+/* Senales de alarma */
+.triaje__emergencia {
+  display: grid;
+  gap: var(--e4);
+  padding: var(--e5);
+  border-radius: var(--radio-tarjeta);
+}
+
+.triaje__emergencia-titulo {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--urgente);
+}
+
+/* ==========================================================================
+   5 · RESULTADO Y ORIENTACION
+   ========================================================================== */
+
+.resultado__cabeza {
+  --alinear: end;
+}
+
+.resultado__veredicto {
+  display: grid;
+  gap: var(--e3);
+  justify-items: start;
+}
+
+.resultado__veredicto .firma-ia {
+  margin: 0 0 var(--e3);
+  color: var(--tinta-suave);
+}
+
+.resultado__veredicto .sobretitulo {
+  margin: 0;
+}
+
+.resultado__veredicto .nivel__mensaje {
+  margin: var(--e3) 0 0;
+}
+
+.resultado__forzado {
+  margin: 0;
+  max-width: 46ch;
+  font-size: var(--txt-sm);
+  font-weight: var(--peso-fuerte);
+  color: var(--urgente);
+}
+
+.resultado__lado {
+  display: grid;
+  gap: var(--e3);
+}
+
+.resultado__escena {
+  height: 260px;
+}
+
+.resultado__mancha {
+  top: 0;
+  left: 50%;
+  width: 250px;
+  translate: -50% 0;
+}
+
+.resultado__mancha > .ilustracion {
+  inset: auto 20% 0;
+}
+
+/* Sin dibujo propio para "Otro": la huella teal al centro de la mancha. */
+.resultado__mancha > .ilustracion[data-especie='otro'] {
+  inset: 30%;
+  color: var(--marca);
+}
+
+.resultado__listo {
+  top: 8%;
+  right: 0;
+}
+
+.resultado__botones {
+  margin-top: var(--e2);
+}
+
+.resultado__tarjetas > .tarjeta {
+  display: grid;
+  gap: var(--e4);
+  align-content: start;
+}
+
+.resultado__justificacion {
+  margin: 0;
+}
+
+.resultado__factores {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resultado__factores .factor {
+  margin: 0 0 var(--e3);
+}
+
+.resultado__dato {
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: var(--txt-xs);
+}
+
+.resultado__dato--zona { background: var(--durazno-chip); border-color: var(--zona-cabeza-borde); }
+.resultado__dato--duracion { background: var(--marca-tenue); border-color: var(--marca-borde); color: var(--marca); }
+.resultado__dato--senal { background: var(--urgente-tenue); border-color: var(--urgente-casilla); color: var(--urgente); }
+
+.resultado__cita {
+  margin: 0;
+  color: var(--tinta-suave);
+  font-size: var(--txt-sm);
+}
+
+.resultado__ficha-texto {
+  display: grid;
+  gap: var(--e4);
+  justify-items: start;
+}
+
+.resultado__ficha-texto p {
+  margin: 0;
+}
+
+.resultado__ficha-titulo {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.resultado__ficha-tarjeta {
+  display: flex;
+  justify-content: center;
+}
+
+.resultado__ficha-tarjeta .ficha-vet {
+  width: 100%;
+  max-width: 26rem;
+}
+
+.ficha-vet__nombre {
+  margin: 0;
+  font-weight: var(--peso-negrita);
+}
+
+.ficha-vet__qr {
+  margin: 0;
+}
+
+.resultado__pie {
+  margin-top: var(--e6);
+}
+
+.resultado__pie p {
+  margin: 0;
+}
+
+/* --- Impresion ------------------------------------------------------------
+   "Descargar PDF" imprime la pagina. Se quita lo que no sirve en papel y se
+   endereza la ficha: girada se ve bien en pantalla, impresa parece un error. */
+@media print {
+  .encabezado,
+  .saltar,
+  .resultado__botones,
+  .resultado__escena,
+  .resultado__ficha-texto .fila,
+  .cinta-demo {
+    display: none !important;
+  }
+
+  .ficha-vet {
+    rotate: none;
+    box-shadow: none;
+    border: 1px solid var(--borde-fuerte);
+  }
+
+  .bloque,
+  .tarjeta {
+    break-inside: avoid;
+  }
+}
+
+/* ==========================================================================
+   6 · HISTORIAL DE CONSULTAS
+   ========================================================================== */
+
+.historial {
+  --alinear: start;
+}
+
+.historial__lado {
+  display: grid;
+  gap: var(--e4);
+  max-width: 27.5rem; /* 440px */
+}
+
+.historial__lado > p {
+  margin: 0;
+}
+
+.historial__titulo {
+  margin: 0;
+  font-size: clamp(2.75rem, 4.4vw, 3.625rem); /* 58px */
+  line-height: 1;
+}
+
+.historial__escena {
+  height: 240px;
+}
+
+.historial__perro {
+  top: 0;
+  left: 34%;
+  width: 52%;
+}
+
+.historial__perro > .ilustracion {
+  inset: auto 18% 0;
+}
+
+.historial__gato {
+  bottom: 4%;
+  left: 0;
+  width: 42%;
+}
+
+.historial__gato > .ilustracion {
+  inset: auto 16% 0;
+}
+
+.historial__invitacion {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  padding: var(--e4) var(--e5);
+  border-radius: var(--radio-tarjeta);
+}
+
+.historial__invitacion p {
+  margin: 0;
+  font-size: var(--txt-sm);
+}
+
+.historial__invitacion a {
+  font-weight: var(--peso-negrita);
+}
+
+.historial__principal {
+  display: grid;
+  gap: var(--e4);
+}
+
+.historial__patron {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e4);
+  padding: var(--e5);
+  border-radius: var(--radio-tarjeta);
+}
+
+.historial__patron-texto {
+  flex: 1 1 16rem;
+}
+
+.historial__patron-texto p {
+  margin: 0;
+}
+
+.historial__subtitulo {
+  margin: 0;
+  font-family: var(--fuente-texto);
+  font-size: var(--txt-base);
+  font-weight: var(--peso-negrita);
+  letter-spacing: 0;
+}
+
+.historial__franja {
+  margin-top: var(--e3);
+}
+
+.historial__mes {
+  margin-top: var(--e3);
+}
+
+.historial__mes-titulo {
+  margin: var(--e3) 0 var(--e2) calc(60px + var(--e3) * 2 + 18px);
+}
+
+@media (max-width: 30rem) {
+  .historial__mes-titulo {
+    margin-left: 0;
+  }
+}
+
+/* --- Impresion: "Generar ficha" -------------------------------------------
+   Queda el patron, la franja y la linea de tiempo de esa mascota. */
+@media print {
+  .historial__lado,
+  .historial__patron .boton,
+  .cinta-demo,
+  .pie {
+    display: none !important;
+  }
+
+  .linea-tiempo__fila {
+    break-inside: avoid;
+  }
+}

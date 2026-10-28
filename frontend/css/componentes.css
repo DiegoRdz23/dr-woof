@@ -3,222 +3,315 @@
    --------------------------------------------------------------------------
    Piezas reutilizables. Todo color y medida sale de tokens.css: aqui no se
    escribe un solo hexadecimal.
+
+   El orden sigue la seccion 6 de la especificacion de interfaz
+   (docs/interfaz/DrWoof-Interfaz.md). Las animaciones viven aparte, en
+   animaciones.css.
+
+   Estados de seleccion: chips, zonas, senales de alarma, especie y filtros
+   se marcan con aria-pressed="true". El estilo cuelga de ese atributo y no
+   de una clase, asi el lector de pantalla y la vista nunca se contradicen.
    ========================================================================== */
 
 /* ==========================================================================
-   HERO
-   --------------------------------------------------------------------------
-   Campo oscuro donde la persona describe lo que ve. Es lo primero de la
-   pantalla de inicio y contiene el campo de sintomas: no un boton que lleve
-   a el. Quien llega aqui con una mascota enferma no quiere navegar.
+   DISPOSICION
    ========================================================================== */
 
-.hero__interior {
-  max-width: var(--ancho-amplio);
-  margin-inline: auto;
-  padding: var(--e6) var(--e4) 0;
+.seccion {
+  margin-top: var(--e9);
 }
 
-.hero__titulo {
-  margin: 0 0 var(--e3);
-  font-family: var(--fuente-titulo);
-  font-size: clamp(2.1rem, 5.5vw, 3.4rem);
-  font-weight: var(--peso-fuerte);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+.seccion--cerca {
+  margin-top: var(--e7);
 }
 
-.hero__entrada {
+/* Dos columnas que bajan a una sola cuando ya no caben. Cada columna
+   declara su ancho minimo con --min (seccion 13 de la especificacion). */
+.columnas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap, var(--e5));
+  align-items: var(--alinear, stretch);
+}
+
+.columnas > * {
+  flex: var(--crece, 1) 1 min(100%, var(--min, 20rem));
+  min-width: 0;
+}
+
+/* --gap se reinicia en los hijos: es una variable CSS y se hereda, asi que
+   sin esto una .fila dentro de unas .columnas tomaria su separacion. */
+.columnas > *,
+.rejilla-auto > *,
+.fila > * {
+  --gap: initial;
+}
+
+/* Rejilla que reduce columnas sola. */
+.rejilla-auto {
+  display: grid;
+  gap: var(--gap, var(--e4));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 16rem)), 1fr));
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: var(--gap, var(--e3));
+  flex-wrap: wrap;
+}
+
+.fila--separada {
+  justify-content: space-between;
+}
+
+/* ==========================================================================
+   TITULOS Y TEXTO
+   ========================================================================== */
+
+.titulo-portada,
+.titulo-pantalla,
+.titulo-seccion {
   margin: 0;
-  max-width: 46ch;
+  font-family: var(--fuente-titulo);
+  font-weight: var(--peso-titulo);
+  letter-spacing: var(--espaciado-titulo);
+  color: var(--tinta);
+}
+
+.titulo-portada {
+  font-size: var(--txt-portada);
+  line-height: 0.98;
+}
+
+.titulo-pantalla {
+  font-size: var(--txt-pantalla);
+  line-height: var(--interlinea-apretada);
+}
+
+.titulo-seccion {
+  font-size: var(--txt-seccion);
+  line-height: var(--interlinea-apretada);
+}
+
+.titulo-tarjeta {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--txt-lg);
+  font-weight: var(--peso-titulo);
+  line-height: var(--interlinea-titulo);
+  letter-spacing: var(--espaciado-titulo);
+}
+
+.entradilla {
+  margin: 0;
+  max-width: 52ch;
   color: var(--tinta-suave);
   font-size: var(--txt-md);
 }
 
-/* Tarjeta de captura: es el elemento con el que la persona interactua
-   primero, asi que se eleva del papel. */
-.hero__consulta {
-  margin-top: var(--e5);
-  padding: var(--e5);
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio-tarjeta);
-  box-shadow: var(--sombra-elevada);
+/* Palabra resaltada: en teal con una franja menta bajo su mitad inferior.
+   Va en casi todos los titulos para anclar la idea principal. */
+.hl {
+  padding: 0 4px;
+  background: linear-gradient(transparent 56%, var(--resaltado) 56%);
+  color: var(--marca);
+  /* Si la palabra se parte en dos lineas, cada pedazo lleva su franja. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
-.hero__pie {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--e2);
-  margin-top: var(--e4);
+/* Sobretitulo: rotulo chico en mayusculas sobre un titulo o bloque. */
+.sobretitulo {
+  display: block;
+  margin: 0 0 var(--e2);
+  font-size: var(--txt-xs);
+  font-weight: var(--peso-negrita);
+  letter-spacing: var(--espaciado-sobretitulo);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--tono-sobretitulo, var(--tinta-suave));
+}
+
+.sobretitulo--marca { --tono-sobretitulo: var(--marca); }
+.sobretitulo--cafe { --tono-sobretitulo: var(--cafe); }
+.sobretitulo--moderado { --tono-sobretitulo: var(--moderado); }
+.sobretitulo--urgente { --tono-sobretitulo: var(--urgente); }
+.sobretitulo--acento { --tono-sobretitulo: var(--acento); }
+
+.nota {
+  margin: 0;
+  font-size: var(--txt-xs);
+  line-height: 1.5;
   color: var(--tinta-suave);
-  font-size: var(--txt-sm);
 }
 
 /* ==========================================================================
    ENCABEZADO
+   --------------------------------------------------------------------------
+   Dos variantes con la misma estructura: visitante (pantalla 0) y usuario
+   registrado (pantallas 2 a 6). Cambian los enlaces y las acciones.
    ========================================================================== */
 
 .encabezado {
-  background: var(--superficie);
-  border-bottom: 1px solid var(--borde);
-}
-
-/* Sin borde inferior cuando el encabezado se apoya sobre el papel calido:
-   la linea partia la pagina en dos sin necesidad. */
-.encabezado--sobre-hero {
-  background: transparent;
-  border-bottom-color: transparent;
+  background: var(--fondo);
 }
 
 .encabezado__interior {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--e4);
+  gap: var(--e3) var(--e6);
   flex-wrap: wrap;
   max-width: var(--ancho-amplio);
   margin-inline: auto;
-  padding: var(--e3) var(--e4);
+  padding: var(--e4) var(--margen-lateral);
 }
 
 .encabezado__marca {
   display: inline-flex;
   align-items: center;
-  gap: var(--e2);
+  gap: var(--e3);
   font-family: var(--fuente-titulo);
   font-size: var(--txt-lg);
-  font-weight: var(--peso-fuerte);
-  color: var(--marca);
+  font-weight: var(--peso-titulo);
+  letter-spacing: var(--espaciado-titulo);
+  color: var(--tinta);
   text-decoration: none;
-  letter-spacing: -0.01em;
 }
 
-/* El icono va dentro de un circulo lleno: le da presencia de marca en vez
-   de parecer un adorno junto al texto. */
+.encabezado__marca:hover {
+  color: var(--tinta);
+}
+
+/* Logotipo: cuadro oscuro de 40px con la huella en --acento. */
 .encabezado__huella {
   display: grid;
   place-items: center;
   flex: none;
-  width: 2.375rem;
-  height: 2.375rem;
-  background: var(--marca);
-  color: var(--superficie);
-  border-radius: var(--radio-pastilla);
+  width: 40px;
+  height: 40px;
+  background: var(--tinta);
+  color: var(--acento);
+  border-radius: var(--radio-chico);
 }
 
-/* ==========================================================================
-   AVATAR DE MASCOTA
-   --------------------------------------------------------------------------
-   La inicial del nombre en un circulo. Da identidad a cada mascota sin
-   pedirle al usuario que suba una foto, que es friccion que nadie quiere
-   cuando su perro esta enfermo.
-   ========================================================================== */
-
-.avatar {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 3.125rem;
-  height: 3.125rem;
-  background: var(--marca-tenue);
-  color: var(--marca);
-  border-radius: var(--radio-pastilla);
-  font-family: var(--fuente-titulo);
-  font-size: var(--txt-lg);
-  font-weight: var(--peso-fuerte);
-  line-height: 1;
-}
-
-.avatar--chico {
-  width: 1.625rem;
-  height: 1.625rem;
-  font-size: var(--txt-sm);
-}
-
-/* ==========================================================================
-   LINEA DE CONTEXTO
-   --------------------------------------------------------------------------
-   "Consultando por Leia · perro, 2 años". Es lo que hace que la interfaz se
-   sienta cercana: no habla de "tu mascota", habla de Leia.
-   ========================================================================== */
-
-.linea-contexto {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--e2);
-  padding: var(--e1) var(--e4) var(--e1) var(--e1);
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio-pastilla);
-  font-size: var(--txt-sm);
-  color: var(--tinta-suave);
-}
-
-.linea-contexto strong {
-  color: var(--tinta);
-}
-
-.encabezado__marca:hover {
-  color: var(--marca-viva);
+.encabezado__huella svg {
+  width: 20px;
+  height: 20px;
 }
 
 .encabezado__nav {
   display: flex;
-  gap: var(--e1);
+  gap: var(--e1) var(--e5);
   flex-wrap: wrap;
-  /* En pantallas angostas el menu se encoge en vez de empujar la pagina. */
   min-width: 0;
 }
 
-@media (max-width: 30rem) {
-  .encabezado__interior {
-    gap: var(--e2);
-    padding-inline: var(--e3);
-  }
-
-  .encabezado__enlace {
-    padding-inline: var(--e2);
-    font-size: var(--txt-xs);
-  }
+/* En la variante de visitante los enlaces van al centro. */
+.encabezado--visitante .encabezado__nav {
+  margin-inline: auto;
 }
 
 .encabezado__enlace {
   display: inline-flex;
   align-items: center;
   min-height: var(--toque-minimo);
-  padding: 0 var(--e3);
-  border-radius: var(--radio-pastilla);
   color: var(--tinta-suave);
   font-size: var(--txt-sm);
   font-weight: var(--peso-medio);
   text-decoration: none;
-  transition: background var(--transicion), color var(--transicion);
+  /* El subrayado del enlace activo es una linea de 2px dibujada con
+     sombra interior, asi no mueve el texto al aparecer. */
+  box-shadow: inset 0 -2px 0 transparent;
+  transition: color var(--transicion), box-shadow var(--transicion);
 }
 
 .encabezado__enlace:hover {
-  background: var(--superficie-hundida);
   color: var(--tinta);
 }
 
-/* La pantalla actual se marca con color Y con una linea inferior: el color
-   solo no basta para quien no lo distingue. */
-/* La pantalla actual va en pastilla llena, no con una linea inferior: con
-   esquinas redondeadas en todo lo demas, el subrayado desentonaba. Sigue
-   marcada por color Y por forma, no solo por color. */
+/* La pantalla actual se marca con peso Y con subrayado: el color solo no
+   basta para quien no lo distingue. */
 .encabezado__enlace[aria-current='page'] {
-  background: var(--marca);
-  color: var(--superficie);
+  color: var(--tinta);
+  font-weight: var(--peso-negrita);
+  box-shadow: inset 0 -2px 0 var(--tinta);
 }
 
-.encabezado__enlace[aria-current='page']:hover {
-  background: var(--marca-viva);
-  color: var(--superficie);
+.encabezado__acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  margin-left: auto;
+}
+
+.encabezado--visitante .encabezado__acciones {
+  margin-left: 0;
+}
+
+.encabezado__texto {
+  color: var(--tinta);
+  font-size: var(--txt-sm);
+  font-weight: var(--peso-fuerte);
+  text-decoration: none;
+}
+
+/* Avatar de la cuenta: la inicial del usuario. */
+.encabezado__cuenta {
+  display: grid;
+  place-items: center;
+  width: var(--toque-minimo);
+  height: var(--toque-minimo);
+  background: var(--marca-tenue);
+  color: var(--marca);
+  border: 0;
+  border-radius: var(--radio-pastilla);
+  font: inherit;
+  font-weight: var(--peso-negrita);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Menu que abre el avatar de la cuenta. */
+.encabezado__acciones {
+  position: relative;
+}
+
+.menu-cuenta {
+  position: absolute;
+  top: calc(100% + var(--e2));
+  left: 0;
+  z-index: 20;
+  min-width: 13rem;
+  padding: var(--e3);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  box-shadow: var(--sombra-elevada);
+}
+
+.menu-cuenta__nombre {
+  margin: 0 0 var(--e2);
+  padding: 0 var(--e2);
+  font-weight: var(--peso-negrita);
+}
+
+/* En celular los enlaces pasan debajo del logotipo (seccion 13). */
+@media (max-width: 47.99rem) {
+  .encabezado__nav {
+    order: 3;
+    width: 100%;
+    margin-inline: 0;
+    gap: var(--e1) var(--e4);
+  }
+
+  .encabezado--visitante .encabezado__acciones {
+    margin-left: auto;
+  }
 }
 
 /* ==========================================================================
-   BOTON
+   BOTONES
    ========================================================================== */
 
 .boton {
@@ -226,30 +319,48 @@
   align-items: center;
   justify-content: center;
   gap: var(--e2);
-  min-height: var(--toque-minimo);
-  padding: var(--e3) var(--e5);
+  min-height: 46px;
+  padding: 0 22px;
   border: 1px solid transparent;
-  /* Pastilla: las esquinas suaves leen como cercania. Un boton de esquinas
-     duras parece tramite administrativo. */
   border-radius: var(--radio-pastilla);
   font-family: inherit;
-  font-size: var(--txt-base);
+  font-size: 0.9375rem; /* 15px */
   font-weight: var(--peso-fuerte);
   line-height: 1;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background var(--transicion), border-color var(--transicion);
+  transition: transform var(--transicion), background var(--transicion),
+    border-color var(--transicion);
+}
+
+/* Sube 2px al pasar el mouse: invita a hacer clic sin cambiar de color
+   de forma brusca. */
+.boton:hover:not(:disabled) {
+  transform: translateY(-2px);
 }
 
 .boton--principal {
   background: var(--marca);
-  color: #fff;
+  color: var(--superficie);
 }
 
 .boton--principal:hover:not(:disabled) {
   background: var(--marca-viva);
+  color: var(--superficie);
 }
 
+.boton--oscuro {
+  background: var(--tinta);
+  color: var(--superficie);
+}
+
+.boton--oscuro:hover:not(:disabled) {
+  background: #000;
+  color: var(--superficie);
+}
+
+/* Claro: blanco con borde. Es el "secundario" de antes. */
 .boton--secundario {
   background: var(--superficie);
   border-color: var(--borde-fuerte);
@@ -257,22 +368,78 @@
 }
 
 .boton--secundario:hover:not(:disabled) {
-  background: var(--superficie-hundida);
-  border-color: var(--tinta-tenue);
+  border-color: var(--marca);
+  color: var(--tinta);
+}
+
+/* Claro transparente con borde oscuro, para usar sobre bloques de color. */
+.boton--contorno {
+  background: transparent;
+  border-color: var(--tinta);
+  color: var(--tinta);
+}
+
+.boton--cartilla {
+  background: var(--acento);
+  color: var(--tinta);
+}
+
+.boton--cartilla:hover:not(:disabled) {
+  background: var(--acento-vivo);
+  color: var(--tinta);
+}
+
+/* "Consultar a la IA": degradado oscuro con un brillo que lo recorre.
+   La animacion "shim" esta en animaciones.css. */
+.boton--ia {
+  background: linear-gradient(90deg, var(--tinta) 0%, var(--tinta-brillo) 50%, var(--tinta) 100%);
+  background-size: 200% 100%;
+  color: var(--superficie);
+}
+
+.boton--ia:hover:not(:disabled) {
+  color: var(--superficie);
 }
 
 .boton--texto {
-  background: none;
+  min-height: var(--toque-minimo);
   padding-inline: var(--e2);
-  color: var(--marca-viva);
+  background: none;
+  color: var(--marca);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .boton--texto:hover:not(:disabled) {
-  background: var(--marca-tenue);
+  transform: none;
+  color: var(--marca-viva);
 }
 
-.boton--ancho {
-  width: 100%;
+/* Tamanos */
+.boton--formulario { min-height: var(--alto-boton-formulario); }
+.boton--grande { min-height: 52px; }
+.boton--accion { min-height: var(--alto-accion); font-size: var(--txt-base); }
+.boton--ancho { width: 100%; }
+
+/* Boton de solo icono (microfono, enviar, camara). Siempre con aria-label. */
+.boton--icono {
+  width: var(--toque-minimo);
+  min-height: var(--toque-minimo);
+  padding: 0;
+  background: var(--superficie-hundida);
+  color: var(--marca);
+}
+
+.boton--enviar {
+  width: 48px;
+  min-height: 48px;
+  padding: 0;
+  background: var(--marca);
+  color: var(--superficie);
+}
+
+.boton--enviar:hover:not(:disabled) {
+  background: var(--marca-viva);
 }
 
 .boton:disabled {
@@ -286,8 +453,499 @@
   cursor: progress;
 }
 
+/* Los botones de accion principal ocupan todo el ancho en celular. */
+@media (max-width: 47.99rem) {
+  .boton--accion {
+    width: 100%;
+  }
+}
+
 /* ==========================================================================
-   CAMPO DE FORMULARIO
+   CHIPS
+   --------------------------------------------------------------------------
+   Pildoras de 40px para elegir especie, etapa, zona o filtro. Son <button>
+   con aria-pressed; nunca <div> con eventos.
+   ========================================================================== */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--alto-chip);
+  padding: 0 16px;
+  background: var(--superficie);
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio-pastilla);
+  color: var(--tinta);
+  font-family: inherit;
+  font-size: var(--txt-sm);
+  font-weight: var(--peso-fuerte);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--transicion), border-color var(--transicion),
+    color var(--transicion);
+}
+
+.chip:hover {
+  border-color: var(--marca);
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--superficie);
+}
+
+/* Chip estatico (no se puede presionar): solo muestra un dato. */
+.chip--dato {
+  cursor: default;
+}
+
+.chip--dato:hover {
+  border-color: var(--borde-fuerte);
+}
+
+/* Chips de zona de la portada y el inicio: cada zona con su color. */
+.chip--zona {
+  background: var(--fondo-zona, var(--superficie));
+  border-color: var(--borde-zona, var(--borde-fuerte));
+}
+
+.chip--cabeza { --fondo-zona: var(--durazno-chip); --borde-zona: var(--zona-cabeza-borde); }
+.chip--abdomen { --fondo-zona: var(--marca-tenue); --borde-zona: var(--zona-abdomen-borde); }
+.chip--patas { --fondo-zona: var(--urgente-tenue); --borde-zona: var(--zona-patas-borde); }
+.chip--piel { --fondo-zona: var(--lila-suave); --borde-zona: var(--zona-piel-borde); }
+
+.chip--zona[aria-pressed='true'] {
+  background: var(--fondo-zona);
+  border: 2px solid var(--marca);
+  color: var(--marca);
+}
+
+/* Chips de zona del triaje: blancos, y teal lleno al activarse. */
+.chip--triaje[aria-pressed='true'] {
+  background: var(--marca);
+  border-color: var(--marca);
+  color: var(--superficie);
+}
+
+/* Separacion extra entre grupos de chips (especie | etapa). */
+.chip-separador {
+  width: var(--e3);
+}
+
+/* ==========================================================================
+   ETIQUETAS
+   ========================================================================== */
+
+/* Etiqueta de nivel: pildora "● Nivel". El color nunca va solo: la palabra
+   siempre esta. */
+.etiqueta-nivel {
+  --tono: var(--tinta-suave);
+  --tono-fondo: var(--superficie-hundida);
+  --tono-borde: var(--borde);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--tono-fondo);
+  border-radius: var(--radio-pastilla);
+  color: var(--tono);
+  font-size: 0.8125rem; /* 13px */
+  font-weight: var(--peso-negrita);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.etiqueta-nivel::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  border-radius: var(--radio-pastilla);
+}
+
+.etiqueta-nivel--leve {
+  --tono: var(--leve);
+  --tono-fondo: var(--leve-tenue);
+  --tono-borde: var(--leve-borde);
+}
+
+.etiqueta-nivel--moderado {
+  --tono: var(--moderado);
+  --tono-fondo: var(--moderado-tenue);
+  --tono-borde: var(--moderado-borde);
+}
+
+.etiqueta-nivel--urgente {
+  --tono: var(--urgente);
+  --tono-fondo: var(--urgente-tenue);
+  --tono-borde: var(--urgente-borde);
+}
+
+/* Etiqueta flotante: la de nivel con borde, mas grande y con sombra.
+   Decorativa en la portada; se puede girar con --giro. */
+.etiqueta-nivel--flotante {
+  padding: 8px 14px;
+  border: 2px solid var(--tono-borde);
+  font-size: 0.9375rem;
+  box-shadow: var(--sombra-flotante);
+  rotate: var(--giro, 0deg);
+}
+
+/* Etiqueta superior: pildora menta con un punto que late. */
+.etiqueta-superior {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  padding: 6px 14px;
+  background: var(--marca-tenue);
+  border-radius: var(--radio-pastilla);
+  color: var(--marca);
+  font-size: 0.8125rem;
+  font-weight: var(--peso-negrita);
+}
+
+.etiqueta-superior::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: var(--marca);
+  border-radius: var(--radio-pastilla);
+  animation: pulse 2s ease-out infinite;
+}
+
+/* Etiqueta blanca flotante con palomita ("Analisis listo") o con punto
+   ("Senala donde y te oriento"). */
+.burbuja-flotante {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  padding: 8px 14px 8px 8px;
+  background: var(--superficie);
+  border-radius: var(--radio-pastilla);
+  box-shadow: var(--sombra-flotante);
+  color: var(--tinta);
+  font-size: var(--txt-sm);
+  font-weight: var(--peso-fuerte);
+  white-space: nowrap;
+}
+
+.burbuja-flotante__punto {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: var(--marca);
+  color: var(--superficie);
+  border-radius: var(--radio-pastilla);
+}
+
+/* ==========================================================================
+   TARJETAS Y BLOQUES
+   ========================================================================== */
+
+.tarjeta {
+  padding: var(--e6);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+}
+
+.tarjeta--compacta {
+  padding: 22px;
+}
+
+/* Sombra teal para la tarjeta principal de cada pantalla. */
+.tarjeta--elevada {
+  box-shadow: var(--sombra-destacada);
+}
+
+/* Borde teal de 2px: el bloque "Que hacer". */
+.tarjeta--destacada {
+  border: 2px solid var(--marca);
+}
+
+/* Fondo oscuro: la cartilla digital. */
+.tarjeta--oscura {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--superficie);
+}
+
+.tarjeta--oscura p,
+.tarjeta--oscura li {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* Borde punteado: "Agregar mascota". */
+.tarjeta--agregar {
+  display: grid;
+  place-items: center;
+  gap: var(--e2);
+  border: 2px dashed var(--marca-borde);
+  color: var(--marca);
+  font-weight: var(--peso-negrita);
+  text-align: center;
+  text-decoration: none;
+}
+
+/* Tarjetas en las que se puede hacer clic. La elevacion (.lift) esta en
+   animaciones.css; aqui solo el aspecto de enlace. */
+.tarjeta--enlace {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tarjeta__titulo {
+  margin: 0 0 var(--e1);
+  font-family: var(--fuente-texto);
+  font-size: var(--txt-md);
+  font-weight: var(--peso-negrita);
+}
+
+.tarjeta__meta {
+  font-size: var(--txt-sm);
+  color: var(--tinta-suave);
+}
+
+/* Bloque de color: radio grande y fondo segun el contenido. */
+.bloque {
+  padding: clamp(var(--e5), 4vw, var(--e7));
+  background: var(--fondo-bloque, var(--superficie-hundida));
+  border-radius: var(--radio-bloque);
+}
+
+.bloque--grande { border-radius: var(--radio-bloque-grande); }
+.bloque--durazno { --fondo-bloque: var(--durazno); }
+.bloque--durazno-suave { --fondo-bloque: var(--durazno-suave); }
+.bloque--menta { --fondo-bloque: var(--superficie-hundida); }
+.bloque--rosa { --fondo-bloque: var(--rosa-suave); }
+.bloque--lila { --fondo-bloque: var(--lila-suave); }
+.bloque--moderado { --fondo-bloque: var(--moderado-tenue); }
+.bloque--urgente { --fondo-bloque: var(--urgente-tenue); }
+
+/* Tarjeta de aviso: icono cuadrado, sobretitulo de color, titulo y enlace.
+   Se usa para "Patron detectado" y "Es una emergencia?". */
+.tarjeta-aviso {
+  display: flex;
+  align-items: center;
+  gap: var(--e5);
+  padding: var(--e5) var(--e6);
+  background: var(--fondo-bloque);
+  border-radius: var(--radio-bloque);
+}
+
+/* Cuando la tarjeta de aviso es un enlace, todo el bloque es clicable. */
+a.tarjeta-aviso {
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.tarjeta-aviso__icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 60px;
+  height: 60px;
+  background: var(--fondo-icono, var(--marca));
+  color: var(--superficie);
+  border-radius: var(--radio-icono);
+}
+
+.tarjeta-aviso--moderado { --fondo-bloque: var(--moderado-tenue); --fondo-icono: var(--moderado-borde); }
+.tarjeta-aviso--urgente { --fondo-bloque: var(--urgente-tenue); --fondo-icono: var(--urgente-fuerte); }
+
+.tarjeta-aviso__titulo {
+  display: block;
+  margin: 0 0 var(--e1);
+  font-family: var(--fuente-titulo);
+  font-size: var(--txt-lg);
+  font-weight: var(--peso-negrita);
+  line-height: 1.15;
+}
+
+.tarjeta-aviso__enlace {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font-weight: var(--peso-negrita);
+  font-size: var(--txt-sm);
+}
+
+.tarjeta-aviso--moderado .tarjeta-aviso__enlace { color: var(--moderado); }
+.tarjeta-aviso--urgente .tarjeta-aviso__enlace { color: var(--urgente); }
+
+/* Icono redondo chico de las tarjetas del resultado ("i", estetoscopio,
+   documento). */
+.icono-redondo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  background: var(--fondo-icono, var(--superficie-hundida));
+  color: var(--tono-icono, var(--marca));
+  border-radius: var(--radio-pastilla);
+  font-weight: var(--peso-titulo);
+}
+
+.icono-redondo--marca { --fondo-icono: var(--marca); --tono-icono: var(--superficie); }
+.icono-redondo--cafe { --fondo-icono: var(--durazno-chip); --tono-icono: var(--cafe); }
+
+/* Lista de beneficios con palomita. */
+.lista-check {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-check li {
+  display: flex;
+  gap: var(--e2);
+  margin-bottom: var(--e2);
+}
+
+.lista-check li::before {
+  content: '\2713';
+  flex: none;
+  color: var(--tono-check, var(--marca));
+  font-weight: var(--peso-negrita);
+}
+
+.tarjeta--oscura .lista-check { --tono-check: var(--acento); }
+
+/* ==========================================================================
+   AVATARES
+   ========================================================================== */
+
+/* Inicial de la mascota en un circulo. El fondo depende de la especie. */
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tamano-avatar, 46px);
+  height: var(--tamano-avatar, 46px);
+  background: var(--fondo-avatar, var(--durazno));
+  color: var(--tono-avatar, var(--cafe));
+  border-radius: var(--radio-pastilla);
+  font-family: var(--fuente-texto);
+  font-size: calc(var(--tamano-avatar, 46px) * 0.38);
+  font-weight: var(--peso-negrita);
+  line-height: 1;
+}
+
+.avatar--chico { --tamano-avatar: 34px; }
+.avatar--perro { --fondo-avatar: var(--durazno); --tono-avatar: var(--cafe); }
+.avatar--gato { --fondo-avatar: var(--menta); --tono-avatar: var(--marca); }
+.avatar--otro { --fondo-avatar: var(--lila-suave); --tono-avatar: var(--marca); }
+
+/* Avatar de Dr. Woof IA: huella blanca sobre circulo teal, con pulso. */
+.avatar-ia {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tamano-avatar, 40px);
+  height: var(--tamano-avatar, 40px);
+  background: var(--marca);
+  color: var(--superficie);
+  border-radius: var(--radio-pastilla);
+}
+
+.avatar-ia svg {
+  width: 55%;
+  height: 55%;
+}
+
+.avatar-ia--anillo {
+  box-shadow: 0 0 0 4px var(--menta);
+}
+
+/* Encabezado de un bloque del asistente: avatar, nombre y estado. */
+.firma-ia {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+}
+
+.firma-ia__nombre {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--txt-md);
+  font-weight: var(--peso-titulo);
+  line-height: 1.1;
+}
+
+.firma-ia__estado {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--txt-xs);
+  color: var(--leve);
+}
+
+.firma-ia__estado::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: var(--leve-fuerte);
+  border-radius: var(--radio-pastilla);
+}
+
+/* ==========================================================================
+   ILUSTRACIONES
+   --------------------------------------------------------------------------
+   Las mascotas son SVG que inyecta js/ilustraciones.js. Aqui solo van las
+   manchas sobre las que se apoyan y la escena que las acomoda.
+   ========================================================================== */
+
+/* Mancha de forma irregular. Cambia de forma con la animacion "morph". */
+.mancha {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--fondo-mancha, var(--durazno));
+  border-radius: 46% 54% 52% 48% / 55% 45% 55% 45%;
+}
+
+.mancha--durazno { --fondo-mancha: var(--durazno); }
+.mancha--menta { --fondo-mancha: var(--menta); }
+.mancha--leve { --fondo-mancha: var(--leve-tenue); }
+.mancha--moderado { --fondo-mancha: var(--moderado-tenue); }
+.mancha--urgente { --fondo-mancha: var(--urgente-tenue); }
+
+/* La mascota se asienta sobre el borde inferior de la mancha. */
+.mancha > .ilustracion {
+  position: absolute;
+  inset: auto 12% 0;
+}
+
+.ilustracion {
+  display: block;
+}
+
+.ilustracion svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Escena: contenedor relativo donde se posicionan manchas y etiquetas
+   con coordenadas en porcentaje. */
+.escena {
+  position: relative;
+}
+
+.escena > * {
+  position: absolute;
+}
+
+/* ==========================================================================
+   FORMULARIOS
    ========================================================================== */
 
 .campo {
@@ -298,7 +956,7 @@
 
 .campo__etiqueta {
   font-size: var(--txt-sm);
-  font-weight: var(--peso-medio);
+  font-weight: var(--peso-fuerte);
   color: var(--tinta);
 }
 
@@ -312,8 +970,8 @@
 
 .campo__control {
   width: 100%;
-  min-height: var(--toque-minimo);
-  padding: var(--e3);
+  min-height: var(--alto-campo);
+  padding: 0 var(--e4);
   background: var(--superficie);
   border: 1px solid var(--borde-fuerte);
   border-radius: var(--radio-campo);
@@ -330,24 +988,46 @@
 }
 
 .campo__control:hover {
-  border-color: var(--tinta-tenue);
+  border-color: var(--marca-borde);
 }
 
+/* Al enfocar: borde teal y anillo menta de 4px. */
 .campo__control:focus {
-  border-color: var(--marca-viva);
+  border-color: var(--marca);
   outline: none;
-  box-shadow: 0 0 0 3px var(--marca-tenue);
+  box-shadow: var(--anillo-foco);
 }
 
 textarea.campo__control {
-  min-height: 7rem;
+  min-height: 7.5rem;
+  padding: 14px var(--e4);
   resize: vertical;
   line-height: var(--interlinea-normal);
 }
 
+/* Area de texto sin borde, dentro de la caja del asistente. */
+.campo__control--limpio {
+  min-height: 5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.campo__control--limpio:focus {
+  box-shadow: none;
+}
+
 .campo__ayuda {
+  margin: 0;
   font-size: var(--txt-sm);
   color: var(--tinta-suave);
+}
+
+/* Enlace alineado a la derecha bajo un campo ("Olvidaste tu contrasena?"). */
+.campo__enlace {
+  align-self: flex-end;
+  font-size: var(--txt-sm);
+  font-weight: var(--peso-fuerte);
 }
 
 /* --- Estado de error -----------------------------------------------------
@@ -359,14 +1039,15 @@ textarea.campo__control {
 }
 
 .campo--error .campo__control:focus {
-  box-shadow: 0 0 0 3px var(--urgente-tenue);
+  box-shadow: 0 0 0 4px var(--urgente-tenue);
 }
 
 .campo__error {
   display: flex;
   align-items: flex-start;
   gap: var(--e1);
-  font-size: var(--txt-sm);
+  margin: 0;
+  font-size: 0.8125rem; /* 13px */
   font-weight: var(--peso-medio);
   color: var(--urgente);
 }
@@ -381,15 +1062,16 @@ textarea.campo__control {
   height: 1.1em;
   margin-top: 0.2em;
   background: var(--urgente);
-  color: #fff;
+  color: var(--superficie);
   border-radius: var(--radio-pastilla);
   font-size: 0.8em;
-  font-weight: var(--peso-fuerte);
+  font-weight: var(--peso-negrita);
 }
 
 /* Contador de caracteres para el campo de sintomas. */
 .campo__contador {
   align-self: flex-end;
+  margin: 0;
   font-size: var(--txt-xs);
   color: var(--tinta-suave);
   font-variant-numeric: tabular-nums;
@@ -400,68 +1082,776 @@ textarea.campo__control {
   font-weight: var(--peso-medio);
 }
 
+/* Selector segmentado (especie en el perfil): botones redondos de 48px;
+   el activo en tinta con texto blanco. */
+.segmentado {
+  display: flex;
+  gap: var(--e2);
+  flex-wrap: wrap;
+}
+
+.segmentado .chip {
+  min-height: var(--alto-boton-formulario);
+  padding: 0 20px;
+  font-size: var(--txt-base);
+}
+
+/* Separador con linea y texto al centro ("Primera vez aqui?"). */
+.separador {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--tinta-suave);
+}
+
+.separador::before,
+.separador::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--borde);
+}
+
 /* ==========================================================================
-   TARJETA
+   CONVERSACION
    ========================================================================== */
 
-.tarjeta {
-  padding: var(--e5);
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+
+.burbuja {
+  max-width: 82%;
+  margin: 0;
+  padding: 14px 18px;
+  font-size: var(--txt-base);
+  line-height: 1.5;
+}
+
+.burbuja--ia {
+  align-self: flex-start;
+  background: var(--superficie-hundida);
+  border-radius: 6px 22px 22px 22px;
+  color: var(--tinta);
+}
+
+.burbuja--usuario {
+  align-self: flex-end;
+  background: var(--tinta);
+  border-radius: 22px 6px 22px 22px;
+  color: var(--superficie);
+}
+
+.respuestas-rapidas {
+  display: flex;
+  gap: var(--e2);
+  flex-wrap: wrap;
+  margin-top: var(--e3);
+}
+
+/* Respuesta rapida: la elegida lleva borde teal de 2px y peso 700. */
+.respuesta-rapida {
+  min-height: var(--alto-chip);
+  padding: 0 16px;
+  background: var(--superficie);
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio-pastilla);
+  color: var(--tinta);
+  font: inherit;
+  font-size: var(--txt-sm);
+  font-weight: var(--peso-fuerte);
+  cursor: pointer;
+}
+
+.respuesta-rapida[aria-pressed='true'] {
+  border: 2px solid var(--marca);
+  font-weight: var(--peso-negrita);
+}
+
+/* "Dr. Woof esta analizando..." con tres puntos que saltan. */
+.analizando {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  margin: 0;
+  font-size: var(--txt-xs);
+  color: var(--tinta-suave);
+}
+
+.analizando__puntos {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.analizando__puntos span {
+  width: 7px;
+  height: 7px;
+  background: var(--marca);
+  border-radius: var(--radio-pastilla);
+  animation: typing 1.2s ease-in-out infinite;
+}
+
+.analizando__puntos span:nth-child(2) { animation-delay: 0.15s; opacity: 0.75; }
+.analizando__puntos span:nth-child(3) { animation-delay: 0.3s; opacity: 0.5; }
+
+/* Barra de mensaje: pildora con campo, microfono y enviar. */
+.barra-mensaje {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  padding: 6px 6px 6px 20px;
   background: var(--superficie);
   border: 1px solid var(--borde);
-  border-radius: var(--radio-tarjeta);
-}
-
-/* Solo las tarjetas en las que se puede hacer clic se elevan. Poner la
-   misma sombra en todo aplana la jerarquia. */
-.tarjeta--enlace {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-  transition: border-color var(--transicion), box-shadow var(--transicion);
-}
-
-.tarjeta--enlace:hover {
-  border-color: var(--marca-borde);
+  border-radius: var(--radio-pastilla);
   box-shadow: var(--sombra-sutil);
 }
 
-.tarjeta__titulo {
-  margin: 0 0 var(--e1);
-  font-family: var(--fuente-texto);
-  font-size: var(--txt-md);
+.barra-mensaje:focus-within {
+  border-color: var(--marca);
+  box-shadow: var(--anillo-foco);
+}
+
+.barra-mensaje__campo {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--toque-minimo);
+  border: 0;
+  background: transparent;
+  color: var(--tinta);
+  font: inherit;
+}
+
+.barra-mensaje__campo:focus {
+  outline: none;
+}
+
+.barra-mensaje__campo::placeholder {
+  color: var(--tinta-tenue);
+}
+
+/* ==========================================================================
+   MEDIDOR DE URGENCIA EN VIVO
+   --------------------------------------------------------------------------
+   Estimacion preliminar en el navegador. Tiene CUATRO estados: los tres
+   niveles y "sin datos". Sin datos se muestra mientras no hay zonas ni
+   senales marcadas: decir "Leve" ahi tranquilizaria a alguien sin motivo.
+
+   El JS pone la clase del estado y la posicion del indicador en --posicion.
+   ========================================================================== */
+
+.medidor {
+  --tono: var(--tinta-suave);
+  --posicion: 50%;
+}
+
+.medidor--leve { --tono: var(--leve-fuerte); }
+.medidor--moderado { --tono: var(--moderado-medidor); }
+.medidor--urgente { --tono: var(--urgente-fuerte); }
+
+.medidor__nivel {
+  margin: 0 0 var(--e4);
+  font-family: var(--fuente-titulo);
+  font-size: var(--txt-2xl);
+  font-weight: var(--peso-titulo);
+  line-height: 1;
+  letter-spacing: var(--espaciado-titulo);
+  color: var(--tono);
+}
+
+/* Sin datos el texto es mas largo y no es un nivel: se achica y va en
+   gris para no competir con una estimacion real. */
+.medidor--sin-datos .medidor__nivel {
+  font-size: var(--txt-xl);
+}
+
+.medidor__barra {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding-block: 7px; /* deja espacio al indicador de 26px */
+}
+
+.medidor__segmento {
+  height: 12px;
+  border-radius: var(--radio-pastilla);
+}
+
+.medidor__segmento:nth-child(1) { background: var(--leve-escala); }
+.medidor__segmento:nth-child(2) { background: var(--moderado-escala); }
+.medidor__segmento:nth-child(3) { background: var(--urgente-escala); }
+
+/* Sin datos la escala entera se apaga. */
+.medidor--sin-datos .medidor__segmento {
+  background: var(--escala-apagada);
+}
+
+.medidor__indicador {
+  position: absolute;
+  top: 50%;
+  left: var(--posicion);
+  width: 26px;
+  height: 26px;
+  background: var(--superficie);
+  border: 6px solid var(--tono);
+  border-radius: var(--radio-pastilla);
+  translate: -50% -50%;
+  /* Pequeno rebote al moverse entre niveles. */
+  transition: left 0.6s var(--rebote), border-color var(--transicion);
+}
+
+.medidor--sin-datos .medidor__indicador {
+  border-color: var(--borde-fuerte);
+}
+
+.medidor__etiquetas {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--e2);
+  font-size: var(--txt-xs);
+  color: var(--tinta-suave);
+}
+
+/* ==========================================================================
+   ESCALA DEL RESULTADO
+   --------------------------------------------------------------------------
+   Tres segmentos de 10px. Solo el del nivel asignado se pinta; los demas
+   quedan apagados. La palabra activa va en el color del nivel: el nivel
+   se lee por color, posicion Y texto.
+   ========================================================================== */
+
+.escala {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.escala__segmento {
+  height: 10px;
+  background: var(--escala-apagada);
+  border-radius: var(--radio-pastilla);
+}
+
+.escala__segmento--activo {
+  background: var(--tono);
+  transform-origin: left;
+  animation: grow 1.1s var(--entrada) both;
+}
+
+.escala__etiquetas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: var(--e2);
+  font-size: var(--txt-sm);
+  color: var(--tinta-suave);
+}
+
+.escala__etiquetas [aria-current='true'] {
+  color: var(--tono);
+  font-weight: var(--peso-negrita);
+}
+
+/* ==========================================================================
+   NIVEL DEL RESULTADO
+   --------------------------------------------------------------------------
+   La palabra enorme y la pildora oscura con el mensaje. Es lo unico
+   contundente de la interfaz; el resto se mantiene callado a proposito.
+   ========================================================================== */
+
+.nivel {
+  --tono: var(--tinta-suave);
+  --tono-fondo: var(--superficie-hundida);
+}
+
+.nivel--leve { --tono: var(--leve-fuerte); --tono-fondo: var(--leve-tenue); }
+.nivel--moderado { --tono: var(--moderado-fuerte); --tono-fondo: var(--moderado-tenue); }
+.nivel--urgente { --tono: var(--urgente-fuerte); --tono-fondo: var(--urgente-tenue); }
+
+.nivel__palabra {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--txt-nivel);
+  font-weight: var(--peso-titulo);
+  line-height: 0.88;
+  letter-spacing: -0.03em;
+  color: var(--tono);
+}
+
+.nivel__mensaje {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e3);
+  padding: 8px 22px 8px 8px;
+  background: var(--tinta);
+  border-radius: var(--radio-pastilla);
+  color: var(--superficie);
+  font-size: clamp(1rem, 2vw, 1.25rem);
   font-weight: var(--peso-fuerte);
 }
 
-.tarjeta__meta {
+.nivel__reloj {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--tono);
+  border-radius: var(--radio-pastilla);
+}
+
+/* Factores de la justificacion: nombre, efecto y barra que crece. */
+.factor {
+  margin-bottom: var(--e3);
+}
+
+.factor__fila {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--e3);
   font-size: var(--txt-sm);
+}
+
+.factor__efecto {
+  font-weight: var(--peso-negrita);
+}
+
+.factor__efecto--eleva { color: var(--urgente); }
+.factor__efecto--eleva-medio { color: var(--moderado); }
+.factor__efecto--reduce { color: var(--leve); }
+
+.factor__barra {
+  height: 6px;
+  margin-top: 6px;
+  background: var(--escala-apagada);
+  border-radius: var(--radio-pastilla);
+  overflow: hidden;
+}
+
+.factor__barra span {
+  display: block;
+  width: var(--valor, 70%);
+  height: 100%;
+  background: var(--tono-barra, var(--marca));
+  border-radius: inherit;
+  transform-origin: left;
+  animation: grow 1.2s var(--entrada) both;
+}
+
+.factor--eleva { --tono-barra: var(--urgente-borde); }
+.factor--eleva-medio { --tono-barra: var(--moderado-borde); }
+.factor--reduce { --tono-barra: var(--leve-borde); }
+
+/* Pasos de "Que hacer": punto de color, titulo y texto. */
+.pasos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pasos li {
+  position: relative;
+  margin-bottom: var(--e4);
+  padding-left: var(--e5);
+  font-size: var(--txt-sm);
+  color: var(--tinta-suave);
+}
+
+.pasos li::before {
+  content: '';
+  position: absolute;
+  top: 0.45em;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  background: var(--tono-paso, var(--marca));
+  border-radius: var(--radio-pastilla);
+}
+
+.pasos strong {
+  display: block;
+  color: var(--tinta);
+}
+
+.pasos__ahora { --tono-paso: var(--marca); }
+.pasos__pronto { --tono-paso: var(--moderado-borde); }
+.pasos__empeora { --tono-paso: var(--urgente-fuerte); }
+
+/* ==========================================================================
+   SENALES DE ALARMA
+   --------------------------------------------------------------------------
+   Casillas grandes, una por senal. Son <button aria-pressed>: se ven como
+   casilla pero se manejan como interruptor, que es lo que son.
+   ========================================================================== */
+
+.casillas-alarma {
+  display: grid;
+  gap: var(--e2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.casilla-alarma {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  width: 100%;
+  min-height: var(--alto-boton-formulario);
+  padding: 0 var(--e4);
+  background: var(--superficie);
+  border: 1px solid var(--urgente-casilla);
+  border-radius: var(--radio-campo);
+  color: var(--tinta);
+  font: inherit;
+  font-size: var(--txt-sm);
+  font-weight: var(--peso-fuerte);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transicion), color var(--transicion);
+}
+
+.casilla-alarma__cuadro {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: var(--superficie);
+  border: 2px solid var(--urgente-borde);
+  border-radius: 5px;
+  color: var(--urgente-fuerte);
+}
+
+.casilla-alarma__cuadro svg {
+  visibility: hidden;
+}
+
+.casilla-alarma[aria-pressed='true'] {
+  background: var(--urgente-fuerte);
+  border-color: var(--urgente-fuerte);
+  color: var(--superficie);
+  animation: shake 0.4s ease-in-out;
+}
+
+.casilla-alarma[aria-pressed='true'] .casilla-alarma__cuadro {
+  border-color: var(--superficie);
+}
+
+.casilla-alarma[aria-pressed='true'] .casilla-alarma__cuadro svg {
+  visibility: visible;
+}
+
+/* Aparece si hay al menos una senal marcada. */
+.aviso-inmediato {
+  margin: var(--e3) 0 0;
+  padding: var(--e4);
+  background: var(--urgente);
+  border-radius: var(--radio-campo);
+  color: var(--superficie);
+  font-size: var(--txt-sm);
+}
+
+.aviso-inmediato strong {
+  display: block;
+  font-size: var(--txt-base);
+}
+
+/* Icono redondo rojo que late, junto al titulo "Es una emergencia?". */
+.icono-alerta {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  background: var(--urgente-fuerte);
+  color: var(--superficie);
+  border-radius: var(--radio-pastilla);
+  font-weight: var(--peso-titulo);
+}
+
+/* ==========================================================================
+   MAPA DEL CUERPO
+   --------------------------------------------------------------------------
+   Proporcion fija de 400 x 260 para que los puntos, ubicados en porcentaje,
+   caigan siempre sobre la misma parte del cuerpo en cualquier ancho.
+   ========================================================================== */
+
+.mapa {
+  position: relative;
+  aspect-ratio: 400 / 260;
+}
+
+.mapa__mancha {
+  position: absolute;
+  inset: 4% 0 0 4%;
+  background: var(--durazno);
+  border-radius: 46% 54% 52% 48% / 55% 45% 55% 45%;
+}
+
+.mapa .ilustracion {
+  position: absolute;
+  inset: 0;
+}
+
+.mapa__punto {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: grid;
+  place-items: center;
+  width: var(--toque-minimo);
+  height: var(--toque-minimo);
+  background: var(--tinta);
+  border: 3px solid var(--superficie);
+  border-radius: var(--radio-pastilla);
+  color: var(--superficie);
+  font: inherit;
+  font-size: var(--txt-sm);
+  font-weight: var(--peso-negrita);
+  translate: -50% -50%;
+  cursor: pointer;
+  transition: scale var(--transicion), background var(--transicion);
+}
+
+.mapa__punto:hover {
+  scale: 1.15;
+}
+
+.mapa__punto[aria-pressed='true'] {
+  background: var(--marca);
+  animation: ring 1.6s ease-out infinite;
+}
+
+/* ==========================================================================
+   HISTORIAL
+   ========================================================================== */
+
+/* Franja de los ultimos 30 dias: 15 columnas siempre, tambien en celular. */
+.franja {
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  gap: 6px;
+}
+
+.franja__dia {
+  aspect-ratio: 1;
+  background: var(--celda-vacia);
+  border-radius: 6px;
+  transition: scale var(--transicion);
+}
+
+.franja__dia--leve { background: var(--leve-borde); }
+.franja__dia--moderado { background: var(--moderado-borde); }
+.franja__dia--urgente { background: var(--urgente-borde); }
+
+.franja__dia[title]:hover {
+  scale: 1.3;
+}
+
+.leyenda {
+  display: flex;
+  gap: var(--e3);
+  flex-wrap: wrap;
+  font-size: var(--txt-xs);
+  color: var(--tinta-suave);
+}
+
+.leyenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.leyenda span::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: var(--tono-leyenda);
+  border-radius: 3px;
+}
+
+.leyenda__leve { --tono-leyenda: var(--leve-borde); }
+.leyenda__moderado { --tono-leyenda: var(--moderado-borde); }
+.leyenda__urgente { --tono-leyenda: var(--urgente-borde); }
+
+/* Linea de tiempo: fecha | linea con circulo | tarjeta. */
+.linea-tiempo {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linea-tiempo__fila {
+  --tono: var(--borde-fuerte);
+
+  display: grid;
+  grid-template-columns: 60px 18px 1fr;
+  align-items: center;
+  gap: var(--e3);
+  margin: 0;
+  padding-block: 6px;
+  /* La linea vertical se dibuja detras de la columna del circulo. */
+  background: linear-gradient(var(--borde), var(--borde)) no-repeat
+    calc(60px + var(--e3) + 8px) 0 / 2px 100%;
+}
+
+.linea-tiempo__fila--leve { --tono: var(--leve-fuerte); }
+.linea-tiempo__fila--moderado { --tono: var(--moderado-medidor); }
+.linea-tiempo__fila--urgente { --tono: var(--urgente-fuerte); }
+
+.linea-tiempo__fecha {
+  font-size: var(--txt-sm);
+  color: var(--tinta-suave);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.linea-tiempo__punto {
+  width: 18px;
+  height: 18px;
+  background: var(--superficie);
+  border: 4px solid var(--tono);
+  border-radius: var(--radio-pastilla);
+}
+
+.linea-tiempo__tarjeta {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-width: 0;
+  padding: var(--e3) var(--e4);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  color: inherit;
+  text-decoration: none;
+  transition: translate var(--transicion), border-color var(--transicion);
+}
+
+.linea-tiempo__tarjeta:hover {
+  translate: 6px 0;
+  border-color: var(--marca);
+  color: inherit;
+}
+
+.linea-tiempo__texto {
+  flex: 1;
+  min-width: 0;
+}
+
+.linea-tiempo__nombre {
+  display: block;
+  margin: 0;
+  font-weight: var(--peso-negrita);
+}
+
+.linea-tiempo__resumen {
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--txt-sm);
+  color: var(--tinta-suave);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 30rem) {
+  .linea-tiempo__fila {
+    grid-template-columns: 44px 18px 1fr;
+    background-position: calc(44px + var(--e3) + 8px) 0;
+  }
+
+  .linea-tiempo__tarjeta .etiqueta-nivel {
+    display: none; /* el color del circulo y el resumen ya lo dicen */
+  }
+}
+
+/* ==========================================================================
+   FICHA PARA EL VETERINARIO
+   ========================================================================== */
+
+.ficha-vet {
+  padding: var(--e5);
+  background: var(--superficie);
+  border-radius: var(--radio-tarjeta);
+  box-shadow: var(--sombra-destacada);
+  rotate: -2deg;
+}
+
+.ficha-vet__encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e3);
+  padding-bottom: var(--e3);
+  border-bottom: 2px solid var(--tinta);
+}
+
+.ficha-vet__datos {
+  margin: var(--e3) 0;
+}
+
+.ficha-vet__dato {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--e3);
+  padding-block: var(--e2);
+  border-bottom: 1px dashed var(--borde-fuerte);
+  font-size: var(--txt-sm);
+}
+
+.ficha-vet__dato dt {
+  color: var(--tinta-suave);
+}
+
+.ficha-vet__dato dd {
+  margin: 0;
+  font-weight: var(--peso-negrita);
+  text-align: right;
+}
+
+.ficha-vet__qr {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  padding: var(--e3);
+  background: var(--superficie-hundida);
+  border-radius: var(--radio-campo);
+  font-size: var(--txt-xs);
   color: var(--tinta-suave);
 }
 
 /* ==========================================================================
    AVISO DE RESPONSABILIDAD
    --------------------------------------------------------------------------
-   No es decoracion ni letra chica. Va siempre visible, sin necesidad de
-   desplazarse, en la pantalla de resultado (plan, seccion 6.4).
+   Aparece en TODAS las pantallas. Discreto pero siempre visible: 13px en
+   --tinta-suave con el icono de informacion.
    ========================================================================== */
 
 .aviso {
   display: flex;
   align-items: flex-start;
-  gap: var(--e3);
-  padding: var(--e4);
-  background: var(--marca-tenue);
-  border: 1px solid var(--marca-borde);
-  border-radius: var(--radio-tarjeta);
-  color: var(--marca);
-  font-size: var(--txt-sm);
-  line-height: var(--interlinea-normal);
+  gap: 6px;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--tinta-suave);
+}
+
+.aviso--centro {
+  justify-content: center;
+  text-align: center;
 }
 
 .aviso__icono {
   flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-top: 0.1rem;
+  width: 1em;
+  height: 1em;
+  margin-top: 0.22em;
 }
 
 .aviso p {
@@ -470,163 +1860,36 @@ textarea.campo__control {
 }
 
 /* ==========================================================================
-   VEREDICTO DE URGENCIA
+   BANDA DE EJEMPLOS
    --------------------------------------------------------------------------
-   El elemento caracteristico del producto. Es lo unico contundente de toda
-   la interfaz; el resto se mantiene callado a proposito.
-
-   Comunica por TRES canales a la vez: barra de color, palabra e icono.
-   Cerca del 8% de los hombres no distingue bien rojo de verde, y esta
-   pantalla no puede fallarle a nadie.
-
-   Lo usa la pantalla de resultado (T5a).
+   Fila de chips que se desliza sola. La lista va duplicada en el HTML para
+   que el desplazamiento sea continuo; la copia lleva aria-hidden.
    ========================================================================== */
 
-.veredicto {
-  /* Valores por omision; cada modificador los reemplaza. */
-  --tono: var(--tinta-suave);
-  --tono-fondo: var(--superficie-hundida);
-  --tono-borde: var(--borde);
-
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--e2) var(--e4);
-  padding: var(--e5);
-  background: var(--tono-fondo);
-  border: 1px solid var(--tono-borde);
-  /* La barra gruesa a la izquierda es la senal mas rapida de leer en un
-     celular sostenido con una mano. */
-  border-left: 6px solid var(--tono);
-  border-radius: var(--radio-tarjeta);
+.banda {
+  padding-block: var(--e5);
+  background: var(--superficie-hundida);
+  overflow: hidden;
 }
 
-.veredicto--leve {
-  --tono: var(--leve);
-  --tono-fondo: var(--leve-tenue);
-  --tono-borde: var(--leve-borde);
-}
-
-.veredicto--moderado {
-  --tono: var(--moderado);
-  --tono-fondo: var(--moderado-tenue);
-  --tono-borde: var(--moderado-borde);
-}
-
-.veredicto--urgente {
-  --tono: var(--urgente);
-  --tono-fondo: var(--urgente-tenue);
-  --tono-borde: var(--urgente-borde);
-}
-
-.veredicto__icono {
-  grid-row: 1 / 3;
-  align-self: start;
-  width: 2rem;
-  height: 2rem;
-  color: var(--tono);
-}
-
-.veredicto__nivel {
+.banda__pista {
+  display: flex;
+  gap: var(--e3);
+  width: max-content;
   margin: 0;
-  font-family: var(--fuente-titulo);
-  font-size: var(--txt-2xl);
-  font-weight: var(--peso-fuerte);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  color: var(--tono);
-}
-
-.veredicto__accion {
-  margin: 0;
-  max-width: var(--medida);
-  color: var(--tinta);
-}
-
-/* Marca cuando la red de seguridad clinica elevo la urgencia por encima de
-   lo que clasifico el modelo (plan, seccion 6.5). */
-.veredicto__forzado {
-  grid-column: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--e1);
-  padding: var(--e1) var(--e3);
-  background: var(--superficie);
-  border: 1px solid var(--tono-borde);
-  border-radius: var(--radio-pastilla);
-  font-size: var(--txt-xs);
-  font-weight: var(--peso-medio);
-  color: var(--tono);
-  justify-self: start;
-}
-
-@media (max-width: 30rem) {
-  .veredicto {
-    padding: var(--e4);
-  }
-
-  .veredicto__nivel {
-    font-size: var(--txt-xl);
-  }
-}
-
-/* ==========================================================================
-   ALERTA ROJA
-   --------------------------------------------------------------------------
-   Los casos en los que NO hay que esperar una orientacion. Va arriba del
-   resto del contenido a proposito: si alguien llega con una emergencia real,
-   lo primero que debe leer es "ve al veterinario ahora", no un formulario.
-   ========================================================================== */
-
-.alerta-roja {
-  /* Sin margen propio: el <main> ya trae su espaciado superior. Tener los
-     dos abria un hueco muerto entre el hero y esta alerta. */
-  padding: var(--e5);
-  background: var(--urgente-tenue);
-  border: 1px solid var(--urgente-borde);
-  border-left: 6px solid var(--urgente);
-  border-radius: var(--radio-tarjeta);
-}
-
-.alerta-roja__titulo {
-  margin: 0 0 var(--e3);
-  font-family: var(--fuente-texto);
-  font-size: var(--txt-md);
-  font-weight: var(--peso-fuerte);
-  color: var(--urgente);
-}
-
-.alerta-roja__lista {
-  display: grid;
-  gap: var(--e2) var(--e5);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  margin: 0 0 var(--e4);
   padding: 0;
   list-style: none;
 }
 
-.alerta-roja__lista li {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--e2);
+.banda__pista li {
   margin: 0;
-  color: var(--tinta);
 }
 
-.alerta-roja__lista li::before {
-  content: '';
-  flex: none;
-  width: 0.45rem;
-  height: 0.45rem;
-  margin-top: 0.6em;
-  background: var(--urgente);
-  border-radius: var(--radio-pastilla);
-}
-
-.alerta-roja__pie {
-  margin: 0;
-  max-width: none;
-  font-weight: var(--peso-medio);
-  color: var(--urgente);
+/* Con movimiento reducido la pista se puede recorrer a mano. */
+@media (prefers-reduced-motion: reduce) {
+  .banda {
+    overflow-x: auto;
+  }
 }
 
 /* ==========================================================================
@@ -644,278 +1907,23 @@ textarea.campo__control {
   align-items: center;
   gap: var(--e3) var(--e5);
   flex-wrap: wrap;
+  justify-content: space-between;
   max-width: var(--ancho-amplio);
   margin-inline: auto;
-  padding: var(--e5) var(--e4);
+  padding: var(--e5) var(--margen-lateral);
 }
 
 .pie__marca {
   margin: 0;
   font-family: var(--fuente-titulo);
   font-size: var(--txt-md);
-  font-weight: var(--peso-fuerte);
-  color: var(--marca);
+  font-weight: var(--peso-titulo);
+  color: var(--tinta);
 }
 
 .pie__meta {
   margin: 0;
-  margin-right: auto;
   font-size: var(--txt-sm);
-}
-
-/* ==========================================================================
-   ETIQUETA DE URGENCIA
-   --------------------------------------------------------------------------
-   Version compacta del veredicto, para listas. Mismas tres senales: color,
-   palabra e icono. El historial se lee de un vistazo y ahi es donde mas
-   tienta reducirlo a un puntito de color; no se hace.
-   ========================================================================== */
-
-.etiqueta-urgencia {
-  --tono: var(--tinta-suave);
-  --tono-fondo: var(--superficie-hundida);
-  --tono-borde: var(--borde);
-
-  display: inline-flex;
-  align-items: center;
-  gap: var(--e2);
-  padding: var(--e1) var(--e3);
-  background: var(--tono-fondo);
-  border: 1px solid var(--tono-borde);
-  border-radius: var(--radio-pastilla);
-  color: var(--tono);
-  font-size: var(--txt-xs);
-  font-weight: var(--peso-fuerte);
-  white-space: nowrap;
-}
-
-.etiqueta-urgencia--leve {
-  --tono: var(--leve);
-  --tono-fondo: var(--leve-tenue);
-  --tono-borde: var(--leve-borde);
-}
-
-.etiqueta-urgencia--moderado {
-  --tono: var(--moderado);
-  --tono-fondo: var(--moderado-tenue);
-  --tono-borde: var(--moderado-borde);
-}
-
-.etiqueta-urgencia--urgente {
-  --tono: var(--urgente);
-  --tono-fondo: var(--urgente-tenue);
-  --tono-borde: var(--urgente-borde);
-}
-
-.etiqueta-urgencia__icono {
-  width: 0.75rem;
-  height: 0.75rem;
-}
-
-/* ==========================================================================
-   REJILLA DE TARJETAS
-   ========================================================================== */
-
-.rejilla {
-  display: grid;
-  gap: var(--e4);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-}
-
-/* Ficha de mascota */
-.ficha__encabezado {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--e3);
-  margin-bottom: var(--e2);
-}
-
-.ficha__especie {
-  flex: none;
-  padding: var(--e1) var(--e3);
-  background: var(--marca-tenue);
-  border-radius: var(--radio-pastilla);
-  color: var(--marca);
-  font-size: var(--txt-xs);
-  font-weight: var(--peso-medio);
-}
-
-.ficha__dato {
-  display: flex;
-  gap: var(--e2);
-  font-size: var(--txt-sm);
-}
-
-.ficha__dato dt {
-  color: var(--tinta-suave);
-}
-
-.ficha__dato dd {
-  margin: 0;
-}
-
-/* Entrada del historial */
-.entrada {
-  display: block;
-  width: 100%;
-  padding: var(--e4);
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio-tarjeta);
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color var(--transicion), box-shadow var(--transicion);
-}
-
-.entrada:hover {
-  border-color: var(--marca-borde);
-  box-shadow: var(--sombra-sutil);
-}
-
-.entrada__encabezado {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--e3);
-  flex-wrap: wrap;
-  margin-bottom: var(--e2);
-}
-
-.entrada__izquierda {
-  display: flex;
-  align-items: center;
-  gap: var(--e3);
-  flex-wrap: wrap;
-}
-
-.entrada__fecha {
-  font-size: var(--txt-sm);
-  color: var(--tinta-suave);
-  font-variant-numeric: tabular-nums;
-}
-
-.entrada__sintomas {
-  margin: 0;
-  color: var(--tinta);
-  /* Dos lineas y corta: el historial es para reconocer, no para releer. */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* ==========================================================================
-   CONTEXTO DE LA CONSULTA
-   --------------------------------------------------------------------------
-   De que mascota y cuando. Un veredicto sin sujeto no es un expediente, es
-   un mensaje suelto.
-   ========================================================================== */
-
-.contexto-consulta {
-  display: flex;
-  align-items: baseline;
-  gap: var(--e3);
-  flex-wrap: wrap;
-  margin: 0 0 var(--e4);
-}
-
-.contexto-consulta__mascota {
-  font-family: var(--fuente-titulo);
-  font-size: var(--txt-lg);
-  font-weight: var(--peso-fuerte);
-  color: var(--tinta);
-}
-
-.contexto-consulta__fecha {
-  font-size: var(--txt-sm);
-  color: var(--tinta-suave);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ==========================================================================
-   SENALES DE ALARMA
-   --------------------------------------------------------------------------
-   Es la informacion mas accionable de la pantalla: lo que hay que vigilar en
-   las proximas horas. Va en bloque propio, no como lista suelta, porque en
-   la version anterior era el contenido mas urgente presentado mas debilmente.
-   ========================================================================== */
-
-.bloque-senales {
-  padding: var(--e5);
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio-tarjeta);
-}
-
-.bloque-senales__titulo {
-  margin: 0 0 var(--e1);
-  font-family: var(--fuente-texto);
-  font-size: var(--txt-md);
-  font-weight: var(--peso-fuerte);
-}
-
-.bloque-senales__entrada {
-  margin: 0 0 var(--e4);
-  font-size: var(--txt-sm);
-  color: var(--tinta-suave);
-}
-
-.senales {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: var(--e2);
-}
-
-.senales__item {
-  display: flex;
-  align-items: center;
-  gap: var(--e3);
-  margin: 0;
-  padding: var(--e3);
-  background: var(--urgente-tenue);
-  border-radius: var(--radio-campo);
-  font-weight: var(--peso-medio);
-}
-
-.senales__item::before {
-  content: '';
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  background: var(--urgente);
-  border-radius: var(--radio-pastilla);
-}
-
-/* ==========================================================================
-   TEXTO SECUNDARIO DEL RESULTADO
-   --------------------------------------------------------------------------
-   La justificacion y los sintomas capturados son contexto, no la respuesta.
-   Antes llevaban el mismo titulo serif que las senales de alarma y competian
-   con ellas por la atencion.
-   ========================================================================== */
-
-.subtitulo-menor {
-  margin: 0 0 var(--e2);
-  font-family: var(--fuente-texto);
-  font-size: var(--txt-sm);
-  font-weight: var(--peso-fuerte);
-  color: var(--tinta-suave);
-}
-
-.cita-sintomas {
-  margin: 0;
-  padding-left: var(--e4);
-  border-left: 3px solid var(--borde-fuerte);
-  color: var(--tinta-suave);
-}
-
-.cita-sintomas p {
-  margin: 0;
 }
 
 /* ==========================================================================
@@ -934,7 +1942,7 @@ textarea.campo__control {
   margin-bottom: var(--e2);
   font-family: var(--fuente-texto);
   font-size: var(--txt-md);
-  font-weight: var(--peso-fuerte);
+  font-weight: var(--peso-negrita);
   color: var(--tinta);
 }
 
@@ -950,8 +1958,7 @@ textarea.campo__control {
   padding: var(--e4);
   background: var(--urgente-tenue);
   border: 1px solid var(--urgente-borde);
-  border-left: 4px solid var(--urgente);
-  border-radius: var(--radio-tarjeta);
+  border-radius: var(--radio-campo);
   color: var(--tinta);
 }
 
@@ -959,17 +1966,42 @@ textarea.campo__control {
   color: var(--urgente);
 }
 
+/* Cinta de confirmacion: algo salio bien (correo enviado, ya hay sesion). */
+.cinta-ok {
+  display: grid;
+  gap: var(--e3);
+  padding: var(--e4);
+  background: var(--leve-tenue);
+  border-radius: var(--radio-campo);
+  color: var(--tinta);
+}
+
+.cinta-ok p {
+  margin: 0;
+}
+
+/* Cinta de modo demostracion: los datos son simulados. */
+.cinta-demo {
+  padding: var(--e2) var(--e4);
+  background: var(--moderado-tenue);
+  border-radius: var(--radio-pastilla);
+  color: var(--moderado);
+  font-size: var(--txt-sm);
+  font-weight: var(--peso-fuerte);
+}
+
 /* ==========================================================================
    INDICADOR DE CONEXION
    --------------------------------------------------------------------------
-   Lo usa la pantalla de inicio para mostrar el resultado de /api/health.
-   Se queda en el producto terminado como diagnostico rapido.
+   Diagnostico del equipo: muestra el resultado de /api/health. Solo se ve
+   cuando algo falla.
    ========================================================================== */
 
 .conexion {
   display: inline-flex;
   align-items: center;
   gap: var(--e2);
+  margin: 0;
   padding: var(--e2) var(--e3);
   border: 1px solid var(--borde);
   border-radius: var(--radio-pastilla);

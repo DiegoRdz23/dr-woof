@@ -30,6 +30,14 @@ iniciarFirebase();
 
 // --- Middleware general ---------------------------------------------------
 
+// Detras de un proxy (al desplegar), req.ip seria la IP del proxy y el limite
+// por IP de la consulta rapida trataria a todos como una sola persona.
+// TRUST_PROXY=1 le dice a Express que lea la IP real del encabezado del proxy.
+// En local se deja apagado: ahi nadie esta detras de un proxy.
+if (process.env.TRUST_PROXY) {
+  app.set('trust proxy', Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
+}
+
 app.use(express.json({ limit: '100kb' })); // tope para no aceptar cuerpos absurdos
 
 /**
@@ -45,7 +53,7 @@ app.use(express.json({ limit: '100kb' })); // tope para no aceptar cuerpos absur
 app.use(
   cors({
     origin: ORIGEN,
-    methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   })
 );

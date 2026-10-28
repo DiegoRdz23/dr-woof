@@ -179,6 +179,37 @@ export function validarEdadMeses(valor) {
   return ok;
 }
 
+/**
+ * Edad en anios, como la pide la pantalla de perfil. Opcional.
+ *
+ * Acepta medios anios (0.5 = 6 meses) para que los cachorros no queden
+ * todos en "0". El backend guarda meses: la pantalla convierte con
+ * aniosAMeses() y el limite coincide (30 anios = 360 meses).
+ */
+export function validarEdadAnios(valor) {
+  if (valor === '' || valor === null || valor === undefined) return ok;
+
+  const numero = Number(valor);
+  if (!Number.isFinite(numero)) return falla('Escribe la edad con numeros, por ejemplo 3 o 0.5.');
+  if (numero < 0) return falla('La edad no puede ser negativa.');
+  if (numero * 12 > LIMITES.edadMesesMax) {
+    return falla(`Esa edad es demasiado alta. El maximo son ${LIMITES.edadMesesMax / 12} años.`);
+  }
+  return ok;
+}
+
+/** Convierte anios (texto o numero) a meses enteros; vacio -> null. */
+export function aniosAMeses(valor) {
+  if (valor === '' || valor === null || valor === undefined) return null;
+  return Math.round(Number(valor) * 12);
+}
+
+/** Convierte meses a anios con a lo mas un decimal; null -> ''. */
+export function mesesAAnios(meses) {
+  if (meses === null || meses === undefined || meses === '') return '';
+  return String(Math.round((Number(meses) / 12) * 10) / 10);
+}
+
 /* ==========================================================================
    Enlace con el formulario
    ========================================================================== */

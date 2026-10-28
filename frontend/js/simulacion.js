@@ -110,17 +110,67 @@ export const MASCOTAS_EJEMPLO = [
   },
 ];
 
+/**
+ * Historial de ejemplo para el modo demostracion.
+ *
+ * Las fechas se calculan contra HOY para que siempre caigan dentro de la
+ * franja de 30 dias. Canela tiene tres consultas en abdomen: asi la
+ * demostracion muestra tambien la tarjeta de patron detectado.
+ */
+export function consultasEjemplo(ahora = new Date()) {
+  const haceDias = (dias, hora = 10) => {
+    const fecha = new Date(ahora);
+    fecha.setDate(fecha.getDate() - dias);
+    fecha.setHours(hora, 15, 0, 0);
+    return fecha.toISOString();
+  };
+  const consulta = (id, mascotaId, dias, zonas, urgencia, sintomas) => ({
+    id: `sim-h${id}`,
+    mascotaId,
+    sintomas,
+    zonas,
+    duracion: '1-3',
+    senales: [],
+    urgencia,
+    orientacion: 'Mantén a tu mascota en reposo y con agua fresca a su alcance.',
+    justificacion: 'Consulta de ejemplo del modo demostración.',
+    factores: [{ nombre: 'Consulta de ejemplo', efecto: 'eleva' }],
+    recomendaciones: {
+      proximas24h: 'Si no mejora, consulta a tu veterinario.',
+      siEmpeora: 'Si no se levanta o le cuesta respirar, acude de inmediato.',
+    },
+    senalesAlarma: [],
+    aviso: AVISO_OFICIAL,
+    modelo: 'simulado',
+    urgenciaForzada: false,
+    creadoEn: haceDias(dias),
+  });
+
+  return [
+    consulta(1, 'sim-1', 2, ['abdomen'], 'moderado', 'Vómito y decaimiento desde ayer.'),
+    consulta(2, 'sim-2', 6, ['piel'], 'leve', 'Se rasca mucho detrás de las orejas.'),
+    consulta(3, 'sim-1', 11, ['abdomen'], 'leve', 'Vomitó después de comer.'),
+    consulta(4, 'sim-1', 17, ['patas'], 'urgente', 'No apoya la pata trasera.'),
+    consulta(5, 'sim-1', 24, ['abdomen'], 'leve', 'Vomitó una vez en la mañana.'),
+    consulta(6, 'sim-2', 38, ['ojos'], 'moderado', 'Lagrimeo en un ojo.'),
+  ];
+}
+
 const AVISO_OFICIAL =
   'Esta orientación es informativa y no sustituye el diagnóstico de un médico veterinario.';
 
 /**
- * Arma una consulta simulada a partir de los sintomas capturados.
+ * Arma una consulta simulada a partir de lo capturado en el triaje.
  *
- * Incluye la red de seguridad clinica de la seccion 6.5 para que la pantalla
- * de resultado se pueda probar con un caso urgente de verdad. La version que
- * cuenta es la del backend; esta solo existe para la demostracion.
+ * Sigue las mismas reglas que el backend en modo sin gasto, para que la
+ * demostracion se parezca a lo real:
+ *   - una senal de alarma marcada, o una palabra critica en el texto, eleva
+ *     a urgente (red de seguridad clinica, seccion 6.5);
+ *   - con zonas marcadas responde moderado; sin zonas, leve.
+ * La version que cuenta es la del backend; esta solo existe para la
+ * demostracion.
  */
-export function consultaEjemplo({ mascotaId, sintomas }) {
+export function consultaEjemplo({ mascotaId, sintomas, zonas = [], duracion = null, senales = [] }) {
   const texto = (sintomas ?? '')
     .toLowerCase()
     .normalize('NFD')
@@ -134,51 +184,62 @@ export function consultaEjemplo({ mascotaId, sintomas }) {
     'no puede orinar', 'chocolate', 'uvas', 'xilitol', 'cebolla', 'parto',
   ];
 
-  const hayAlarma = senalesCriticas.some((senal) => texto.includes(senal));
+  const palabraCritica = senalesCriticas.find((senal) => texto.includes(senal));
+  const base = {
+    id: `sim-consulta-${Date.now()}`,
+    mascotaId,
+    sintomas,
+    zonas,
+    duracion,
+    senales,
+    aviso: AVISO_OFICIAL,
+    modelo: 'simulado',
+    creadoEn: new Date().toISOString(),
+  };
 
-  if (hayAlarma) {
+  if (senales.length > 0 || palabraCritica) {
     return {
-      id: 'sim-consulta-1',
-      mascotaId,
-      sintomas,
+      ...base,
       urgencia: 'urgente',
       urgenciaForzada: true,
       orientacion:
         'Acude a una clínica veterinaria de inmediato. En el trayecto, mantén a tu mascota ' +
         'abrigada, sin darle comida ni agua, y evita moverla más de lo necesario.',
       justificacion:
-        'La descripción menciona una señal crítica que requiere atención profesional sin demora.',
-      senalesAlarma: [
-        'Encías pálidas o azuladas',
-        'Respiración muy rápida o entrecortada',
-        'Pérdida de consciencia',
+        'Marcaste o describiste una señal de alarma. Con esas señales no conviene esperar.',
+      factores: [
+        { nombre: senales.length ? 'Señal de alarma marcada' : `Mencionaste «${palabraCritica}»`, efecto: 'eleva' },
       ],
-      aviso: AVISO_OFICIAL,
-      modelo: 'simulado',
-      creadoEn: new Date().toISOString(),
+      recomendaciones: {
+        proximas24h: 'Sigue las indicaciones del veterinario que lo atienda.',
+        siEmpeora: 'Si pierde el conocimiento o deja de respirar, avisa al llegar a la clínica.',
+      },
+      senalesAlarma: ['Encías pálidas o azuladas', 'Respiración muy rápida', 'Pérdida de consciencia'],
     };
   }
 
+  const conZonas = zonas.length > 0;
   return {
-    id: 'sim-consulta-1',
-    mascotaId,
-    sintomas,
-    urgencia: 'moderado',
+    ...base,
+    urgencia: conZonas ? 'moderado' : 'leve',
     urgenciaForzada: false,
     orientacion:
-      'Observa a tu mascota durante las próximas 24 horas. Ofrécele agua fresca en pequeñas ' +
-      'cantidades y mantenla en un lugar tranquilo. Si no mejora o aparece alguna de las ' +
-      'señales de abajo, acude al veterinario.',
-    justificacion:
-      'Los síntomas descritos pueden tener varias causas, algunas leves. El seguimiento cercano ' +
-      'permite distinguir si se complica.',
-    senalesAlarma: [
-      'Vómito repetido por más de 12 horas',
-      'Deja de beber agua',
-      'Decaimiento marcado o no se levanta',
-    ],
-    aviso: AVISO_OFICIAL,
-    modelo: 'simulado',
-    creadoEn: new Date().toISOString(),
+      'Ofrécele agua fresca en pequeñas cantidades y mantenla en un lugar tranquilo.',
+    justificacion: conZonas
+      ? 'Hay una molestia localizada y no marcaste señales de alarma: conviene una revisión pronto.'
+      : 'Los síntomas descritos pueden tener varias causas leves y no hay señales de alarma.',
+    factores: conZonas
+      ? [
+          { nombre: 'Molestia localizada', efecto: 'eleva' },
+          { nombre: 'Sin señales de alarma', efecto: 'reduce' },
+        ]
+      : [{ nombre: 'Sin señales de alarma', efecto: 'reduce' }],
+    recomendaciones: {
+      proximas24h: conZonas
+        ? 'Agenda una revisión con tu veterinario en las próximas 24 horas.'
+        : 'Si sigue igual mañana, consulta a tu veterinario.',
+      siEmpeora: 'Vomita sangre, no se levanta o le cuesta respirar: acude de inmediato.',
+    },
+    senalesAlarma: ['Vómito repetido por más de 12 horas', 'Deja de beber agua', 'No se levanta'],
   };
 }

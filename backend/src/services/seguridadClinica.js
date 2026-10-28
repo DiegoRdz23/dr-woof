@@ -1,3 +1,5 @@
+import { SENALES } from './catalogos.js';
+
 const SENALES_CRITICAS = [
   'convulsion',
   'convulsiones',
@@ -41,9 +43,27 @@ export function buscarSenalCritica(sintomas) {
   return SENALES_CRITICAS.find((senal) => textoNormalizado.includes(senal)) ?? null;
 }
 
-export function aplicarSeguridadClinica(sintomas, respuesta) {
+/**
+ * Red de seguridad clinica (seccion 6.5 del plan).
+ *
+ * Eleva a urgente, sin importar lo que dijo el modelo, en dos casos:
+ *   1. La descripcion menciona una senal critica (lista de arriba).
+ *   2. El dueno marco al menos una casilla de "Es una emergencia?".
+ *      Si la persona dice que su mascota convulsiona, ningun modelo debe
+ *      poder contestarle "leve".
+ *
+ * El motivo se agrega como PRIMER factor, para que la tarjeta "Por que?"
+ * explique por que el nivel no coincide con lo que el modelo razono.
+ */
+export function aplicarSeguridadClinica(sintomas, respuesta, senalesMarcadas = []) {
   const senalCritica = buscarSenalCritica(sintomas);
-  const debeElevar = Boolean(senalCritica) && respuesta.urgencia !== 'urgente';
+  const senalMarcada = senalesMarcadas.length > 0 ? SENALES[senalesMarcadas[0]] : null;
+  const motivo = senalMarcada
+    ? `Señal de alarma marcada: ${senalMarcada.toLowerCase()}`
+    : senalCritica
+      ? `Señal crítica en la descripción: ${senalCritica}`
+      : null;
+  const debeElevar = Boolean(motivo) && respuesta.urgencia !== 'urgente';
 
   if (!debeElevar) {
     return { ...respuesta, urgenciaForzada: false };
@@ -53,6 +73,7 @@ export function aplicarSeguridadClinica(sintomas, respuesta) {
     ...respuesta,
     urgencia: 'urgente',
     orientacion: `${INDICACION_URGENTE} ${respuesta.orientacion}`,
+    factores: [{ nombre: motivo, efecto: 'eleva' }, ...(respuesta.factores ?? [])],
     urgenciaForzada: true,
   };
 }

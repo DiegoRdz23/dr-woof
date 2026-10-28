@@ -3,118 +3,215 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Orientación — Dr. Woof</title>
+  <title>Tu orientación — Dr. Woof</title>
 
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2316211F'/%3E%3Cg fill='%235ED3C4' transform='translate(2.4 2.4) scale(.8)'%3E%3Ccircle cx='6' cy='9' r='2.2'/%3E%3Ccircle cx='10' cy='5.5' r='2.2'/%3E%3Ccircle cx='14' cy='5.5' r='2.2'/%3E%3Ccircle cx='18' cy='9' r='2.2'/%3E%3Cpath d='M12 10.5c3 0 5.5 3.6 5.5 6 0 1.8-1.5 2.5-3 2.5-1 0-1.6-.5-2.5-.5s-1.5.5-2.5.5c-1.5 0-3-.7-3-2.5 0-2.4 2.5-6 5.5-6z'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/componentes.css">
+  <link rel="stylesheet" href="../css/animaciones.css">
+  <link rel="stylesheet" href="../css/pantallas.css">
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
 
   <header class="encabezado">
     <div class="encabezado__interior">
-      <a class="encabezado__marca" href="../index.html">
-        <span class="encabezado__huella">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M4.5 3c1 0 1.8.8 2.2 1.9l.3 1A6.9 6.9 0 0 1 12 4.6c1.9 0 3.6.7 4.9 1.8l.4-1.1C17.7 3.8 18.5 3 19.5 3c.8 0 1.5.7 1.5 1.6 0 .5-.2 1-.5 1.5l-1.2 1.6c.5 1 .7 2 .7 3.2v5.6c0 2-1.6 3.5-3.6 3.5H7.6C5.6 20 4 18.5 4 16.5v-5.6c0-1.1.3-2.2.7-3.2L3.5 6.1A2.6 2.6 0 0 1 3 4.6C3 3.7 3.7 3 4.5 3Zm4.7 7.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm5.6 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4ZM12 15.2c-1 0-1.8.4-2.2 1h4.4c-.4-.6-1.2-1-2.2-1Z"/>
-          </svg>
-        </span>
+      <a class="encabezado__marca" href="inicio.html" id="enlace-marca">
+        <span class="encabezado__huella" data-ilustracion="huella"></span>
         Dr. Woof
       </a>
-      <nav class="encabezado__nav" aria-label="Principal">
-        <a class="encabezado__enlace" href="../index.html">Inicio</a>
+      <nav class="encabezado__nav" aria-label="Principal" data-solo="cuenta" hidden>
+        <a class="encabezado__enlace" href="inicio.html" aria-current="page">Asistente IA</a>
         <a class="encabezado__enlace" href="perfil.html">Mis mascotas</a>
         <a class="encabezado__enlace" href="historial.html">Historial</a>
-        <a class="encabezado__enlace" href="registro.html" data-enlace-sesion>Entrar</a>
       </nav>
+      <div class="encabezado__acciones" data-solo="cuenta" hidden>
+        <button class="encabezado__cuenta" type="button" data-cuenta aria-label="Cuenta">?</button>
+        <div class="menu-cuenta" id="menu-cuenta" data-menu-cuenta hidden>
+          <p class="menu-cuenta__nombre" data-cuenta-nombre></p>
+          <button class="boton boton--secundario boton--ancho" type="button" data-cerrar-sesion>Cerrar sesión</button>
+        </div>
+        <a class="boton boton--ia" href="sintomas.html"><span aria-hidden="true">✦</span> Consultar a la IA</a>
+      </div>
+      <div class="encabezado__acciones" data-solo="visitante" hidden>
+        <a class="encabezado__texto" href="registro.html">Iniciar sesión</a>
+        <a class="boton boton--oscuro" href="registro.html?modo=registro">Crear cuenta gratis</a>
+      </div>
     </div>
   </header>
 
-  <main id="contenido" class="contenedor">
+  <!-- ====================================================================
+       5 · RESULTADO Y ORIENTACION (EDT 1.5.2.4)
+       SEGURIDAD: todo el texto de esta pantalla viene del modelo o lo
+       escribio la persona. resultado.js lo pinta SIEMPRE con textContent.
+       ==================================================================== -->
+  <main id="contenido" class="contenedor contenedor--amplio">
 
-    <!-- Estado inicial mientras se lee la consulta -->
-    <div class="estado" id="cargando">
-      <p class="estado__titulo">Cargando la orientación…</p>
-    </div>
-
-    <!-- Si se entra directo a esta pantalla sin haber consultado -->
     <div class="estado" id="sin-consulta" hidden>
-      <p class="estado__titulo">No hay ninguna consulta que mostrar</p>
-      <p>Describe los síntomas de tu mascota para recibir una orientación.</p>
-      <p>
-        <a class="boton boton--principal" href="sintomas.html">Describir síntomas</a>
-      </p>
+      <p class="estado__titulo">No hay una orientación para mostrar</p>
+      <p>Describe los síntomas de tu mascota para recibir una.</p>
+      <p><a class="boton boton--principal" href="sintomas.html">Hacer una consulta</a></p>
     </div>
 
-    <article id="resultado" hidden>
+    <div id="resultado" hidden>
 
-      <!-- Contexto: de qué mascota y cuándo. Un veredicto sin sujeto no es
-           un expediente, es un mensaje suelto. -->
-      <p class="contexto-consulta" id="contexto" hidden>
-        <span class="entrada__izquierda">
-          <span class="avatar avatar--chico" id="contexto-avatar" aria-hidden="true">?</span>
-          <span class="contexto-consulta__mascota" id="contexto-mascota"></span>
-        </span>
-        <span class="contexto-consulta__fecha" id="contexto-fecha"></span>
+      <p class="cinta-demo" id="cinta-demo" hidden>
+        Datos simulados: inicia sesión para que la orientación la genere el modelo y se guarde.
       </p>
 
-      <!-- ----------------------------------------------------------------
-           VEREDICTO
-           El elemento caracteristico. Comunica por tres canales a la vez:
-           barra de color, palabra e icono.
-           ---------------------------------------------------------------- -->
-      <section class="veredicto" id="veredicto" aria-labelledby="nivel">
-        <svg class="veredicto__icono" id="veredicto-icono" viewBox="0 0 24 24"
-             fill="currentColor" aria-hidden="true"></svg>
-        <h1 class="veredicto__nivel" id="nivel"></h1>
-        <p class="veredicto__accion" id="accion"></p>
-        <p class="veredicto__forzado" id="forzado" hidden></p>
+      <!-- Bloque superior -->
+      <section class="columnas nivel resultado__cabeza" id="nivel" style="--gap: var(--e6)" aria-labelledby="nivel-palabra">
+        <div class="resultado__veredicto" style="--min: 30rem; --crece: 2">
+          <p class="firma-ia texto-sm">
+            <span class="avatar-ia" data-ilustracion="huella" style="--tamano-avatar: 32px" aria-hidden="true"></span>
+            <span>Dr. Woof analizó los síntomas de <strong id="mascota-nombre">tu mascota</strong> · <span id="fecha"></span></span>
+          </p>
+          <span class="sobretitulo">Nivel de urgencia sugerido</span>
+          <h1 class="nivel__palabra slam" id="nivel-palabra">—</h1>
+          <p class="nivel__mensaje">
+            <span class="nivel__reloj" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+              </svg>
+            </span>
+            <span id="nivel-mensaje"></span>
+          </p>
+          <!-- Cuando la red de seguridad clinica elevo el nivel, se dice:
+               la persona merece saber que no lo decidio solo el modelo. -->
+          <p class="resultado__forzado" id="forzado" hidden></p>
+        </div>
+
+        <div class="resultado__lado" style="--min: 18rem">
+          <div class="resultado__escena escena" aria-hidden="true">
+            <div class="mancha morph resultado__mancha" id="mancha">
+              <div class="ilustracion sway" id="escena-dibujo" data-ilustracion="perro"></div>
+            </div>
+            <span class="burbuja-flotante fl resultado__listo">
+              <span class="burbuja-flotante__punto">
+                <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.5 2.5L10 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </span>
+              Análisis listo
+            </span>
+          </div>
+
+          <div class="escala" aria-hidden="true">
+            <span class="escala__segmento" data-nivel="leve"></span>
+            <span class="escala__segmento" data-nivel="moderado"></span>
+            <span class="escala__segmento" data-nivel="urgente"></span>
+          </div>
+          <div class="escala__etiquetas">
+            <span data-nivel="leve">Leve</span>
+            <span data-nivel="moderado">Moderado</span>
+            <span data-nivel="urgente">Urgente</span>
+          </div>
+
+          <div class="fila resultado__botones">
+            <a class="boton boton--secundario" href="sintomas.html">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+              Nueva consulta
+            </a>
+            <a class="boton boton--oscuro" id="boton-historial" href="historial.html">Ver historial</a>
+          </div>
+        </div>
       </section>
 
-      <!-- AVISO: va inmediatamente despues del veredicto, siempre visible
-           sin necesidad de desplazarse (plan, seccion 6.4). -->
-      <div class="aviso" style="margin-top: var(--e4)">
-        <svg class="aviso__icono" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-          <path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a1.1 1.1 0 1 1 0 2.2A1.1 1.1 0 0 1 10 5Zm1 10H9V9h2v6Z"/>
-        </svg>
-        <p id="aviso"></p>
+      <!-- Tres tarjetas -->
+      <div class="rejilla-auto seccion--cerca resultado__tarjetas" style="--min: 18rem; --gap: var(--e4)">
+
+        <section class="tarjeta tarjeta--compacta up u1" aria-labelledby="titulo-porque">
+          <div class="fila">
+            <span class="icono-redondo" aria-hidden="true">i</span>
+            <h2 class="titulo-tarjeta" id="titulo-porque">¿Por qué?</h2>
+          </div>
+          <p class="texto-sm texto-suave resultado__justificacion" id="justificacion"></p>
+          <ul class="resultado__factores" id="factores"></ul>
+        </section>
+
+        <section class="tarjeta tarjeta--compacta tarjeta--destacada up u2" aria-labelledby="titulo-hacer">
+          <div class="fila">
+            <span class="icono-redondo icono-redondo--marca" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="12" r="2"/></svg>
+            </span>
+            <h2 class="titulo-tarjeta" id="titulo-hacer">Qué hacer</h2>
+          </div>
+          <ol class="pasos">
+            <li class="pasos__ahora"><strong>Ahora</strong><span id="paso-ahora"></span></li>
+            <li class="pasos__pronto"><strong>Próximas 24 h</strong><span id="paso-pronto"></span></li>
+            <li class="pasos__empeora"><strong>Si empeora</strong><span id="paso-empeora"></span></li>
+          </ol>
+        </section>
+
+        <section class="tarjeta tarjeta--compacta up u3" aria-labelledby="titulo-describiste">
+          <div class="fila">
+            <span class="icono-redondo icono-redondo--cafe" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+            </span>
+            <h2 class="titulo-tarjeta" id="titulo-describiste">Lo que describiste</h2>
+          </div>
+          <div class="fila resultado__datos" id="datos-capturados" style="--gap: var(--e2)"></div>
+          <blockquote class="resultado__cita" id="cita"></blockquote>
+        </section>
       </div>
 
-      <!-- Las señales de alarma son la información más accionable de la
-           pantalla: lo que hay que vigilar en las próximas horas. Por eso van
-           en bloque propio y no como una lista suelta. -->
-      <section class="bloque-senales" style="margin-top: var(--e6)">
-        <h2 class="bloque-senales__titulo">Vigila estas señales</h2>
-        <p class="bloque-senales__entrada">Si aparece cualquiera, acude al veterinario.</p>
-        <ul class="senales" id="senales"></ul>
+      <!-- Ficha para el veterinario -->
+      <section class="bloque bloque--menta bloque--grande seccion--cerca columnas resultado__ficha" style="--gap: var(--e6); --alinear: center" aria-labelledby="titulo-ficha">
+        <div class="resultado__ficha-texto" style="--min: 20rem">
+          <span class="sobretitulo sobretitulo--marca">Nuevo · Para tu veterinario</span>
+          <h2 class="titulo-seccion resultado__ficha-titulo" id="titulo-ficha">Lleva esta valoración <span class="hl">a la clínica</span>.</h2>
+          <p class="texto-suave">
+            Una ficha de una página con los datos de <span id="ficha-texto-nombre">tu mascota</span>,
+            los síntomas, la zona y el nivel sugerido. Descárgala o muéstrala en la clínica.
+          </p>
+          <div class="fila">
+            <button class="boton boton--principal" type="button" id="descargar">Descargar PDF</button>
+            <button class="boton boton--secundario" type="button" id="compartir">Compartir</button>
+          </div>
+          <p class="nota" id="compartir-estado" role="status"></p>
+        </div>
+
+        <div class="resultado__ficha-tarjeta" style="--min: 20rem">
+          <article class="ficha-vet fl fl--lento" aria-labelledby="titulo-valoracion">
+            <div class="ficha-vet__encabezado">
+              <h3 class="titulo-tarjeta" id="titulo-valoracion">Ficha de valoración</h3>
+              <span class="etiqueta-nivel" id="ficha-etiqueta"></span>
+            </div>
+            <div class="fila" style="margin-top: var(--e3)">
+              <span class="avatar" id="ficha-avatar" aria-hidden="true">?</span>
+              <div>
+                <p class="ficha-vet__nombre" id="ficha-nombre"></p>
+                <p class="nota" id="ficha-detalle"></p>
+              </div>
+            </div>
+            <dl class="ficha-vet__datos">
+              <div class="ficha-vet__dato"><dt>Zona</dt><dd id="ficha-zona"></dd></div>
+              <div class="ficha-vet__dato"><dt>Síntomas</dt><dd id="ficha-sintomas"></dd></div>
+              <div class="ficha-vet__dato"><dt>Desde</dt><dd id="ficha-desde"></dd></div>
+              <div class="ficha-vet__dato"><dt>Señales de alarma</dt><dd id="ficha-senales"></dd></div>
+            </dl>
+            <p class="ficha-vet__qr">Fecha de la valoración: <strong id="ficha-fecha"></strong></p>
+          </article>
+        </div>
       </section>
 
-      <section style="margin-top: var(--e6)">
-        <h3 class="subtitulo-menor">Por qué se clasificó así</h3>
-        <p id="justificacion"></p>
-      </section>
-
-      <section style="margin-top: var(--e5)">
-        <h3 class="subtitulo-menor">Lo que nos contaste</h3>
-        <blockquote class="cita-sintomas">
-          <p id="sintomas"></p>
-        </blockquote>
-      </section>
-
-      <div class="pila" style="margin-top: var(--e7)">
-        <a class="boton boton--secundario" href="sintomas.html">Hacer otra consulta</a>
-        <p class="texto-sm texto-suave" id="pie-modelo"></p>
+      <!-- Pie -->
+      <div class="fila fila--separada resultado__pie">
+        <p class="aviso" id="aviso">
+          <svg class="aviso__icono" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a1.1 1.1 0 1 1 0 2.2A1.1 1.1 0 0 1 10 5Zm1 10H9V9h2v6Z"/>
+          </svg>
+          <span id="aviso-texto">Dr. Woof ofrece orientación informativa y no sustituye el diagnóstico de un médico veterinario.</span>
+        </p>
+        <p class="nota" id="guardado" hidden></p>
       </div>
-
-    </article>
-
+    </div>
   </main>
 
+  <script type="module" src="../js/ilustraciones.js"></script>
   <script type="module" src="../js/resultado.js"></script>
 </body>
 </html>

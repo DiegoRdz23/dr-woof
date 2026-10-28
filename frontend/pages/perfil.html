@@ -5,119 +5,171 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mis mascotas — Dr. Woof</title>
 
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2316211F'/%3E%3Cg fill='%235ED3C4' transform='translate(2.4 2.4) scale(.8)'%3E%3Ccircle cx='6' cy='9' r='2.2'/%3E%3Ccircle cx='10' cy='5.5' r='2.2'/%3E%3Ccircle cx='14' cy='5.5' r='2.2'/%3E%3Ccircle cx='18' cy='9' r='2.2'/%3E%3Cpath d='M12 10.5c3 0 5.5 3.6 5.5 6 0 1.8-1.5 2.5-3 2.5-1 0-1.6-.5-2.5-.5s-1.5.5-2.5.5c-1.5 0-3-.7-3-2.5 0-2.4 2.5-6 5.5-6z'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/componentes.css">
+  <link rel="stylesheet" href="../css/animaciones.css">
+  <link rel="stylesheet" href="../css/pantallas.css">
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
 
+  <!-- Encabezado de usuario registrado (pantallas 2 a 6). -->
   <header class="encabezado">
     <div class="encabezado__interior">
-      <a class="encabezado__marca" href="../index.html">
-        <span class="encabezado__huella">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M4.5 3c1 0 1.8.8 2.2 1.9l.3 1A6.9 6.9 0 0 1 12 4.6c1.9 0 3.6.7 4.9 1.8l.4-1.1C17.7 3.8 18.5 3 19.5 3c.8 0 1.5.7 1.5 1.6 0 .5-.2 1-.5 1.5l-1.2 1.6c.5 1 .7 2 .7 3.2v5.6c0 2-1.6 3.5-3.6 3.5H7.6C5.6 20 4 18.5 4 16.5v-5.6c0-1.1.3-2.2.7-3.2L3.5 6.1A2.6 2.6 0 0 1 3 4.6C3 3.7 3.7 3 4.5 3Zm4.7 7.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm5.6 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4ZM12 15.2c-1 0-1.8.4-2.2 1h4.4c-.4-.6-1.2-1-2.2-1Z"/>
-          </svg>
-        </span>
+      <a class="encabezado__marca" href="inicio.html">
+        <span class="encabezado__huella" data-ilustracion="huella"></span>
         Dr. Woof
       </a>
       <nav class="encabezado__nav" aria-label="Principal">
-        <a class="encabezado__enlace" href="../index.html">Inicio</a>
+        <a class="encabezado__enlace" href="inicio.html">Asistente IA</a>
         <a class="encabezado__enlace" href="perfil.html" aria-current="page">Mis mascotas</a>
         <a class="encabezado__enlace" href="historial.html">Historial</a>
-        <a class="encabezado__enlace" href="registro.html" data-enlace-sesion>Entrar</a>
       </nav>
+      <div class="encabezado__acciones">
+        <button class="encabezado__cuenta" type="button" data-cuenta aria-label="Cuenta">?</button>
+        <div class="menu-cuenta" id="menu-cuenta" data-menu-cuenta hidden>
+          <p class="menu-cuenta__nombre" data-cuenta-nombre></p>
+          <button class="boton boton--secundario boton--ancho" type="button" data-cerrar-sesion>Cerrar sesión</button>
+        </div>
+        <a class="boton boton--ia" href="sintomas.html"><span aria-hidden="true">✦</span> Consultar a la IA</a>
+      </div>
     </div>
   </header>
 
+  <!-- ====================================================================
+       3 · PERFIL DE LA MASCOTA (EDT 1.5.2.2)
+       Alta y edicion. ?id=<id> abre una mascota; ?nueva=1 abre el alta.
+       ==================================================================== -->
   <main id="contenido" class="contenedor contenedor--amplio">
 
-    <h1>Mis mascotas</h1>
+    <p class="cinta-demo" id="cinta-demo" hidden>
+      Modo demostración: sin sesión iniciada, los cambios solo se guardan en esta pestaña.
+    </p>
+
+    <!-- Pestanas de mascota: cada una es un boton con aria-pressed. -->
+    <div class="fila perfil__pestanas" role="group" aria-label="Elegir mascota" id="pestanas">
+      <button class="chip perfil__agregar" type="button" id="agregar" aria-label="Agregar mascota">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>
+        </svg>
+      </button>
+    </div>
 
     <div class="cinta-error" id="error-servidor" hidden role="alert">
       <span id="error-servidor-texto"></span>
     </div>
 
-    <!-- --------------------------------------------------------------
-         LISTADO
-         -------------------------------------------------------------- -->
-    <section aria-labelledby="titulo-listado">
-      <h2 id="titulo-listado" class="solo-lectores">Mascotas registradas</h2>
-      <div id="listado" aria-live="polite">
-        <div class="estado"><p class="estado__titulo">Cargando…</p></div>
+    <div class="columnas perfil" style="--gap: var(--e7)">
+
+      <!-- Columna izquierda: avatar, nombre y nota del asistente -->
+      <div class="perfil__identidad" style="--min: 18rem; --crece: 0">
+        <div class="avatar-perfil" id="avatar-perfil" data-especie="perro" aria-hidden="true">
+          <span class="avatar-perfil__anillo gira gira--rapido"></span>
+          <div class="avatar-perfil__circulo">
+            <div class="ilustracion avatar-perfil__dibujo pop" id="avatar-dibujo" data-ilustracion="perro"></div>
+          </div>
+        </div>
+
+        <p class="perfil__nombre" id="nombre-grande" aria-live="polite">Nueva mascota</p>
+
+        <div class="bloque bloque--menta perfil__nota">
+          <span class="avatar-ia pulso" data-ilustracion="huella" aria-hidden="true"></span>
+          <p>
+            Dr. Woof usará estos datos para que cada orientación considere la
+            especie, la edad y los antecedentes de tu mascota. Solo tú puedes verlos.
+          </p>
+        </div>
       </div>
-    </section>
 
-    <!-- --------------------------------------------------------------
-         ALTA
-         -------------------------------------------------------------- -->
-    <section style="margin-top: var(--e7)" aria-labelledby="titulo-alta">
-      <h2 id="titulo-alta">Registrar una mascota</h2>
-      <p class="texto-suave">
-        Solo el nombre y la especie son obligatorios. Si es rescatada y no sabes
-        su raza o su edad, déjalo en blanco.
-      </p>
+      <!-- Columna derecha: formulario -->
+      <form class="perfil__formulario" id="form-mascota" novalidate style="--min: 26rem">
+        <h1 class="perfil__titulo">Perfil de la mascota</h1>
 
-      <form class="pila" id="form-mascota" novalidate style="margin-top: var(--e5); max-width: 32rem">
+        <div class="perfil__rejilla">
+          <div class="campo" data-campo="nombre">
+            <label class="campo__etiqueta" for="nombre">Nombre</label>
+            <input class="campo__control" type="text" id="nombre" name="nombre"
+                   placeholder="Nombre de tu mascota" maxlength="60" required>
+            <p class="campo__error" id="nombre-error" hidden></p>
+          </div>
 
-        <div class="campo" data-campo="nombre">
-          <label class="campo__etiqueta" for="nombre">
-            Nombre<span class="campo__requerido" aria-hidden="true">*</span>
-          </label>
-          <input class="campo__control" type="text" id="nombre" name="nombre" required>
-          <p class="campo__error" id="nombre-error" hidden></p>
-        </div>
+          <div class="campo" data-campo="especie">
+            <span class="campo__etiqueta" id="etiqueta-especie">Especie</span>
+            <!-- El valor viaja en el input oculto; los botones solo lo eligen. -->
+            <input type="hidden" class="campo__control" id="especie" name="especie" value="perro">
+            <div class="segmentado" role="group" aria-labelledby="etiqueta-especie" id="grupo-especie">
+              <button class="chip" type="button" data-valor="perro" aria-pressed="true">Perro</button>
+              <button class="chip" type="button" data-valor="gato" aria-pressed="false">Gato</button>
+              <button class="chip" type="button" data-valor="otro" aria-pressed="false">Otro</button>
+            </div>
+            <p class="campo__error" id="especie-error" hidden></p>
+          </div>
 
-        <div class="campo" data-campo="especie">
-          <label class="campo__etiqueta" for="especie">
-            Especie<span class="campo__requerido" aria-hidden="true">*</span>
-          </label>
-          <select class="campo__control" id="especie" name="especie" required>
-            <option value="">Elige una…</option>
-            <option value="perro">Perro</option>
-            <option value="gato">Gato</option>
-            <option value="otro">Otro</option>
-          </select>
-          <p class="campo__error" id="especie-error" hidden></p>
-        </div>
+          <div class="campo" data-campo="raza">
+            <label class="campo__etiqueta" for="raza">Raza</label>
+            <input class="campo__control" type="text" id="raza" name="raza"
+                   placeholder="Ej. mestizo, labrador..." maxlength="60">
+            <p class="campo__error" id="raza-error" hidden></p>
+          </div>
 
-        <div class="campo" data-campo="raza">
-          <label class="campo__etiqueta" for="raza">Raza</label>
-          <input class="campo__control" type="text" id="raza" name="raza"
-                 placeholder="Mestiza, labrador, siamés…">
-          <p class="campo__error" id="raza-error" hidden></p>
-        </div>
-
-        <div class="campo" data-campo="edadMeses">
-          <label class="campo__etiqueta" for="edadMeses">Edad en meses</label>
-          <input class="campo__control" type="number" id="edadMeses" name="edadMeses"
-                 min="0" max="360" inputmode="numeric">
-          <p class="campo__ayuda">Un año son 12 meses. Si no la sabes, déjalo vacío.</p>
-          <p class="campo__error" id="edadMeses-error" hidden></p>
+          <div class="campo" data-campo="edadAnios">
+            <label class="campo__etiqueta" for="edadAnios">Edad</label>
+            <input class="campo__control" type="number" id="edadAnios" name="edadAnios"
+                   placeholder="Años" min="0" max="30" step="0.5" inputmode="decimal">
+            <p class="campo__error" id="edadAnios-error" hidden></p>
+          </div>
         </div>
 
         <div class="campo" data-campo="antecedentes">
-          <label class="campo__etiqueta" for="antecedentes">Antecedentes médicos</label>
-          <textarea class="campo__control" id="antecedentes" name="antecedentes"
-                    placeholder="Cirugías, alergias, enfermedades crónicas, vacunas pendientes…"></textarea>
-          <p class="campo__ayuda">Ayudan a que la orientación sea más precisa.</p>
+          <label class="campo__etiqueta" for="antecedentes">Antecedentes básicos</label>
+          <textarea class="campo__control" id="antecedentes" name="antecedentes" maxlength="500"
+                    placeholder="Vacunas, alergias, enfermedades previas..."></textarea>
           <p class="campo__error" id="antecedentes-error" hidden></p>
         </div>
 
-        <button class="boton boton--principal" type="submit" id="enviar">
-          Registrar mascota
-        </button>
+        <ul class="rejilla-auto perfil__ayudas" style="--min: 11rem; --gap: var(--e3)">
+          <li class="bloque bloque--durazno-suave">
+            <strong>Especie</strong>
+            <span>Ajusta las preguntas y el mapa del cuerpo.</span>
+          </li>
+          <li class="bloque bloque--menta">
+            <strong>Edad</strong>
+            <span>Cachorros y seniors se valoran con más cautela.</span>
+          </li>
+          <li class="bloque bloque--lila">
+            <strong>Antecedentes</strong>
+            <span>Aparecen en la ficha para el veterinario.</span>
+          </li>
+        </ul>
 
+        <div class="fila perfil__acciones">
+          <a class="boton boton--secundario boton--formulario" href="inicio.html">Cancelar</a>
+          <button class="boton boton--oscuro boton--formulario" type="submit" id="enviar">Guardar mascota</button>
+        </div>
       </form>
-    </section>
 
+    </div>
   </main>
 
+  <footer class="pie">
+    <div class="pie__interior">
+      <p class="pie__marca">Dr. Woof</p>
+      <p class="aviso">
+        <svg class="aviso__icono" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a1.1 1.1 0 1 1 0 2.2A1.1 1.1 0 0 1 10 5Zm1 10H9V9h2v6Z"/>
+        </svg>
+        Dr. Woof ofrece orientación informativa y no sustituye el diagnóstico de un médico veterinario.
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="../js/ilustraciones.js"></script>
   <script type="module" src="../js/perfil.js"></script>
 </body>
 </html>

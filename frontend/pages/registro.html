@@ -3,117 +3,140 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Crear cuenta — Dr. Woof</title>
+  <title>Iniciar sesión — Dr. Woof</title>
 
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2316211F'/%3E%3Cg fill='%235ED3C4' transform='translate(2.4 2.4) scale(.8)'%3E%3Ccircle cx='6' cy='9' r='2.2'/%3E%3Ccircle cx='10' cy='5.5' r='2.2'/%3E%3Ccircle cx='14' cy='5.5' r='2.2'/%3E%3Ccircle cx='18' cy='9' r='2.2'/%3E%3Cpath d='M12 10.5c3 0 5.5 3.6 5.5 6 0 1.8-1.5 2.5-3 2.5-1 0-1.6-.5-2.5-.5s-1.5.5-2.5.5c-1.5 0-3-.7-3-2.5 0-2.4 2.5-6 5.5-6z'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/componentes.css">
+  <link rel="stylesheet" href="../css/animaciones.css">
+  <link rel="stylesheet" href="../css/pantallas.css">
 </head>
 <body>
-  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <a class="saltar" href="#formulario">Saltar al formulario</a>
 
-  <header class="encabezado">
-    <div class="encabezado__interior">
+  <!-- ====================================================================
+       1 · REGISTRO E INICIO DE SESION (EDT 1.5.2.1)
+       Dos columnas a toda la altura: a la izquierda el mensaje del
+       servicio, a la derecha el formulario. Un solo formulario con dos
+       modos: "sesion" (por omision) y "registro" (?modo=registro).
+       ==================================================================== -->
+
+  <div class="acceso">
+
+    <aside class="acceso__lado">
       <a class="encabezado__marca" href="../index.html">
-        <span class="encabezado__huella">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M4.5 3c1 0 1.8.8 2.2 1.9l.3 1A6.9 6.9 0 0 1 12 4.6c1.9 0 3.6.7 4.9 1.8l.4-1.1C17.7 3.8 18.5 3 19.5 3c.8 0 1.5.7 1.5 1.6 0 .5-.2 1-.5 1.5l-1.2 1.6c.5 1 .7 2 .7 3.2v5.6c0 2-1.6 3.5-3.6 3.5H7.6C5.6 20 4 18.5 4 16.5v-5.6c0-1.1.3-2.2.7-3.2L3.5 6.1A2.6 2.6 0 0 1 3 4.6C3 3.7 3.7 3 4.5 3Zm4.7 7.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm5.6 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4ZM12 15.2c-1 0-1.8.4-2.2 1h4.4c-.4-.6-1.2-1-2.2-1Z"/>
-          </svg>
-        </span>
+        <span class="encabezado__huella" data-ilustracion="huella"></span>
         Dr. Woof
       </a>
-      <nav class="encabezado__nav" aria-label="Principal">
-        <a class="encabezado__enlace" href="../index.html">Inicio</a>
-        <a class="encabezado__enlace" href="perfil.html">Mis mascotas</a>
-        <a class="encabezado__enlace" href="historial.html">Historial</a>
-        <a class="encabezado__enlace" href="registro.html" aria-current="page" data-enlace-sesion>Entrar</a>
-      </nav>
-    </div>
-  </header>
 
-  <main id="contenido" class="contenedor">
-
-    <h1 id="titulo">Crear cuenta</h1>
-    <p class="texto-suave" id="subtitulo">
-      Con una cuenta guardamos el historial de consultas de cada mascota.
-    </p>
-
-    <!-- Aviso cuando ya hay sesion iniciada, para que nadie recorra la
-         aplicacion creyendo que entro cuando no. -->
-    <div class="aviso" id="ya-dentro" hidden>
-      <svg class="aviso__icono" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-        <path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm4.3 6.4-5 6a1 1 0 0 1-1.5.1L5.4 11a1 1 0 1 1 1.3-1.5l1.6 1.5 4.3-5.2a1 1 0 0 1 1.6 1.3Z"/>
-      </svg>
-      <p>
-        Ya tienes la sesión iniciada como <strong id="ya-dentro-nombre"></strong>.
-        <a href="perfil.html">Ir a mis mascotas</a>
-      </p>
-    </div>
-
-    <!-- Errores del servidor. Oculto hasta que haga falta. -->
-    <div class="cinta-error" id="error-servidor" hidden role="alert">
-      <span id="error-servidor-texto"></span>
-    </div>
-
-    <form class="pila" id="form-registro" novalidate style="margin-top: var(--e5)">
-
-      <div class="campo" data-campo="nombre" id="grupo-nombre">
-        <label class="campo__etiqueta" for="nombre">
-          Tu nombre<span class="campo__requerido" aria-hidden="true">*</span>
-        </label>
-        <input class="campo__control" type="text" id="nombre" name="nombre"
-               autocomplete="name" required>
-        <p class="campo__error" id="nombre-error" hidden></p>
+      <div class="acceso__escena escena" aria-hidden="true">
+        <div class="mancha mancha--durazno morph acceso__perro">
+          <div class="ilustracion sway" data-ilustracion="perro"></div>
+        </div>
+        <div class="mancha mancha--menta morph acceso__gato">
+          <div class="ilustracion fl" data-ilustracion="gato"></div>
+        </div>
+        <span class="burbuja-flotante fl acceso__burbuja"><span class="burbuja-flotante__punto pulso"></span>¿Cómo está tu mascota hoy?</span>
       </div>
 
-      <div class="campo" data-campo="email">
-        <label class="campo__etiqueta" for="email">
-          Correo electrónico<span class="campo__requerido" aria-hidden="true">*</span>
-        </label>
-        <input class="campo__control" type="email" id="email" name="email"
-               autocomplete="email" required>
-        <p class="campo__ayuda">Lo usarás para entrar.</p>
-        <p class="campo__error" id="email-error" hidden></p>
+      <div class="acceso__mensaje">
+        <h2 class="titulo-seccion">Entiende a tu mascota <span class="hl">antes</span> de ir al veterinario.</h2>
+        <p class="texto-suave">
+          Señala dónde le duele, describe lo que observas y recibe en minutos
+          una orientación clara: leve, moderado o urgente, con el porqué.
+        </p>
+        <p class="aviso">
+          <svg class="aviso__icono" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a1.1 1.1 0 1 1 0 2.2A1.1 1.1 0 0 1 10 5Zm1 10H9V9h2v6Z"/>
+          </svg>
+          Dr. Woof ofrece orientación informativa y no sustituye el diagnóstico de un médico veterinario.
+        </p>
       </div>
+    </aside>
 
-      <div class="campo" data-campo="password">
-        <label class="campo__etiqueta" for="password">
-          Contraseña<span class="campo__requerido" aria-hidden="true">*</span>
-        </label>
-        <input class="campo__control" type="password" id="password" name="password"
-               autocomplete="new-password" required>
-        <p class="campo__ayuda">Al menos 8 caracteres.</p>
-        <p class="campo__error" id="password-error" hidden></p>
+    <main class="acceso__formulario" id="formulario">
+      <div class="acceso__caja">
+
+        <h1 class="acceso__titulo" id="titulo">Bienvenido de nuevo</h1>
+        <p class="texto-suave" id="subtitulo">Inicia sesión para hablar con Dr. Woof.</p>
+
+        <!-- Ya hay sesion: se oculta el formulario para que nadie dude de
+             si entro o no. -->
+        <div class="cinta-ok" id="ya-dentro" hidden>
+          <p>
+            Ya tienes la sesión iniciada como <strong id="ya-dentro-nombre"></strong>.
+          </p>
+          <a class="boton boton--oscuro boton--grande boton--ancho" href="inicio.html">Ir a mi inicio <span aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="cinta-error" id="error-servidor" hidden role="alert">
+          <span id="error-servidor-texto"></span>
+        </div>
+
+        <!-- Confirmacion del correo de recuperacion. role=status para que
+             el lector de pantalla la anuncie sin interrumpir. -->
+        <div class="cinta-ok" id="aviso-recuperacion" hidden role="status">
+          <p id="aviso-recuperacion-texto"></p>
+        </div>
+
+        <form class="acceso__campos" id="form-registro" novalidate>
+
+          <div class="campo" data-campo="nombre" id="grupo-nombre" hidden>
+            <label class="campo__etiqueta" for="nombre">Tu nombre</label>
+            <input class="campo__control" type="text" id="nombre" name="nombre"
+                   autocomplete="name" placeholder="Cómo te llamamos">
+            <p class="campo__error" id="nombre-error" hidden></p>
+          </div>
+
+          <div class="campo" data-campo="email">
+            <label class="campo__etiqueta" for="email">Correo electrónico</label>
+            <input class="campo__control" type="email" id="email" name="email"
+                   autocomplete="email" placeholder="tucorreo@ejemplo.com" required>
+            <p class="campo__error" id="email-error" hidden></p>
+          </div>
+
+          <div class="campo" data-campo="password">
+            <label class="campo__etiqueta" for="password">Contraseña</label>
+            <input class="campo__control" type="password" id="password" name="password"
+                   autocomplete="current-password" placeholder="Tu contraseña" required>
+            <p class="campo__ayuda" id="ayuda-password" hidden>Al menos 8 caracteres.</p>
+            <p class="campo__error" id="password-error" hidden></p>
+            <button class="boton boton--texto campo__enlace" type="button" id="olvide">¿Olvidaste tu contraseña?</button>
+          </div>
+
+          <div class="campo" data-campo="passwordRepetida" id="grupo-repetida" hidden>
+            <label class="campo__etiqueta" for="passwordRepetida">Repite la contraseña</label>
+            <input class="campo__control" type="password" id="passwordRepetida"
+                   name="passwordRepetida" autocomplete="new-password">
+            <p class="campo__error" id="passwordRepetida-error" hidden></p>
+          </div>
+
+          <button class="boton boton--oscuro boton--grande boton--ancho" type="submit" id="enviar">
+            Entrar →
+          </button>
+
+          <p class="separador" id="texto-cambio">¿Primera vez aquí?</p>
+
+          <button class="boton boton--secundario boton--grande boton--ancho" type="button" id="cambiar-modo">
+            Crear una cuenta gratis
+          </button>
+
+          <p class="texto-centro" style="margin: 0">
+            <a class="acceso__rapida" href="sintomas.html?rapida=1">Solo quiero hacer una consulta rápida</a>
+          </p>
+
+        </form>
       </div>
+    </main>
 
-      <div class="campo" data-campo="passwordRepetida" id="grupo-repetida">
-        <label class="campo__etiqueta" for="passwordRepetida">
-          Repite la contraseña<span class="campo__requerido" aria-hidden="true">*</span>
-        </label>
-        <input class="campo__control" type="password" id="passwordRepetida"
-               name="passwordRepetida" autocomplete="new-password" required>
-        <p class="campo__error" id="passwordRepetida-error" hidden></p>
-      </div>
+  </div>
 
-      <button class="boton boton--principal boton--ancho" type="submit" id="enviar">
-        Crear cuenta
-      </button>
-
-      <p class="texto-sm texto-suave" style="text-align: center">
-        <span id="texto-cambio">¿Ya tienes cuenta?</span>
-        <button class="boton boton--texto" type="button" id="cambiar-modo">
-          Iniciar sesión
-        </button>
-      </p>
-
-    </form>
-
-  </main>
-
+  <script type="module" src="../js/ilustraciones.js"></script>
   <script type="module" src="../js/registro.js"></script>
 </body>
 </html>

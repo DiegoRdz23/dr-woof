@@ -56,13 +56,43 @@ test('serializa una consulta con la forma exacta pública', () => {
     'id',
     'mascotaId',
     'sintomas',
+    'zonas',
+    'duracion',
+    'senales',
     'urgencia',
     'orientacion',
     'justificacion',
+    'factores',
+    'recomendaciones',
     'senalesAlarma',
     'aviso',
     'modelo',
     'urgenciaForzada',
     'creadoEn',
   ]);
+});
+
+test('una consulta anterior al contrato v2 sale con los campos nuevos vacíos', () => {
+  const resultado = serializarConsulta({
+    id: 'consulta-vieja',
+    data: () => ({
+      ownerId: 'privado',
+      mascotaId: 'mascota-1',
+      sintomas: 'Tiene malestar desde hace varias horas.',
+      urgencia: 'leve',
+      orientacion: 'Vigila.',
+      justificacion: 'Sin señales.',
+      senalesAlarma: [],
+      aviso: 'Aviso',
+      modelo: 'simulado',
+      urgenciaForzada: false,
+      creadoEn,
+    }),
+  });
+
+  assert.deepEqual(resultado.zonas, []);
+  assert.equal(resultado.duracion, null);
+  assert.deepEqual(resultado.senales, []);
+  assert.deepEqual(resultado.factores, []);
+  assert.deepEqual(resultado.recomendaciones, { proximas24h: '', siEmpeora: '' });
 });

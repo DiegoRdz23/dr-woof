@@ -1,349 +1,210 @@
 /**
- * Pantalla de inicio.
+ * Pantalla 2 · Inicio con asistente de IA (EDT 1.5.2.6).
  *
- * El hero contiene el campo de sintomas: no un boton que lleve a el. Quien
- * llega con una mascota enferma no quiere navegar, y cada paso de mas es un
- * paso donde alguien nervioso se pierde.
+ * El asistente ocupa el centro: se elige la mascota, se marcan zonas y se
+ * describe lo que se observa. "Analizar" NO manda la consulta: lleva todo al
+ * triaje, donde se revisan las senales de alarma antes de enviar. Saltarse
+ * esa revision seria analizar sin haber preguntado si es una emergencia.
  *
- * Debajo va el resumen de la seccion 6.4, pantalla 6: mascotas registradas y
- * ultima consulta.
+ * Debajo: patron detectado (si existe), acceso a emergencias y las ultimas
+ * tres orientaciones.
  */
 
-import {
-  consultarSalud,
-  listarMascotas,
-  listarConsultas,
-  crearConsulta,
-  interpretarError,
-} from './api.js';
-import { prepararSesion } from './sesion.js';
-import { conectarFormulario, validarSintomas, LIMITES } from './validaciones.js';
-import {
-  conRespaldo,
-  backendNoListo,
-  guardar,
-  leer,
-  MASCOTAS_EJEMPLO,
-  consultaEjemplo,
-} from './simulacion.js';
-import {
-  crearAvatarMascota,
-  crearEtiquetaUrgencia,
-  formatearFecha,
-  crearEstadoVacio,
-  obtenerPersonalizacionHero,
-} from './presentacion.js';
+import { consultarSalud, listarMascotas, listarConsultas, interpretarError } from './api.js';
+import { prepararSesion, nombreVisible } from './sesion.js';
+import { conRespaldo, guardar, leer, MASCOTAS_EJEMPLO, consultasEjemplo } from './simulacion.js';
+import { crearAvatarMascota, crearEtiquetaUrgencia, formatearFechaCorta } from './presentacion.js';
+import { conectarGrupo } from './chips.js';
+import { conectarDictado } from './dictado.js';
+import { guardarBorrador } from './borrador.js';
+import { detectarPatrones } from './patrones.js';
+import { etiquetaZona } from './triaje-datos.js';
+
+const ESPECIES = { perro: 'Perro', gato: 'Gato', otro: 'Otro' };
+const $ = (id) => document.getElementById(id);
+
+let mascotas = [];
+let seleccionMascota = null;
 
 /* ==========================================================================
    Estado de conexion
    --------------------------------------------------------------------------
    Es diagnostico para el equipo, no informacion para el usuario. Por eso el
-   indicador arranca oculto y SOLO aparece cuando algo falla: a quien viene
-   con una mascota enferma no le importa la version del servidor.
+   indicador arranca oculto y SOLO aparece cuando algo falla.
    ========================================================================== */
-
-const contenedorConexion = document.getElementById('conexion');
-const textoConexion = document.getElementById('conexion-texto');
 
 async function comprobarConexion() {
   try {
     await consultarSalud();
   } catch (error) {
     const { mensaje } = interpretarError(error);
-    contenedorConexion.classList.add('conexion--falla');
-    textoConexion.textContent = mensaje;
-    contenedorConexion.hidden = false;
+    $('conexion').classList.add('conexion--falla');
+    $('conexion-texto').textContent = mensaje;
+    $('conexion').hidden = false;
     console.error('[inicio] Fallo la comprobacion de salud:', error);
   }
 }
 
 /* ==========================================================================
-   Formulario del hero
+   Caja del asistente
    ========================================================================== */
 
-const formulario = document.getElementById('form-hero');
-const grupoMascota = document.getElementById('grupo-mascota');
-const selector = document.getElementById('mascotaId');
-const areaSintomas = document.getElementById('sintomas');
-const contador = document.getElementById('contador');
-const boton = document.getElementById('enviar');
-const cintaError = document.getElementById('error-servidor');
-const cintaErrorTexto = document.getElementById('error-servidor-texto');
-const tituloHero = document.getElementById('titulo-hero');
-const lineaContexto = document.getElementById('linea-contexto');
-const contextoAvatar = document.getElementById('contexto-avatar');
-const contextoNombre = document.getElementById('contexto-nombre');
-const contextoDetalle = document.getElementById('contexto-detalle');
+/** Un boton del selector: avatar con inicial, nombre y especie. */
+function crearOpcionMascota(mascota) {
+  const boton = document.createElement('button');
+  boton.type = 'button';
+  boton.className = 'asistente__mascota';
+  boton.dataset.valor = mascota.id;
+  boton.setAttribute('aria-pressed', 'false');
 
-const validarTodo = conectarFormulario(formulario, { sintomas: validarSintomas });
+  const texto = document.createElement('span');
+  const nombre = document.createElement('strong');
+  nombre.textContent = mascota.nombre; // lo escribio el usuario: textContent
+  const especie = document.createElement('span');
+  especie.textContent = ESPECIES[mascota.especie] ?? mascota.especie;
+  texto.append(nombre, especie);
 
-function mostrarErrorServidor(mensaje) {
-  cintaErrorTexto.textContent = mensaje;
-  cintaError.hidden = false;
+  boton.append(crearAvatarMascota(mascota.nombre, { chico: true, especie: mascota.especie }), texto);
+  return boton;
 }
 
-function marcarOcupado(ocupado) {
-  boton.disabled = ocupado;
-  boton.setAttribute('aria-busy', String(ocupado));
-  // Se cambia el TEXTO, no solo un girito: un lector de pantalla anuncia el
-  // texto, la animacion no le dice nada.
-  boton.textContent = ocupado ? 'Analizando síntomas…' : 'Obtener orientación';
-}
-
-function actualizarContador() {
-  const largo = areaSintomas.value.trim().length;
-
-  if (largo < LIMITES.sintomasMin) {
-    contador.textContent = `${largo} de ${LIMITES.sintomasMin} caracteres mínimos`;
-    contador.classList.add('campo__contador--corto');
-  } else {
-    contador.textContent = `${largo} de ${LIMITES.sintomasMax} caracteres`;
-    contador.classList.remove('campo__contador--corto');
-  }
-}
-
-areaSintomas.addEventListener('input', actualizarContador);
-
-function crearOpcion(valor, texto) {
-  const opcion = document.createElement('option');
-  opcion.value = valor;
-  opcion.textContent = texto;
-  return opcion;
-}
-
-/**
- * Personaliza la portada solo cuando la identidad de la mascota es inequivoca.
- * Sin sesion no se usan los datos de ejemplo para fingir que conocemos al
- * usuario; con varias mascotas el selector ya hace la pregunta necesaria.
- */
-function personalizarHero(mascotas, usuario) {
-  const personalizacion = obtenerPersonalizacionHero(mascotas, Boolean(usuario));
-
-  if (!personalizacion) {
-    tituloHero.textContent = '¿Qué le pasa a tu mascota?';
-    lineaContexto.hidden = true;
+function pintarAsistente() {
+  if (mascotas.length === 0) {
+    // Sin mascotas, la caja invita a registrar la primera (estado de la
+    // especificacion). El selector y los campos no tendrian sentido.
+    $('asistente-campos').hidden = true;
+    $('selector-mascotas').hidden = true;
+    $('asistente-vacio').hidden = false;
     return;
   }
 
-  tituloHero.textContent = `¿Cómo está ${personalizacion.nombre} hoy?`;
-  contextoAvatar.textContent = personalizacion.inicial;
-  contextoNombre.textContent = personalizacion.nombre;
-  contextoDetalle.textContent = personalizacion.detalle
-    ? ` · ${personalizacion.detalle}`
-    : '';
-  lineaContexto.hidden = false;
+  const selector = $('selector-mascotas');
+  selector.replaceChildren(...mascotas.map(crearOpcionMascota));
+  seleccionMascota = conectarGrupo(selector);
+  seleccionMascota.fijar(mascotas[0].id);
 }
 
-/**
- * Llena el selector de mascotas.
- *
- * Si solo hay una, el selector se queda oculto y se usa esa: preguntar "de
- * cual mascota" cuando solo existe una es ruido.
- */
-function prepararSelector(mascotas) {
-  if (mascotas.length <= 1) {
-    grupoMascota.hidden = true;
-    selector.replaceChildren(
-      ...(mascotas.length === 1 ? [crearOpcion(mascotas[0].id, mascotas[0].nombre)] : [])
-    );
-    if (mascotas.length === 1) selector.value = mascotas[0].id;
-    return;
-  }
+const zonas = conectarGrupo($('chips-zonas'), { multiple: true });
+conectarDictado($('microfono'), $('descripcion'));
 
-  grupoMascota.hidden = false;
-  selector.replaceChildren(
-    crearOpcion('', 'Elige una…'),
-    ...mascotas.map((m) => crearOpcion(m.id, `${m.nombre} · ${m.especie}`))
-  );
-}
-
-formulario.addEventListener('submit', async (evento) => {
+$('asistente').addEventListener('submit', (evento) => {
   evento.preventDefault();
-  cintaError.hidden = true;
-
-  const { valido } = validarTodo();
-  if (!valido) return;
-
-  const mascotaId = selector.value;
-  if (!mascotaId) {
-    mostrarErrorServidor(
-      grupoMascota.hidden
-        ? 'Registra primero a tu mascota para poder consultar.'
-        : 'Elige de cuál mascota se trata.'
-    );
-    return;
-  }
-
-  const peticion = { mascotaId, sintomas: areaSintomas.value.trim() };
-  marcarOcupado(true);
-
-  try {
-    const consulta = await crearConsulta(peticion);
-    guardar('consulta', consulta);
-    guardar('simulado', false);
-    window.location.href = 'pages/resultado.html';
-  } catch (error) {
-    if (await backendNoListo(error)) {
-      guardar('consulta', consultaEjemplo(peticion));
-      guardar('simulado', true);
-      window.location.href = 'pages/resultado.html';
-      return;
-    }
-    const { mensaje } = interpretarError(error);
-    mostrarErrorServidor(mensaje);
-    marcarOcupado(false);
-  }
+  guardarBorrador({
+    mascotaId: seleccionMascota?.valor() || undefined,
+    zonas: zonas.valor(),
+    descripcion: $('descripcion').value.trim(),
+  });
+  const mascotaId = seleccionMascota?.valor();
+  window.location.href = mascotaId ? `sintomas.html?mascota=${encodeURIComponent(mascotaId)}` : 'sintomas.html';
 });
 
 /* ==========================================================================
-   Resumen de mascotas
+   Patron y ultimas orientaciones
    ========================================================================== */
 
-const resumenMascotas = document.getElementById('resumen-mascotas');
+function pintarPatron(consultas) {
+  const nombres = new Map(mascotas.map((m) => [m.id, m.nombre]));
+  const [patron] = detectarPatrones(consultas, nombres);
+  if (!patron) return; // sin patron, la tarjeta no aparece
 
-function pintarResumenMascotas(mascotas) {
-  if (mascotas.length === 0) {
-    resumenMascotas.replaceChildren(
-      crearEstadoVacio({
-        titulo: 'Todavía no tienes mascotas registradas',
-        descripcion: 'Regístralas para llevar el historial de sus consultas.',
-        accion: { href: 'pages/perfil.html', texto: 'Registrar una mascota' },
-      })
-    );
-    return;
-  }
-
-  const rejilla = document.createElement('div');
-  rejilla.className = 'rejilla';
-
-  for (const mascota of mascotas) {
-    const tarjeta = document.createElement('a');
-    tarjeta.className = 'tarjeta tarjeta--enlace';
-    tarjeta.href = 'pages/perfil.html';
-
-    const identidad = document.createElement('div');
-    identidad.className = 'entrada__izquierda';
-
-    const datos = document.createElement('div');
-
-    const nombre = document.createElement('p');
-    nombre.className = 'tarjeta__titulo';
-    // Nombre escrito por el usuario: textContent, nunca innerHTML.
-    nombre.textContent = mascota.nombre;
-
-    const meta = document.createElement('p');
-    meta.className = 'tarjeta__meta';
-    meta.style.margin = '0';
-    meta.textContent = [mascota.especie, mascota.raza].filter(Boolean).join(' · ');
-
-    datos.append(nombre, meta);
-    identidad.append(crearAvatarMascota(mascota.nombre), datos);
-    tarjeta.appendChild(identidad);
-    rejilla.appendChild(tarjeta);
-  }
-
-  resumenMascotas.replaceChildren(rejilla);
+  $('patron-texto').textContent = patron.texto;
+  $('tarjeta-patron').href = `historial.html?mascota=${encodeURIComponent(patron.mascotaId)}`;
+  $('tarjeta-patron').hidden = false;
 }
 
-/* ==========================================================================
-   Ultima consulta
-   ========================================================================== */
+/** Tarjeta de una orientacion reciente. Es un enlace: lleva al resultado. */
+function crearTarjetaOrientacion(consulta) {
+  const mascota = mascotas.find((m) => m.id === consulta.mascotaId);
+  const nombre = mascota?.nombre ?? 'Mascota';
 
-const seccionUltima = document.getElementById('seccion-ultima');
-const resumenConsulta = document.getElementById('resumen-consulta');
+  const tarjeta = document.createElement('a');
+  tarjeta.className = 'tarjeta tarjeta--compacta tarjeta--enlace lift orientacion up';
+  tarjeta.href = 'resultado.html';
 
-function pintarUltimaConsulta(consulta, nombresPorId) {
-  if (!consulta) return;
-
-  const boton = document.createElement('button');
-  boton.type = 'button';
-  boton.className = 'entrada';
-
-  const encabezado = document.createElement('div');
-  encabezado.className = 'entrada__encabezado';
-
-  const izquierda = document.createElement('div');
-  izquierda.className = 'entrada__izquierda';
-  const nombreMascota = nombresPorId.get(consulta.mascotaId) ?? 'Mascota';
-  izquierda.append(
-    crearAvatarMascota(nombreMascota, { chico: true }),
+  const arriba = document.createElement('div');
+  arriba.className = 'fila fila--separada';
+  arriba.append(
+    crearAvatarMascota(nombre, { chico: true, especie: mascota?.especie }),
     crearEtiquetaUrgencia(consulta.urgencia)
   );
 
-  const nombre = document.createElement('strong');
-  nombre.textContent = nombreMascota;
-  izquierda.appendChild(nombre);
+  const titulo = document.createElement('p');
+  titulo.className = 'tarjeta__titulo';
+  titulo.textContent = nombre;
 
-  const fecha = document.createElement('span');
-  fecha.className = 'entrada__fecha';
-  fecha.textContent = formatearFecha(consulta.creadoEn);
+  const zona = (consulta.zonas ?? []).map(etiquetaZona).join(', ') || 'Sin zona';
+  const meta = document.createElement('p');
+  meta.className = 'tarjeta__meta';
+  meta.textContent = `${zona} · ${formatearFechaCorta(consulta.creadoEn)}`;
 
-  encabezado.append(izquierda, fecha);
-  boton.appendChild(encabezado);
+  tarjeta.append(arriba, titulo, meta);
 
-  const sintomas = document.createElement('p');
-  sintomas.className = 'entrada__sintomas';
-  sintomas.textContent = consulta.sintomas ?? '';
-  boton.appendChild(sintomas);
-
-  boton.addEventListener('click', () => {
+  // La pantalla de resultado lee la consulta de la pestana.
+  tarjeta.addEventListener('click', () => {
     guardar('consulta', consulta);
-    window.location.href = 'pages/resultado.html';
+    guardar('consultaRapida', false);
+    guardar('mascotaConsulta', mascota ?? null);
   });
 
-  resumenConsulta.replaceChildren(boton);
-  seccionUltima.hidden = false;
+  return tarjeta;
+}
+
+function pintarUltimas(consultas) {
+  const recientes = [...consultas]
+    .sort((a, b) => new Date(b.creadoEn) - new Date(a.creadoEn))
+    .slice(0, 3);
+
+  // Escalonadas: cada tarjeta entra un poco despues que la anterior.
+  const tarjetas = recientes.map((consulta, indice) => {
+    const tarjeta = crearTarjetaOrientacion(consulta);
+    tarjeta.style.setProperty('--retraso', `${0.1 + indice * 0.12}s`);
+    return tarjeta;
+  });
+
+  // Sin consultas solo queda la tarjeta de agregar (estado de la especificacion).
+  $('ultimas').prepend(...tarjetas);
 }
 
 /* ==========================================================================
    Arranque
    ========================================================================== */
 
-async function cargarResumen(usuario) {
-  let mascotas = [];
-
-  try {
-    const resultado = await conRespaldo(
-      async () => (await listarMascotas()).mascotas,
-      leer('mascotas', MASCOTAS_EJEMPLO)
-    );
-    mascotas = resultado.datos;
-    personalizarHero(mascotas, usuario);
-    pintarResumenMascotas(mascotas);
-    prepararSelector(mascotas);
-  } catch (error) {
-    const { mensaje } = interpretarError(error);
-    resumenMascotas.replaceChildren(
-      crearEstadoVacio({ titulo: 'No pudimos cargar tus mascotas', descripcion: mensaje })
-    );
-    return;
-  }
-
-  // La ultima consulta es secundaria: si falla, el resto de la pantalla sigue
-  // siendo util y no se le muestra un error al usuario por esto.
-  try {
-    const { datos } = await conRespaldo(
-      async () => (await listarConsultas()).consultas,
-      (() => {
-        const ultima = leer('consulta', null);
-        return ultima ? [ultima] : [];
-      })()
-    );
-
-    const ordenadas = [...datos].sort(
-      (a, b) => new Date(b.creadoEn ?? 0) - new Date(a.creadoEn ?? 0)
-    );
-
-    pintarUltimaConsulta(ordenadas[0], new Map(mascotas.map((m) => [m.id, m.nombre])));
-  } catch (error) {
-    console.error('[inicio] No se pudo cargar la ultima consulta:', error);
-  }
-}
-
 comprobarConexion();
-actualizarContador();
 
 // El await es indispensable: sin el, la peticion sale antes de que Firebase
-// restaure la sesion y se mostrarian mascotas de ejemplo a alguien que entro.
+// restaure la sesion, va sin token y el backend responde 401 a alguien que si
+// habia iniciado sesion.
 const usuario = await prepararSesion();
-await cargarResumen(usuario);
+if (usuario) {
+  $('saludo').textContent = `Hola, ${nombreVisible(usuario)} · tu asistente está listo`;
+}
+
+try {
+  const respuesta = await conRespaldo(
+    async () => (await listarMascotas()).mascotas,
+    leer('mascotas', MASCOTAS_EJEMPLO)
+  );
+  mascotas = respuesta.datos;
+  if (respuesta.esSimulado) {
+    guardar('mascotas', mascotas);
+    $('cinta-demo').hidden = false;
+  }
+} catch (error) {
+  $('error-servidor-texto').textContent = interpretarError(error).mensaje;
+  $('error-servidor').hidden = false;
+}
+
+pintarAsistente();
+
+try {
+  const { datos: consultas, esSimulado } = await conRespaldo(
+    async () => (await listarConsultas()).consultas,
+    consultasEjemplo()
+  );
+  guardar('simulado', esSimulado);
+  pintarPatron(consultas);
+  pintarUltimas(consultas);
+} catch (error) {
+  // Sin historial la pantalla sigue sirviendo: el asistente es lo principal.
+  console.error('[inicio] No se pudo cargar el historial:', error);
+}

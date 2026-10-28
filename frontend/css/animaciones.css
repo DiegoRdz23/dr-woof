@@ -1,0 +1,108 @@
+/* ==========================================================================
+   Dr. Woof - Animaciones
+   --------------------------------------------------------------------------
+   Seccion 12 de la especificacion de interfaz. Se carga despues de
+   componentes.css porque algunos componentes usan estos @keyframes.
+
+   Dos tipos de animacion:
+   - Las que COMUNICAN algo: el medidor que salta de nivel, la senal de
+     alarma que se sacude, el nivel del resultado que entra con fuerza.
+   - Las DECORATIVAS: mascotas que parpadean, manchas que cambian de forma.
+     Dan vida, pero nunca llevan informacion que no este tambien en texto.
+
+   Con prefers-reduced-motion se apagan TODAS (ver el final del archivo).
+   ========================================================================== */
+
+@keyframes floaty  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes sway    { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes blink   { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+@keyframes wag     { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(14deg); } }
+@keyframes morph   { 50% { border-radius: 56% 44% 40% 60% / 45% 58% 42% 55%; } }
+@keyframes up      { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes slam    { from { opacity: 0; transform: scale(1.25) translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes pop     { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: none; } }
+@keyframes grow    { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes pulse   { 0% { box-shadow: 0 0 0 0 rgba(14, 110, 122, 0.45); } 100% { box-shadow: 0 0 0 12px rgba(14, 110, 122, 0); } }
+@keyframes ring    { 0% { box-shadow: 0 0 0 0 rgba(14, 110, 122, 0.55); } 100% { box-shadow: 0 0 0 16px rgba(14, 110, 122, 0); } }
+@keyframes pulse-ambar { 0% { box-shadow: 0 0 0 0 rgba(227, 161, 60, 0.55); } 100% { box-shadow: 0 0 0 14px rgba(227, 161, 60, 0); } }
+@keyframes pulse-rojo  { 0% { box-shadow: 0 0 0 0 rgba(200, 68, 59, 0.55); } 100% { box-shadow: 0 0 0 14px rgba(200, 68, 59, 0); } }
+@keyframes spin    { to { transform: rotate(360deg); } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes shim    { to { background-position: -200% 0; } }
+@keyframes typing  { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+@keyframes shake   { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+/* --- Decorativas --------------------------------------------------------- */
+
+/* Sube y baja: etiquetas flotantes, burbujas, gato, ficha. */
+.fl { animation: floaty 4s ease-in-out infinite; }
+.fl--lento { animation-duration: 5s; }
+.fl--desfase { animation-delay: -2s; }
+
+/* Balanceo desde la base: el perro. */
+.sway { transform-origin: 50% 100%; animation: sway 6s ease-in-out infinite; }
+
+/* Parpadeo de los ojos. transform-box hace que escalen sobre su centro y
+   no sobre el origen del SVG. */
+.blink { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; }
+
+/* Cola del perro del mapa del cuerpo. */
+.wag { transform-box: fill-box; transform-origin: 100% 100%; animation: wag 0.8s ease-in-out infinite; }
+
+/* Manchas de fondo que cambian de forma lentamente. */
+.morph { animation: morph 10s ease-in-out infinite; }
+
+/* Anillos punteados que giran. */
+.gira { animation: spin 60s linear infinite; }
+.gira--rapido { animation-duration: 30s; }
+
+/* Banda de ejemplos. */
+.marquee { animation: marquee 32s linear infinite; }
+
+/* Brillo del boton "Consultar a la IA". */
+.boton--ia { animation: shim 4s linear infinite; }
+
+/* Avatares e iconos que laten. */
+.pulso { animation: pulse 2s ease-out infinite; }
+.pulso--ambar { animation: pulse-ambar 2s ease-out infinite; }
+.pulso--rojo { animation: pulse-rojo 1.6s ease-out infinite; }
+
+/* --- De entrada ---------------------------------------------------------- */
+
+/* Entrada desde abajo, escalonada con .u1 a .u4 o con --retraso. */
+.up { animation: up 0.8s var(--entrada) both; animation-delay: var(--retraso, 0s); }
+.u1 { --retraso: 0.1s; }
+.u2 { --retraso: 0.25s; }
+.u3 { --retraso: 0.4s; }
+.u4 { --retraso: 0.55s; }
+
+/* Nivel del resultado. */
+.slam { animation: slam 0.9s var(--entrada) both; }
+
+/* Avatar al cambiar de especie. */
+.pop { animation: pop 0.5s var(--rebote) both; }
+
+/* --- Interaccion --------------------------------------------------------- */
+
+/* Tarjeta que sube 6px y gana sombra teal al pasar el mouse. */
+.lift {
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+}
+
+.lift:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--sombra-elevada);
+}
+
+/* --- Movimiento reducido --------------------------------------------------
+   Quien lo pidio en su sistema no ve ninguna animacion ni transicion. Los
+   elementos que entran con "up" aparecen directamente en su lugar. */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

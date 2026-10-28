@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 
 import { ErrorApi } from '../src/middleware/error.js';
 import {
+  validarContextoTriaje,
   validarEdadMeses,
+  validarEtapa,
   validarMascota,
   validarEmail,
   validarEspecie,
@@ -70,4 +72,20 @@ test('rechaza los datos fuera de los límites del contrato', () => {
   esperarDatosInvalidos(() => validarEdadMeses(-1));
   esperarDatosInvalidos(() => validarEdadMeses(2.5));
   esperarDatosInvalidos(() => validarEspecie('conejo'));
+});
+
+test('valida el contexto del triaje contra los catálogos cerrados', () => {
+  assert.deepEqual(
+    validarContextoTriaje({ zonas: ['abdomen', 'abdomen', 'patas'], duracion: '1-3', senales: ['resp'] }),
+    { zonas: ['abdomen', 'patas'], duracion: '1-3', senales: ['resp'] }
+  );
+  assert.deepEqual(validarContextoTriaje({}), { zonas: [], duracion: null, senales: [] });
+
+  const esInvalido = (error) => error.codigo === 'DATOS_INVALIDOS' && error.http === 400;
+  assert.throws(() => validarContextoTriaje({ zonas: ['cola'] }), esInvalido);
+  assert.throws(() => validarContextoTriaje({ zonas: 'abdomen' }), esInvalido);
+  assert.throws(() => validarContextoTriaje({ duracion: 'semana' }), esInvalido);
+  assert.throws(() => validarContextoTriaje({ senales: [42] }), esInvalido);
+  assert.throws(() => validarEtapa('anciano'), esInvalido);
+  assert.equal(validarEtapa(undefined), null);
 });

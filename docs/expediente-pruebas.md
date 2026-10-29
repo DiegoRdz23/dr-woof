@@ -235,6 +235,8 @@ debajo. Análisis completo en `docs/bitacora-ia.md`.
 | D-03 | El backend no arrancaba con la llave de servicio | Saltos de línea escritos como `\n` literal | Conversión al leer la variable de entorno |
 | D-04 | La aplicación funcionaba sin enviar la sesión | Ninguna pantalla cargaba el módulo de autenticación | Todas las pantallas cargan `sesion.js` y esperan a Firebase |
 | D-05 | Correos de prueba rechazados | Espacio sobrante en el correo generado | Commit `3c53ab1` |
+| D-06 | Con el nivel elevado por la red clínica, «Qué hacer» decía «acude de inmediato» y enseguida «llévalo en las próximas 24 horas» | La red antepone la indicación urgente a la orientación del modelo, escrita para un caso moderado (PLAN 6.5) | La pantalla de resultado muestra pasos fijos de urgencia en «Ahora» y «Próximas 24 h» cuando `urgenciaForzada` es verdadero; el dato guardado no cambia. Detectado en producción el 28 oct |
+| D-07 | El aviso rojo decía «por una señal de alarma» aunque no se marcó ninguna | Texto fijo sin distinguir el motivo de la elevación | El aviso distingue señal marcada de palabra crítica en la descripción. Detectado en producción el 28 oct |
 
 ### 8.2 Abiertos y limitaciones conocidas
 

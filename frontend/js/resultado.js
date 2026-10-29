@@ -81,8 +81,11 @@ function pintarNivel(consulta) {
 
   if (consulta.urgenciaForzada) {
     const forzado = $('forzado');
-    forzado.textContent =
-      'Dr. Woof elevó el nivel a urgente por una señal de alarma: con ella no conviene esperar.';
+    // La red de seguridad eleva por dos motivos distintos; el mensaje dice cual fue,
+    // para no hablar de una casilla marcada cuando la persona no marco ninguna.
+    forzado.textContent = consulta.senales?.length
+      ? 'Dr. Woof elevó el nivel a urgente porque marcaste una señal de alarma: con ella no conviene esperar.'
+      : 'Dr. Woof elevó el nivel a urgente porque tu descripción menciona una posible señal de alarma. Por seguridad, no conviene esperar.';
     forzado.hidden = false;
   }
 
@@ -128,16 +131,45 @@ function pintarFactores(factores) {
   );
 }
 
-function pintarQueHacer(consulta) {
-  $('paso-ahora').textContent = consulta.orientacion ?? '';
+/**
+ * Los tres pasos de "Que hacer".
+ *
+ * Si la red de seguridad elevo el nivel, el modelo habia escrito "Ahora" y
+ * "Proximas 24 h" para un caso leve o moderado ("ve al veterinario en las
+ * proximas 24 horas"). Mostrar ese texto debajo de "acude de inmediato" se
+ * contradice, asi que en ese caso los dos primeros pasos son fijos. "Si
+ * empeora" se conserva: son senales a vigilar y no contradicen la urgencia.
+ * El dato guardado no cambia (PLAN 6.5); solo cambia lo que se muestra.
+ */
+function pasosQueHacer(consulta) {
   // Las consultas guardadas antes del contrato v2 no traen recomendaciones:
   // se usa un texto prudente en vez de dejar el paso vacio.
-  $('paso-pronto').textContent =
-    consulta.recomendaciones?.proximas24h ||
-    'Si los síntomas no mejoran, consulta a tu veterinario.';
-  $('paso-empeora').textContent =
+  const siEmpeora =
     consulta.recomendaciones?.siEmpeora ||
     'Vomita sangre, no se levanta o le cuesta respirar: acude de inmediato.';
+
+  if (consulta.urgenciaForzada) {
+    return {
+      ahora: 'Acude a un médico veterinario de inmediato. No esperes a ver si mejora.',
+      pronto: 'Sigue las indicaciones del veterinario que atienda a tu mascota.',
+      siEmpeora,
+    };
+  }
+
+  return {
+    ahora: consulta.orientacion ?? '',
+    pronto:
+      consulta.recomendaciones?.proximas24h ||
+      'Si los síntomas no mejoran, consulta a tu veterinario.',
+    siEmpeora,
+  };
+}
+
+function pintarQueHacer(consulta) {
+  const pasos = pasosQueHacer(consulta);
+  $('paso-ahora').textContent = pasos.ahora;
+  $('paso-pronto').textContent = pasos.pronto;
+  $('paso-empeora').textContent = pasos.siEmpeora;
 }
 
 /** Chip pequeno de solo lectura. */
@@ -211,7 +243,7 @@ function textoParaCompartir(consulta, mascota) {
     `Zona: ${(consulta.zonas ?? []).map(etiquetaZona).join(', ') || 'No indicada'}`,
     `Desde: ${etiquetaDuracion(consulta.duracion) ?? 'No indicado'}`,
     `Síntomas: ${consulta.sintomas ?? ''}`,
-    `Qué hacer ahora: ${consulta.orientacion ?? ''}`,
+    `Qué hacer ahora: ${pasosQueHacer(consulta).ahora}`,
     '',
     'Orientación informativa; no sustituye el diagnóstico de un médico veterinario.',
   ].join('\n');

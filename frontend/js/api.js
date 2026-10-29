@@ -14,9 +14,11 @@
  * Live Server en el 5500. Son origenes distintos, por eso el backend tiene
  * CORS configurado para aceptar exactamente 127.0.0.1:5500.
  *
- * Cuando se despliegue (7 de octubre), aqui va la URL publica.
+ * En Vercel, frontend y backend comparten dominio (vercel.json manda /api/*
+ * al backend), asi que basta la ruta relativa y no interviene CORS.
  */
-export const URL_BASE = 'http://localhost:3000/api';
+const esLocal = window.location.port === '5500';
+export const URL_BASE = esLocal ? 'http://localhost:3000/api' : '/api';
 
 /**
  * Error que representa una respuesta fallida del backend.

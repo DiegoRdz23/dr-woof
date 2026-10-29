@@ -1,0 +1,23 @@
+# Lo que NO se sube a Vercel al desplegar desde la CLI.
+# Las llaves viven en las variables de entorno del proyecto en Vercel, nunca en archivos.
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+serviceAccountKey.json
+*serviceAccount*.json
+firebase-adminsdk*.json
+
+# Dependencias: Vercel las instala en la compilacion
+node_modules/
+**/node_modules/
+
+# Temporales, registros y material que no se ejecuta
+*.log
+frontend/.tmp-movil/
+diseno-claude/
+firebase/pruebas-reglas/
+backend/test/
+AGENTS.md
+HANDOFF-drwoof.md

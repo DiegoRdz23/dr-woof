@@ -238,7 +238,8 @@ solo sus valores.
 | Correcciones tras el congelamiento | Solo defectos, por pull request, registrados en el expediente, con las pruebas N1 a N3 en verde (acta, sección 5) |
 | Nombres | `camelCase` en Firestore, JSON de la API y respuestas del modelo |
 | Comentarios | **En español**, explicando el *por qué*. Los revisa la profesora |
-| Commits | `tipo: descripción`. Desde el 21 oct van en inglés y, cuando los hace un asistente, con la línea `Co-Authored-By` |
+| Commits | `tipo(area): descripción en imperativo`, **en español** |
+| Coautoría | **No** se agregan líneas de atribución (`Co-Authored-By`, `Generated with…`) en commits ni en pull requests. Los commits del 21 al 28 oct quedaron en inglés y con esa línea; no se reescriben |
 | Terminal | PowerShell 5.1 (ver trampas en la sección 9) |
 
 ---

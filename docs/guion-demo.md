@@ -202,7 +202,7 @@ sistema no deja que sea menos que urgente».
 2. Ir a **Historial**. Mostrar:
    - La franja de **últimos 30 días** con colores por nivel.
    - La línea de tiempo por mes.
-   - El aviso **Patrón detectado**: «Luna: 3 consultas en Abdomen en 30 días».
+   - El aviso **Patrón detectado**: «Veno: 4 consultas en Abdomen en 30 días».
 3. **Generar ficha**.
 
 **Narración:** «Un síntoma que se repite merece revisión aunque cada vez haya parecido leve».
@@ -217,7 +217,7 @@ sistema no deja que sea menos que urgente».
 ### Viernes 30 o sábado 31
 
 - [ ] **URL desplegada** funcionando de punta a punta: registro, consulta y historial.
-- [ ] **Cuenta de demostración** creada en la URL desplegada, con una mascota «Luna» (Perro) y
+- [x] **Cuenta de demostración** (la de Diego) en la URL desplegada, con la mascota «Veno» (Perro) y
       **tres consultas con zona Abdomen**, por ejemplo:
   - Caso 10 (moderado): «Mi perro vomitó tres veces desde anoche y hoy no quiere comer, aunque
     todavía toma un poco de agua.»

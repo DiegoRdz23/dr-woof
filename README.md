@@ -201,8 +201,7 @@ del modelo. Componentes de interfaz en `PascalCase`. Comentarios del código en 
 | Integrante | Área |
 |---|---|
 | Diego Rodríguez | Frontend |
-| José F. Arturo Arizpe | Backend |
-| Bernardo Gutiérrez | Backend de apoyo |
+| Bernardo Gutiérrez | Backend |
 | Daniel González | Base de datos |
 | Ana Clara Rocha | IA |
 | Alan Ochoa | Calidad |

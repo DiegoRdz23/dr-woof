@@ -7,8 +7,8 @@
 | Versión probada | Rama `feat/interfaz-octubre`, commit `8955632` (pull request #5) |
 | Fecha de ejecución | 28 de octubre de 2026 |
 | Fecha comprometida | 26 de octubre de 2026 |
-| Responsable de pruebas | Alan *(nombre completo)* |
-| Revisó | Mario *(líder del proyecto)* |
+| Responsable de pruebas | Alan Ochoa |
+| Revisó | Mario Yahir Martínez (líder del proyecto) |
 
 ---
 
@@ -259,6 +259,6 @@ proyecto real de Firebase) sobre esta versión.
 
 | Rol | Nombre | Firma | Fecha |
 | --- | --- | --- | --- |
-| Responsable de pruebas | | | |
-| Líder del proyecto | | | |
-| Cliente | | | |
+| Responsable de pruebas | Alan Ochoa | | |
+| Líder del proyecto | Mario Yahir Martínez | | |
+| Docente (cliente) | Ing. Leticia Amalia Neira Tovar | | |

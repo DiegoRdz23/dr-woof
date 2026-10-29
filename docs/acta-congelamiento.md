@@ -158,9 +158,11 @@ sección 5.
 
 | Rol | Nombre | Firma | Fecha |
 | --- | --- | --- | --- |
-| Líder del proyecto | | | |
-| Responsable de frontend | | | |
-| Responsable de backend | | | |
-| Responsable de IA | | | |
-| Responsable de pruebas | | | |
+| Líder del proyecto | Mario Yahir Martínez | | |
+| Responsable de frontend | Diego Rodríguez | | |
+| Responsable de backend | Bernardo Gutiérrez | | |
+| Responsable de base de datos | Daniel González | | |
+| Responsable de IA | Ana Clara Rocha | | |
+| Responsable de calidad y pruebas | Alan Ochoa | | |
+| Responsable de UX | Roberto Cruz | | |
 | Docente | Ing. Leticia Amalia Neira Tovar | | |

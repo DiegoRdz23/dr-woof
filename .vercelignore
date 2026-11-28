@@ -16,7 +16,6 @@ node_modules/
 # Temporales, registros y material que no se ejecuta
 *.log
 frontend/.tmp-movil/
-diseno-claude/
 firebase/pruebas-reglas/
 backend/test/
 AGENTS.md

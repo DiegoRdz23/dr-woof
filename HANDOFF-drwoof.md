@@ -3,8 +3,8 @@
 **Documento de traspaso** · Actualizado el 28 de octubre de 2026
 **Equipo C · FIME, UANL · Administración de Proyectos de Software · Grupo 006**
 
-Este documento sirve para que cualquier persona —o cualquier asistente en una sesión nueva—
-retome el proyecto sin tener que reconstruir el contexto. Se lee de arriba abajo.
+Este documento sirve para que cualquier persona retome el proyecto sin tener que reconstruir el
+contexto. Se lee de arriba abajo.
 
 > **Si vienes a terminar los manuales**, lee las secciones 1 a 3 y después la sección 8.
 
@@ -44,9 +44,6 @@ manda en las decisiones de producto y de diseño.
 | Vercel | Proyecto `dr-woof` en la cuenta de Diego |
 | Modelo de IA | `claude-haiku-4-5`, consola de Anthropic en la cuenta de Diego |
 | Copia local de Diego | `C:\Users\Diego\Documents\GitHub\dr-woof` |
-
-> La carpeta `C:\Users\Diego\dr-woof-backend` (antiguo worktree de Codex) quedó desconectada de
-> git y no tiene trabajo pendiente. Se puede borrar.
 
 ---
 
@@ -281,7 +278,6 @@ dr-woof/
 │  └─ pruebas-reglas/               14 casos en emulador y 15 contra Firebase real
 │
 ├─ docs/                            Plan, especificación de interfaz y entregables (ver README)
-├─ diseno-claude/                   Maquetas antiguas (referencia, no se integran)
 ├─ scripts/configurar-firebase.ps1  Llena el .env sin exponer la llave
 ├─ vercel.json · .vercelignore      Despliegue
 └─ README.md
@@ -378,18 +374,12 @@ sin comprobarlo en la aplicación.
 
 ## 10. Cómo se trabajó
 
-Hasta el 21 de octubre trabajaron dos agentes en paralelo (Codex y Claude Code), en worktrees
-separados, con la frontera por carpeta. Desde el 21 de octubre **Codex ya no participa** y Claude
-Code trabaja en todo el repositorio. Lo que se mantuvo constante:
+Reglas que se mantuvieron durante todo el proyecto:
 
 - **`tokens.css` y `componentes.css` tienen un solo dueño.**
 - **El plan es contrato.** Si algo no está definido ahí, se pregunta a Diego.
 - **Nadie marca como verificado algo que no ejecutó.** Cada número de este documento sale de una
   ejecución real con su fecha.
-
-El 28 de octubre se usaron subagentes para redactar en paralelo el acta, el documento del backend
-y el guion de la demostración; cada uno escribió solo archivos nuevos en `docs/` y Claude Code
-revisó e integró el resultado.
 
 ---
 

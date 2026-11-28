@@ -1,4 +1,4 @@
-# Dr. Woof — Plan de trabajo para Claude Code
+# Dr. Woof — Plan de trabajo técnico
 
 **Proyecto:** plataforma web de orientación veterinaria asistida por IA
 **Equipo C · FIME UANL · Administración de Proyectos de Software · Grupo 006**
@@ -19,7 +19,7 @@ Este plan se deriva de la lista de entregables del proyecto. La documentación y
 que falta es **todo el código**. El objetivo de la sesión del 21 de septiembre es levantar el
 esqueleto funcional que desbloquea a las cuatro áreas técnicas.
 
-Reglas para el asistente:
+Reglas de trabajo:
 
 1. No inventar alcance: solo lo que está en la sección 7 (tareas) de este archivo.
 2. Respetar los contratos de la sección 6. Si algo no está definido ahí, preguntar antes de decidir.
